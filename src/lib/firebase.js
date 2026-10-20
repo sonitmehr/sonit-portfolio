@@ -2,7 +2,6 @@ import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
-import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyC9s75ux3Hn0bbg9unjPxOHTlhqscCk9yE",
@@ -26,25 +25,5 @@ export const storage = getStorage(app);
 if (databaseId) {
   console.info(`📦 Connected to Firestore named database: "${databaseId}"`);
 }
-
-// ── Firebase App Check (reCAPTCHA Enterprise) ──────────────────────────────
-// In dev/localhost, use the explicit debug token registered in Firebase Console.
-if (typeof window !== "undefined" && (import.meta.env.DEV || window.location.hostname === "localhost")) {
-  const debugToken = import.meta.env.VITE_APPCHECK_DEBUG_TOKEN;
-  self.FIREBASE_APPCHECK_DEBUG_TOKEN = debugToken || true;
-}
-
-const recaptchaSiteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
-if (recaptchaSiteKey && typeof window !== "undefined") {
-  try {
-    initializeAppCheck(app, {
-      provider: new ReCaptchaEnterpriseProvider(recaptchaSiteKey),
-      isTokenAutoRefreshEnabled: true,
-    });
-  } catch (err) {
-    console.warn("Firebase App Check initialization failed:", err);
-  }
-}
-// ───────────────────────────────────────────────────────────────────────────
 
 export default app;
