@@ -19,4 +19,13 @@ module.exports = {
     ],
     "react/prop-types": "off",
   },
+  overrides: [
+    { files: ["functions/*.js"], env: { node: true } },
+    {
+      files: ["**/*.ts", "**/*.tsx"],
+      parser: "@typescript-eslint/parser",
+      extends: ["plugin:@typescript-eslint/recommended", "prettier"],
+      rules: { "no-undef": "off" },
+    },
+  ],
 };

@@ -1,0 +1,753 @@
+{
+  "profile": {
+    "name": "Sonit Mehrotra",
+    "class": "Software Engineer",
+    "tagline": "I build system software, firmware delivery pipelines and AI-driven tooling at Dell Technologies.",
+    "headline": "Hi, I'm Sonit. I work on ThinOS at Dell and build tools that improve developer efficiency and product growth.",
+    "bio": "I help ThinOS grow by adding new features and fixing bugs, 100+ so far, from the UI and system services down to BIOS. I own firmware delivery across 50+ Dell device platforms and build proofs of concept, like a self-healing engine for device issues and an agent that repairs failed CI runs. Outside work, I enjoy competitive programming and love to travel.",
+    "position": "Software Engineer 1, Dell Technologies",
+    "facts": [
+      {
+        "label": "Focus",
+        "value": "ThinOS, firmware delivery, proofs of concept"
+      },
+      {
+        "label": "Languages",
+        "value": "C++, Python, Rust, JavaScript"
+      },
+      {
+        "label": "Education",
+        "value": "B.Tech CSE, 9.12 CGPA"
+      }
+    ],
+    "location": "TODO(owner): location",
+    "avatarImageUrl": "/avatar.webp",
+    "avatarModelUrl": "",
+    "resumeUrl": "/Sonit_Mehrotra_Resume.pdf",
+    "coverLetterUrl": "/Sonit_Mehrotra_Cover_Letter.pdf",
+    "email": "sonitmehrotra@gmail.com",
+    "socials": [
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/in/sonit-mehrotra-772267152/",
+        "icon": "linkedin"
+      },
+      {
+        "label": "GitHub",
+        "url": "https://github.com/sonitmehr",
+        "icon": "github"
+      },
+      {
+        "label": "LeetCode",
+        "url": "https://leetcode.com/worstNoob/",
+        "icon": "leetcode"
+      },
+      {
+        "label": "Codeforces",
+        "url": "https://codeforces.com/profile/bestnoob",
+        "icon": "codeforces"
+      },
+      {
+        "label": "CodeChef",
+        "url": "https://www.codechef.com/users/bestnoob",
+        "icon": "codechef"
+      }
+    ],
+    "openToWork": false,
+    "highlights": [
+      {
+        "value": "90%",
+        "label": "less time to generate a BIOS package"
+      },
+      {
+        "value": "50+",
+        "label": "Dell device platforms on one firmware pipeline"
+      },
+      {
+        "value": "100+",
+        "label": "bugs resolved across ThinOS"
+      },
+      {
+        "value": "3",
+        "label": "patents recognized at Dell Technologies"
+      }
+    ]
+  },
+  "stats": [
+    {
+      "id": "systems",
+      "name": "Systems & Firmware",
+      "value": 75,
+      "tier": "Expert",
+      "details": "ThinOS UI, system services and BIOS, and a Rust telemetry collector. TODO(owner): confirm level",
+      "order": 1
+    },
+    {
+      "id": "cicd",
+      "name": "CI/CD & Automation",
+      "value": 75,
+      "tier": "Expert",
+      "details": "Firmware packaging CI for 50+ Dell platforms. TODO(owner): confirm level",
+      "order": 2
+    },
+    {
+      "id": "ai",
+      "name": "LLM & AI Tooling",
+      "value": 65,
+      "tier": "Expert",
+      "details": "RAG remediation engine and an MCP-based CI agent. TODO(owner): confirm level",
+      "order": 3
+    },
+    {
+      "id": "dsa",
+      "name": "Problem Solving",
+      "value": 65,
+      "tier": "Expert",
+      "details": "LeetCode 1711, CodeChef 1707, Codeforces 1281. TODO(owner): confirm level",
+      "order": 4
+    },
+    {
+      "id": "backend",
+      "name": "Backend",
+      "value": 55,
+      "tier": "Adept",
+      "details": "Django services on Google Cloud, in production. TODO(owner): confirm level",
+      "order": 5
+    },
+    {
+      "id": "apps",
+      "name": "App Development",
+      "value": 60,
+      "tier": "Adept",
+      "details": "Flutter e-commerce app and Windows inventory system. TODO(owner): confirm level",
+      "order": 6
+    }
+  ],
+  "inventory": [
+    {
+      "id": "cplusplus",
+      "name": "C++",
+      "icon": "cplusplus",
+      "years": 0,
+      "usedAt": [],
+      "category": "language",
+      "order": 1
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "icon": "c",
+      "years": 0,
+      "usedAt": [],
+      "category": "language",
+      "order": 2
+    },
+    {
+      "id": "rust",
+      "name": "Rust",
+      "flavorName": "Armor of Ownership",
+      "icon": "rust",
+      "years": 0,
+      "usedAt": [
+        "Dell Technologies"
+      ],
+      "category": "language",
+      "order": 3
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "flavorName": "Serpent Staff",
+      "icon": "python",
+      "years": 0,
+      "usedAt": [
+        "Windsurf Code Optimiser",
+        "AI Repo Readiness"
+      ],
+      "category": "language",
+      "order": 4
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "flavorName": "Shapeshifter's Scroll",
+      "icon": "javascript",
+      "years": 0,
+      "usedAt": [
+        "Windsurf Code Optimiser"
+      ],
+      "category": "language",
+      "order": 5
+    },
+    {
+      "id": "java",
+      "name": "Java",
+      "icon": "openjdk",
+      "years": 0,
+      "usedAt": [],
+      "category": "language",
+      "order": 6
+    },
+    {
+      "id": "bash",
+      "name": "Shell / Bash",
+      "icon": "gnubash",
+      "years": 0,
+      "usedAt": [],
+      "category": "language",
+      "order": 7
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "icon": "dart",
+      "years": 0,
+      "usedAt": [],
+      "category": "language",
+      "order": 8
+    },
+    {
+      "id": "html",
+      "name": "HTML",
+      "icon": "html5",
+      "years": 0,
+      "usedAt": [],
+      "category": "language",
+      "order": 9
+    },
+    {
+      "id": "css",
+      "name": "CSS",
+      "icon": "css",
+      "years": 0,
+      "usedAt": [],
+      "category": "language",
+      "order": 10
+    },
+    {
+      "id": "nodejs",
+      "name": "Node.js",
+      "flavorName": "Engine of Events",
+      "icon": "nodedotjs",
+      "years": 0,
+      "usedAt": [],
+      "category": "framework",
+      "order": 11
+    },
+    {
+      "id": "electron",
+      "name": "Electron",
+      "icon": "electron",
+      "years": 0,
+      "usedAt": [],
+      "category": "framework",
+      "order": 12
+    },
+    {
+      "id": "vue",
+      "name": "Vue.js",
+      "icon": "vuedotjs",
+      "years": 0,
+      "usedAt": [],
+      "category": "framework",
+      "order": 13
+    },
+    {
+      "id": "django",
+      "name": "Django",
+      "icon": "django",
+      "years": 0,
+      "usedAt": [
+        "Care-Eco Technologies"
+      ],
+      "category": "framework",
+      "order": 14
+    },
+    {
+      "id": "flask",
+      "name": "Flask",
+      "icon": "flask",
+      "years": 0,
+      "usedAt": [
+        "Windsurf Code Optimiser"
+      ],
+      "category": "framework",
+      "order": 15
+    },
+    {
+      "id": "flutter",
+      "name": "Flutter",
+      "flavorName": "Wings of Many Platforms",
+      "icon": "flutter",
+      "years": 0,
+      "usedAt": [
+        "Care-Eco Technologies"
+      ],
+      "category": "framework",
+      "order": 16
+    },
+    {
+      "id": "docker",
+      "name": "Docker",
+      "flavorName": "Chest of Holding",
+      "icon": "docker",
+      "years": 0,
+      "usedAt": [],
+      "category": "tool",
+      "order": 17
+    },
+    {
+      "id": "dbus",
+      "name": "D-Bus",
+      "icon": "DB",
+      "years": 0,
+      "usedAt": [],
+      "category": "tool",
+      "order": 18
+    },
+    {
+      "id": "githubactions",
+      "name": "GitHub Actions",
+      "flavorName": "Golem of Automation",
+      "icon": "githubactions",
+      "years": 0,
+      "usedAt": [
+        "Dell Technologies"
+      ],
+      "category": "tool",
+      "order": 19
+    },
+    {
+      "id": "linux",
+      "name": "Linux",
+      "icon": "linux",
+      "years": 0,
+      "usedAt": [
+        "Dell Technologies"
+      ],
+      "category": "tool",
+      "order": 20
+    },
+    {
+      "id": "git",
+      "name": "Git",
+      "flavorName": "Timeline Amulet",
+      "icon": "git",
+      "years": 0,
+      "usedAt": [],
+      "category": "tool",
+      "order": 21
+    },
+    {
+      "id": "jira",
+      "name": "JIRA",
+      "icon": "jira",
+      "years": 0,
+      "usedAt": [
+        "Dell Technologies"
+      ],
+      "category": "tool",
+      "order": 22
+    },
+    {
+      "id": "vscode",
+      "name": "VS Code",
+      "icon": "VS",
+      "years": 0,
+      "usedAt": [
+        "Windsurf Code Optimiser"
+      ],
+      "category": "tool",
+      "order": 23
+    },
+    {
+      "id": "mongodb",
+      "name": "MongoDB",
+      "icon": "mongodb",
+      "years": 0,
+      "usedAt": [],
+      "category": "cloud",
+      "order": 24
+    },
+    {
+      "id": "mysql",
+      "name": "MySQL",
+      "icon": "mysql",
+      "years": 0,
+      "usedAt": [],
+      "category": "cloud",
+      "order": 25
+    },
+    {
+      "id": "firestore",
+      "name": "Firestore",
+      "flavorName": "Everburning Ember",
+      "icon": "firebase",
+      "years": 0,
+      "usedAt": [],
+      "category": "cloud",
+      "order": 26
+    },
+    {
+      "id": "gcp",
+      "name": "Google Cloud",
+      "icon": "googlecloud",
+      "years": 0,
+      "usedAt": [
+        "Care-Eco Technologies"
+      ],
+      "category": "cloud",
+      "order": 27
+    },
+    {
+      "id": "learning-1",
+      "name": "TODO(owner): skill you are learning",
+      "icon": "",
+      "years": 0,
+      "usedAt": [],
+      "category": "tool",
+      "learning": true,
+      "order": 28
+    }
+  ],
+  "gear": [],
+  "quests": [
+    {
+      "id": "firmware-pipeline",
+      "title": "Firmware Packaging Pipeline",
+      "rarity": "legendary",
+      "summary": "Automated firmware packaging for 50+ Dell device platforms.",
+      "boss": "Packaging firmware across platforms involved redundant manual steps.",
+      "strategy": "Owned the pipeline and built an automated multi-platform CI pipeline with validation gates.",
+      "loot": [
+        "Cut BIOS package generation time by 90%",
+        "Covers 50+ Dell device platforms",
+        "Became the primary owner of firmware delivery for the thin-client device fleet"
+      ],
+      "tech": [],
+      "date": "Dell Technologies",
+      "order": 1,
+      "headline": "Packaging time, cut by 90%.",
+      "diagram": {
+        "kind": "bars",
+        "steps": [
+          "By hand",
+          "Pipeline"
+        ]
+      },
+      "group": "work"
+    },
+    {
+      "id": "self-healing",
+      "title": "Self-Healing Remediation Engine",
+      "rarity": "epic",
+      "summary": "A client-side engine that diagnoses device issues and recommends fixes.",
+      "boss": "Time-sync drift, stuck services and policy drift led to redundant support tickets.",
+      "strategy": "Designed and built an LLM-driven RAG pipeline that grounds its recommendations in historical remediation data, with an approval-driven workflow and per-app impact analysis.",
+      "loot": [
+        "Resolves customer-facing issues directly on the device",
+        "Eliminates redundant IPS tickets"
+      ],
+      "tech": [],
+      "date": "Dell Technologies",
+      "order": 2,
+      "headline": "Fix the device, skip the ticket.",
+      "diagram": {
+        "kind": "flow",
+        "steps": [
+          "Issue",
+          "Diagnose",
+          "Recommend",
+          "Approve",
+          "Fixed"
+        ]
+      },
+      "group": "work"
+    },
+    {
+      "id": "ci-agent",
+      "title": "CI Auto-Remediation Agent",
+      "rarity": "epic",
+      "summary": "An LLM agent that diagnoses and fixes failed CI runs.",
+      "boss": "Failed workflow runs needed manual triage.",
+      "strategy": "Built an agent that fetches failed GitHub Actions logs, queries workflow state through an MCP tool integration, gets a root-cause analysis from an LLM, applies the fix on a JIRA-tagged branch and re-triggers the workflow.",
+      "loot": [
+        "Reduced manual CI triage",
+        "Accelerated pipeline recovery"
+      ],
+      "tech": [
+        "githubactions",
+        "jira"
+      ],
+      "date": "Dell Technologies",
+      "order": 3,
+      "headline": "A failed run, diagnosed and retried.",
+      "diagram": {
+        "kind": "flow",
+        "steps": [
+          "Failed run",
+          "Read logs",
+          "Root cause",
+          "Apply fix",
+          "Re-run"
+        ]
+      },
+      "group": "work"
+    },
+    {
+      "id": "monitor-calibration",
+      "title": "Multi-Monitor Calibration",
+      "rarity": "epic",
+      "summary": "Works out physical monitor positions from a single photo.",
+      "boss": "Multi-display ThinOS setups needed monitor positions configured by hand.",
+      "strategy": "Designed a custom algorithm that pairs ArUco marker detection with k-means clustering to reconstruct display positions.",
+      "loot": [
+        "Eliminated manual monitor-position configuration"
+      ],
+      "tech": [],
+      "date": "Dell Technologies",
+      "order": 4,
+      "headline": "One photo, every monitor in place.",
+      "diagram": {
+        "kind": "monitors",
+        "steps": []
+      },
+      "group": "work"
+    },
+    {
+      "id": "telemetry",
+      "title": "Cross-Platform Telemetry Collector",
+      "rarity": "rare",
+      "summary": "One Rust telemetry collector for Windows and Linux.",
+      "boss": "Telemetry logic was fragmented across operating systems.",
+      "strategy": "Built a common collector in Rust with per-app energy estimation, GPU and network attribution, and BSOD crash-dump capture.",
+      "loot": [
+        "Replaced per-OS telemetry logic with a single shared pipeline"
+      ],
+      "tech": [
+        "rust",
+        "linux"
+      ],
+      "date": "Dell Technologies",
+      "order": 5,
+      "headline": "Two systems, one collector.",
+      "diagram": {
+        "kind": "merge",
+        "steps": [
+          "Windows",
+          "Linux",
+          "Rust collector"
+        ]
+      },
+      "group": "work"
+    },
+    {
+      "id": "careeco",
+      "title": "E-commerce App & Inventory System",
+      "rarity": "rare",
+      "summary": "A Flutter store app and a Windows inventory system for medical stores.",
+      "boss": "Medical stores needed more efficient operations.",
+      "strategy": "Built and shipped both applications in Flutter, with scalable Django services on Google Cloud Platform behind them.",
+      "loot": [
+        "Inventory system adopted by 100+ medical stores",
+        "Improved operational efficiency"
+      ],
+      "tech": [
+        "flutter",
+        "django",
+        "gcp"
+      ],
+      "date": "2024-01",
+      "liveUrl": "https://play.google.com/store/apps/details?id=in.curepoint.customer",
+      "order": 6,
+      "headline": "Adopted by 100+ medical stores.",
+      "diagram": {
+        "kind": "merge",
+        "steps": [
+          "Store app",
+          "Inventory system",
+          "Django on GCP"
+        ]
+      },
+      "group": "work"
+    },
+    {
+      "id": "windsurf",
+      "title": "Windsurf Code Optimiser",
+      "rarity": "rare",
+      "summary": "A zero-LLM, rule-based prompt optimisation tool.",
+      "boss": "Incomplete prompts cause hallucinations and waste agent credits.",
+      "strategy": "Built a pre-processor that classifies intent, extracts context via regex and scores completeness, with a Flask web app and a VS Code extension.",
+      "loot": [
+        "Generates targeted follow-up questions for missing context",
+        "Assembles structured, optimised prompts"
+      ],
+      "tech": [
+        "python",
+        "flask",
+        "javascript",
+        "vscode"
+      ],
+      "date": "2026-05",
+      "order": 7,
+      "headline": "Better prompts, without an LLM.",
+      "diagram": {
+        "kind": "flow",
+        "steps": [
+          "Prompt",
+          "Intent",
+          "Context",
+          "Score",
+          "Optimised"
+        ]
+      },
+      "group": "personal"
+    },
+    {
+      "id": "repo-readiness",
+      "title": "AI Repo Readiness",
+      "rarity": "common",
+      "summary": "A CLI toolkit that audits a repository and prepares it for AI coding agents.",
+      "boss": "Codebases need preparation before AI coding agents can use them safely.",
+      "strategy": "Built a CLI that checks conformance against architecture, SDL and ticket evidence, then stages a reviewable proposal of AGENTS.md, guidance and skills.",
+      "loot": [
+        "Traceable discrepancies in a Markdown or JSON report"
+      ],
+      "tech": [
+        "python"
+      ],
+      "date": "2026-08",
+      "order": 8,
+      "headline": "Get a codebase ready for agents.",
+      "diagram": {
+        "kind": "flow",
+        "steps": [
+          "Repository",
+          "Audit",
+          "Report",
+          "Proposal"
+        ]
+      },
+      "group": "personal"
+    }
+  ],
+  "campaign": [
+    {
+      "id": "dell",
+      "type": "job",
+      "title": "Software Engineer 1",
+      "org": "Dell Technologies",
+      "start": "2025-02",
+      "highlights": [
+        "Shipped several features across the ThinOS platform, spanning UI, system-level services and BIOS.",
+        "Resolved 100+ bugs, closed 5+ customer-reported issues and remediated 10+ security vulnerabilities (CWE-78).",
+        "Primary owner of firmware delivery for the thin-client device fleet, with BIOS package generation time cut by 90%."
+      ]
+    },
+    {
+      "id": "careeco",
+      "type": "internship",
+      "title": "Software Development Intern",
+      "org": "Care-Eco Technologies",
+      "start": "2023-08",
+      "end": "2024-01",
+      "highlights": [
+        "Built and shipped a Flutter e-commerce app and a Flutter Windows inventory system adopted by 100+ medical stores.",
+        "Designed scalable Django backend services on Google Cloud Platform for both applications."
+      ]
+    },
+    {
+      "id": "vit",
+      "type": "education",
+      "title": "B.Tech in Computer Science",
+      "org": "Vellore Institute of Technology, Vellore",
+      "start": "2021-09",
+      "end": "2025-08",
+      "highlights": [
+        "CGPA: 9.12 / 10"
+      ]
+    },
+    {
+      "id": "school",
+      "type": "education",
+      "title": "CBSE Class XII",
+      "org": "Alpine Public School",
+      "start": "2021-08",
+      "end": "2021-08",
+      "highlights": [
+        "Class XII: 90%",
+        "Class X (Sep 2019): 94.2%"
+      ]
+    }
+  ],
+  "passives": [
+    {
+      "id": "ownership",
+      "name": "Ownership",
+      "effect": "Primary owner of firmware delivery for a whole device fleet.",
+      "order": 1
+    },
+    {
+      "id": "collaboration",
+      "name": "Cross-Team Range",
+      "effect": "Works across feature, bug-fix, customer-issue and VRT teams.",
+      "order": 2
+    },
+    {
+      "id": "automation",
+      "name": "Automation Instinct",
+      "effect": "Turns repeated manual steps into pipelines, agents and tools.",
+      "order": 3
+    }
+  ],
+  "trophies": [
+    {
+      "id": "patents",
+      "title": "3 Patents",
+      "issuer": "Dell Technologies",
+      "date": "",
+      "icon": "📜",
+      "description": "3 patents recognized at Anaqua.",
+      "order": 1
+    },
+    {
+      "id": "leetcode",
+      "title": "LeetCode 1711",
+      "issuer": "LeetCode",
+      "date": "",
+      "icon": "🏅",
+      "description": "Top 11% of users.",
+      "url": "https://leetcode.com/worstNoob/",
+      "order": 2
+    },
+    {
+      "id": "codechef",
+      "title": "CodeChef 3 Stars (1707)",
+      "issuer": "CodeChef",
+      "date": "",
+      "icon": "⭐",
+      "description": "Best global rank 226 in Starters 82 Division 2.",
+      "url": "https://www.codechef.com/users/bestnoob",
+      "order": 3
+    },
+    {
+      "id": "codeforces",
+      "title": "Codeforces Pupil (1281)",
+      "issuer": "Codeforces",
+      "date": "",
+      "icon": "⚔️",
+      "description": "Best rank 1590 in Educational Codeforces Round 150.",
+      "url": "https://codeforces.com/profile/bestnoob",
+      "order": 4
+    },
+    {
+      "id": "rank",
+      "title": "Department Rank 12",
+      "issuer": "VIT Vellore",
+      "date": "",
+      "icon": "🎓",
+      "description": "Semester 3.",
+      "order": 5
+    }
+  ]
+}

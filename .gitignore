@@ -28,3 +28,6 @@ functions/node_modules
 *.njsproj
 *.sln
 *.sw?
+
+# Firebase Admin key used by scripts/seed.ts
+serviceAccount.json

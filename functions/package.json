@@ -15,9 +15,9 @@
   "dependencies": {
     "firebase-admin": "^13.4.0",
     "firebase-functions": "^6.6.0",
-    "psn-api": "^2.10.0",
-    "node-fetch": "^3.3.2"
+    "node-fetch": "^3.3.2",
+    "nodemailer": "^7.0.13",
+    "psn-api": "^2.10.0"
   },
-  "devDependencies": {},
   "private": true
 }

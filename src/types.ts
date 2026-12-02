@@ -1,0 +1,119 @@
+export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
+export type SkillTier = 'Novice' | 'Apprentice' | 'Adept' | 'Expert' | 'Master';
+
+/** A small illustration on a quest card. `merge` reads as inputs, then one output. */
+export interface Diagram {
+  kind: 'flow' | 'bars' | 'merge' | 'monitors';
+  steps: string[];
+}
+
+export interface Profile {
+  name: string;
+  class: string; // e.g. "Full-Stack Developer"
+  tagline: string; // one-line pitch
+  headline?: string; // large intro line beside the character card
+  bio?: string; // smaller paragraph under the headline
+  position?: string; // full job title, shown under the name instead of class
+  facts?: { label: string; value: string }[]; // details listed under the name
+  highlights?: { value: string; label: string }[]; // standout numbers under the hero
+  location: string;
+  avatarImageUrl: string; // 2D fallback (always required)
+  avatarModelUrl?: string; // .glb in Cloud Storage (optional)
+  resumeUrl: string; // PDF in Cloud Storage
+  coverLetterUrl?: string; // optional PDF
+  email: string;
+  socials: { label: string; url: string; icon: string }[];
+  openToWork: boolean;
+}
+
+export interface Stat {
+  id: string;
+  name: string; // "Frontend"
+  value: number; // 0–100, drives bar width
+  tier: SkillTier; // shown as text next to the bar
+  details?: string; // tooltip
+  order: number;
+}
+
+export interface InventoryItem {
+  id: string;
+  name: string; // "React"
+  flavorName?: string; // "Shield of Components" (optional fun name)
+  icon: string; // simple-icons slug or /icons/x.svg
+  years: number;
+  usedAt: string[]; // project/company names
+  category: 'language' | 'framework' | 'tool' | 'cloud' | 'design';
+  learning?: boolean; // renders as a "?" slot: currently learning
+  order?: number; // optional orders keep seed.json order in Firestore
+}
+
+export interface Gear {
+  // certifications
+  id: string;
+  slot: 'helmet' | 'armor' | 'weapon' | 'shield' | 'boots' | 'amulet';
+  name: string;
+  issuer: string;
+  date: string; // ISO yyyy-mm
+  credentialUrl?: string;
+  order?: number;
+}
+
+export interface Quest {
+  // projects
+  id: string;
+  title: string;
+  rarity: Rarity; // legendary = flagship project
+  headline?: string; // outcome in a few words, shown large on the card
+  group?: 'work' | 'personal'; // main or side quest, defaults to work
+  diagram?: Diagram;
+  summary: string; // one line, shown on card
+  boss: string; // the problem
+  strategy: string; // what the owner did / their role
+  loot: string[]; // measurable results, e.g. "Cut load time 40%"
+  tech: string[]; // InventoryItem ids
+  imageUrl?: string;
+  liveUrl?: string;
+  repoUrl?: string;
+  date: string;
+  order: number;
+}
+
+export interface Campaign {
+  // work + education
+  id: string;
+  type: 'job' | 'education' | 'internship';
+  title: string;
+  org: string;
+  start: string;
+  end?: string; // undefined = "Present"
+  highlights: string[];
+}
+
+export interface Passive {
+  id: string;
+  name: string; // "Team Player"
+  effect: string; // "+20% team morale in group projects"
+  order?: number;
+}
+
+export interface Trophy {
+  id: string;
+  title: string;
+  issuer: string;
+  date: string;
+  icon: string; // emoji or svg path
+  description: string;
+  url?: string;
+  order?: number;
+}
+
+export interface Portfolio {
+  profile: Profile;
+  stats: Stat[];
+  inventory: InventoryItem[];
+  gear: Gear[];
+  quests: Quest[];
+  campaign: Campaign[];
+  passives: Passive[];
+  trophies: Trophy[];
+}

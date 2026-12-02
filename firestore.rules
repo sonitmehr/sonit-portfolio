@@ -80,6 +80,36 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // RPG portfolio content — public read, edited via console or seed script only
+    match /portfolio/{id} { allow read: if true; allow write: if false; }
+    match /stats/{id} { allow read: if true; allow write: if false; }
+    match /inventory/{id} { allow read: if true; allow write: if false; }
+    match /gear/{id} { allow read: if true; allow write: if false; }
+    match /quests/{id} { allow read: if true; allow write: if false; }
+    match /campaign/{id} { allow read: if true; allow write: if false; }
+    match /passives/{id} { allow read: if true; allow write: if false; }
+    match /trophies/{id} { allow read: if true; allow write: if false; }
+
+    // RPG contact form — create only, validated
+    match /messages/{id} {
+      allow read, update, delete: if false;
+      allow create: if request.resource.data.keys().hasOnly(['name', 'email', 'company', 'message', 'createdAt'])
+                    && request.resource.data.keys().hasAll(['name', 'email', 'message', 'createdAt'])
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() >= 1
+                    && request.resource.data.name.size() <= 100
+                    && request.resource.data.email is string
+                    && request.resource.data.email.size() <= 100
+                    && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+                    && (!('company' in request.resource.data)
+                        || (request.resource.data.company is string
+                            && request.resource.data.company.size() <= 100))
+                    && request.resource.data.message is string
+                    && request.resource.data.message.size() >= 1
+                    && request.resource.data.message.size() <= 2000
+                    && request.resource.data.createdAt == request.time;
+    }
+
     // Deny everything else
     match /{document=**} {
       allow read, write: if false;

@@ -477,3 +477,6 @@ exports.triggerGamingSync = onCall(
     return { success: true, results };
   }
 );
+
+// Emails the owner about new contact form messages
+exports.onMessageCreated = require("./messages").onMessageCreated;

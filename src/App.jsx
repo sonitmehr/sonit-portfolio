@@ -1,29 +1,46 @@
-import React from "react";
-import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
-import { AuthProvider } from "./contexts/AuthContext";
-import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute";
-import Login from "./pages/Login/Login";
-import MainPortfolio from "./pages/Public/MainPortfolio";
-import TopicPage from "./pages/Public/TopicPage/TopicPage";
+import React, { Suspense, lazy } from "react";
+import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from "react-router-dom";
+import RpgPortfolio from "./RpgPortfolio";
 
-// Admin components
-import AdminLayout from "./pages/Admin/AdminLayout";
-import Dashboard from "./pages/Admin/Dashboard/Dashboard";
-import BucketList from "./pages/Admin/BucketList/BucketList";
-import SiteSettings from "./pages/Admin/Settings/SiteSettings";
-import PublicPageBuilder from "./pages/Admin/PublicPages/PublicPageBuilder";
-import CreditCardTracker from "./pages/Admin/CreditCards/CreditCardTracker";
-import CareerTracker from "./pages/Admin/Career/CareerTracker"; 
-import GamingTracker from "./pages/Admin/Gaming/GamingTracker";
+// The portfolio at "/" ships without Firebase Auth, the admin pages or the
+// Outfit web font. Everything else loads them on demand.
+const page = (load) =>
+  lazy(() => {
+    // Not awaited: a blocked font request must not take the page down.
+    import("./legacy-fonts.css").catch(() => {});
+    return load();
+  });
+
+const AuthProvider = page(() =>
+  import("./contexts/AuthContext").then((m) => ({ default: m.AuthProvider }))
+);
+const Login = page(() => import("./pages/Login/Login"));
+const TopicPage = page(() => import("./pages/Public/TopicPage/TopicPage"));
+const AdminLayout = page(() => import("./pages/Admin/AdminLayout"));
+const Dashboard = page(() => import("./pages/Admin/Dashboard/Dashboard"));
+const BucketList = page(() => import("./pages/Admin/BucketList/BucketList"));
+const SiteSettings = page(() => import("./pages/Admin/Settings/SiteSettings"));
+const PublicPageBuilder = page(() => import("./pages/Admin/PublicPages/PublicPageBuilder"));
+const CreditCardTracker = page(() => import("./pages/Admin/CreditCards/CreditCardTracker"));
+const CareerTracker = page(() => import("./pages/Admin/Career/CareerTracker"));
+const GamingTracker = page(() => import("./pages/Admin/Gaming/GamingTracker"));
+const ProtectedRoute = page(() => import("./components/ProtectedRoute/ProtectedRoute"));
+
+const WithAuth = () => (
+  <AuthProvider>
+    <Outlet />
+  </AuthProvider>
+);
 
 function App() {
   return (
-    <AuthProvider>
-      <Router>
+    <Router>
+      <Suspense fallback={null}>
         <Routes>
           {/* Public Portfolio Route */}
-          <Route path="/" element={<MainPortfolio />} />
+          <Route path="/" element={<RpgPortfolio />} />
 
+          <Route element={<WithAuth />}>
           {/* Admin Login Route */}
           <Route path="/login" element={<Login />} />
 
@@ -51,12 +68,13 @@ function App() {
             <Route path="public-pages" element={<PublicPageBuilder />} />
             <Route path="settings" element={<SiteSettings />} />
           </Route>
+          </Route>
 
           {/* Fallback */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </Router>
-    </AuthProvider>
+      </Suspense>
+    </Router>
   );
 }
 
