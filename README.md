@@ -28,7 +28,7 @@ npm run dev
 
 The seed script adds and updates documents. It does not delete removed ones.
 
-Icons are simple-icons slugs listed in `src/components/icons.tsx`, or paths such as `/icons/x.svg`. The name and description in `index.html`, and `public/og-image.png`, are static and need updating by hand.
+Icons are simple-icons slugs listed in `src/components/icons.tsx`, or paths such as `/icons/x.svg`. The name and description in `index.html`, and `public/og-image.jpg`, are static and need updating by hand.
 
 `public/Sonit_Mehrotra_Cover_Letter.pdf` is printed from `docs/cover-letter.html`. After editing it, open it in a browser and save it as a PDF over that file. Keep headers and footers off.
 
