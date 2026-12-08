@@ -2,6 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Send visitors on the old Firebase addresses to the custom domain, keeping the path.
+      if (/^sonitmehrotra-portfolio\.(web\.app|firebaseapp\.com)$/.test(location.hostname)) {
+        location.replace('https://sonitmehrotra.com' + location.pathname + location.search + location.hash)
+      }
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0b1020" />
