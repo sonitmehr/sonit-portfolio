@@ -34,6 +34,16 @@ Icons are simple-icons slugs listed in `src/components/icons.tsx`, or paths such
 
 These components are kept but not shown on the page: `RecruiterMode.tsx` (a printable résumé view), `StatsPanel.tsx` (with `PassiveAbilities.tsx`) and `FastTravel.tsx` (links to the topic pages).
 
+## Bucket list
+
+`/bucket-list` shows the `bucketList` items marked public, grouped by the categories in `config/categories`. Manage them at `/admin/bucket-list`: the 🌐/🔒 button sets visibility, ☆/⭐ adds an item to Highlights, and "Currently in progress" marks a goal as in progress.
+
+The list was imported once from Trello. To repeat that:
+
+1. `npx tsx scripts/trello-export.ts --file board.json` (a board's "Export as JSON"), or `--board <id>` with `TRELLO_KEY` and `TRELLO_TOKEN` in `.env.local`. Output goes to `.data/` (gitignored).
+2. Write the organised list to `.data/bucket-import.json` (`{ categories, items }`, items shaped like `BucketItem` in `src/types.ts`).
+3. `npx tsx scripts/bucket-import.ts --dry-run`, then run it without `--dry-run`. It uses your Firebase CLI login, never overwrites existing items, and `--apply-suggestions` makes items with `suggestedPublic` public.
+
 ## Contact form
 
 Messages go to the Firestore `messages` collection. The `onMessageCreated` function emails them through Gmail, using an app password. It needs the Blaze plan.

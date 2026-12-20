@@ -36,6 +36,9 @@ const INITIAL_ITEM_FORM = {
   targetDate: "",
   imageUrl: "",
   notes: "",
+  location: "",
+  inProgress: false,
+  featured: false,
   isPublic: false
 };
 
@@ -123,6 +126,9 @@ const BucketList = () => {
       targetDate: item.targetDate || "",
       imageUrl: item.imageUrl || "",
       notes: item.notes || "",
+      location: item.location || "",
+      inProgress: item.status === "doing",
+      featured: Boolean(item.featured),
       isPublic: Boolean(item.isPublic)
     });
     setModalOpen(true);
@@ -136,9 +142,12 @@ const BucketList = () => {
     const itemId = editingItem ? editingItem.id : `item_${Date.now()}`;
     const nowIso = new Date().toISOString();
 
+    // "doing" marks a goal in progress. Completing a goal still goes through the checkbox.
+    const { inProgress, ...fields } = formData;
+    const wasCompleted = editingItem?.status === "completed";
     const itemPayload = {
-      ...formData,
-      status: editingItem ? editingItem.status : "todo",
+      ...fields,
+      status: wasCompleted ? "completed" : inProgress ? "doing" : "todo",
       completedAt: editingItem ? (editingItem.completedAt || null) : null,
       createdAt: editingItem ? editingItem.createdAt : nowIso,
       updatedAt: nowIso
@@ -408,6 +417,18 @@ const BucketList = () => {
     }
   };
 
+  // Highlighted goals appear first on the public /bucket-list page.
+  const handleToggleFeatured = async (item) => {
+    const updated = { ...item, featured: !item.featured, updatedAt: new Date().toISOString() };
+    setItems(prev => prev.map(it => it.id === item.id ? updated : it));
+    showToast(updated.featured ? "Highlighted on the bucket list page" : "Removed from highlights");
+    try {
+      await setDoc(doc(db, "bucketList", item.id), { featured: updated.featured, updatedAt: updated.updatedAt }, { merge: true });
+    } catch (e) {
+      console.warn("Could not toggle highlight:", e);
+    }
+  };
+
   const filteredItems = items
     .filter(it => it.category === activeTab)
     .filter(it => {
@@ -598,10 +619,22 @@ const BucketList = () => {
                     {item.priority && (
                       <span className="priority-tag">{item.priority}</span>
                     )}
+                    {item.status === "doing" && (
+                      <span className="priority-tag">In progress</span>
+                    )}
+                    {item.featured && (
+                      <span className="public-tag">Highlight ⭐</span>
+                    )}
                     {item.isPublic && (
                       <span className="public-tag">Public 🌐</span>
                     )}
                   </div>
+
+                  {item.location && (
+                    <div style={{ fontSize: "12px", color: "rgba(255, 255, 255, 0.6)", marginBottom: "8px" }}>
+                      📍 {item.location}
+                    </div>
+                  )}
 
                   {item.targetDate && (
                     <div style={{ fontSize: "11px", color: "rgba(255, 255, 255, 0.5)", marginBottom: "8px" }}>
@@ -619,6 +652,14 @@ const BucketList = () => {
                     </button>
 
                     <div className="card-actions-right">
+                      <button
+                        className="card-action-btn"
+                        onClick={() => handleToggleFeatured(item)}
+                        title={item.featured ? "Remove from highlights" : "Highlight on the public page"}
+                        aria-pressed={Boolean(item.featured)}
+                      >
+                        {item.featured ? "⭐" : "☆"}
+                      </button>
                       <button
                         className="card-action-btn"
                         onClick={() => handleOpenEdit(item)}
@@ -783,6 +824,19 @@ const BucketList = () => {
                   )}
                 </div>
 
+                {/* Location, shown on travel goals */}
+                <div className="form-group-full">
+                  <label className="form-label" htmlFor="goal-location">Location</label>
+                  <input
+                    id="goal-location"
+                    type="text"
+                    className="form-input"
+                    value={formData.location}
+                    onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                    placeholder="e.g. Chikkaballapur, Karnataka"
+                  />
+                </div>
+
                 {/* Target Date */}
                 <div className="form-group-half">
                   <label className="form-label" htmlFor="goal-date">Target Date</label>
@@ -806,6 +860,34 @@ const BucketList = () => {
                     <span className="switch-slider" />
                   </label>
                   <span style={{ fontSize: "13px", color: "#fff" }}>Publish to Public Page</span>
+                </div>
+
+                {/* In progress */}
+                {editingItem?.status !== "completed" && (
+                  <div className="form-group-half" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                    <label className="switch-label">
+                      <input
+                        type="checkbox"
+                        checked={formData.inProgress}
+                        onChange={(e) => setFormData({ ...formData, inProgress: e.target.checked })}
+                      />
+                      <span className="switch-slider" />
+                    </label>
+                    <span style={{ fontSize: "13px", color: "#fff" }}>Currently in progress</span>
+                  </div>
+                )}
+
+                {/* Highlight */}
+                <div className="form-group-half" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                  <label className="switch-label">
+                    <input
+                      type="checkbox"
+                      checked={formData.featured}
+                      onChange={(e) => setFormData({ ...formData, featured: e.target.checked })}
+                    />
+                    <span className="switch-slider" />
+                  </label>
+                  <span style={{ fontSize: "13px", color: "#fff" }}>Highlight on Public Page</span>
                 </div>
               </div>
 

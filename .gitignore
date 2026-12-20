@@ -31,3 +31,6 @@ functions/node_modules
 
 # Firebase Admin key used by scripts/seed.ts
 serviceAccount.json
+
+# Trello export and other local data dumps
+.data/

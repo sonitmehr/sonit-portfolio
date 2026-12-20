@@ -1,6 +1,6 @@
 import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import CampaignHistory from './components/CampaignHistory';
 import CharacterCard from './components/CharacterCard';
 import EquippedGear from './components/EquippedGear';
@@ -116,6 +116,7 @@ export default function RpgPortfolio() {
                   {label}
                 </a>
               ))}
+              <Link to="/bucket-list">Bucket List</Link>
             </nav>
             <div className="flex gap-2">
               {resumeUrl && (

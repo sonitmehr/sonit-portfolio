@@ -7,10 +7,12 @@ import {
   getDoc,
   getDocs,
   getFirestore,
+  query,
   serverTimestamp,
+  where,
 } from 'firebase/firestore/lite';
 import app, { databaseId } from './lib/firebaseApp';
-import type { Portfolio, Profile } from './types';
+import type { BucketCategory, BucketItem, Portfolio, Profile } from './types';
 
 const db = databaseId ? getFirestore(app, databaseId) : getFirestore(app);
 
@@ -43,6 +45,18 @@ export async function fetchPortfolio(): Promise<Portfolio | null> {
     campaign,
     passives: passives.sort(byOrder),
     trophies: trophies.sort(byOrder),
+  };
+}
+
+/** Public bucket list items and the categories the admin page defines. */
+export async function fetchBucketList() {
+  const [categories, items] = await Promise.all([
+    getDoc(doc(db, 'config', 'categories')),
+    getDocs(query(collection(db, 'bucketList'), where('isPublic', '==', true))),
+  ]);
+  return {
+    categories: (categories.data()?.bucketList ?? []) as BucketCategory[],
+    items: items.docs.map((d) => ({ ...d.data(), id: d.id }) as BucketItem),
   };
 }
 

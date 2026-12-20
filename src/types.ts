@@ -117,3 +117,32 @@ export interface Portfolio {
   passives: Passive[];
   trophies: Trophy[];
 }
+
+export interface BucketCategory {
+  id: string;
+  label: string;
+  icon: string;
+  color?: string;
+}
+
+export type BucketStatus = 'todo' | 'doing' | 'completed';
+export type BucketDifficulty = 'casual' | 'moderate' | 'challenging' | 'epic';
+
+/** A bucketList document. Only items with isPublic are readable by visitors. */
+export interface BucketItem {
+  id: string;
+  title: string;
+  description?: string;
+  category: string;
+  difficulty?: BucketDifficulty;
+  xpValue?: number;
+  status?: BucketStatus;
+  completedAt?: string | null;
+  targetDate?: string;
+  imageUrl?: string;
+  location?: string;
+  kind?: string;
+  featured?: boolean;
+  isPublic?: boolean;
+  createdAt?: string;
+}

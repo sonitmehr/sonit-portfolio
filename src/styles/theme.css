@@ -331,6 +331,31 @@
 .rpg .rpg-trophy::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 40%, #ffe9b330 50%, transparent 60%); transform: translateX(-100%); pointer-events: none; }
 .rpg .rpg-trophy:hover::after { transform: translateX(100%); transition: transform 0.8s; }
 
+/* Bucket list */
+.rpg .rpg-goals { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 14px; }
+.rpg .rpg-goal {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  line-height: 1.45;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--rarity) 12%, var(--slot)), var(--slot) 60%);
+  border: 1px solid color-mix(in srgb, var(--rarity) 70%, var(--line));
+  border-left-width: 4px;
+}
+.rpg .rpg-goal.rarity-legendary { --glow: #f59e0b44; animation: rpg-glow 2.6s ease-in-out infinite alternate; }
+.rpg .rpg-goal-title { font: 700 1.15rem/1.3 Cinzel, Georgia, serif; }
+.rpg .rpg-goal.is-done .rpg-goal-title { color: var(--accent); }
+.rpg .rpg-status { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; font-size: 0.8rem; font-weight: 600; border: 1px solid; }
+.rpg .rpg-status-completed { color: #b9f5cb; background: #103523; border-color: #3fae6b; }
+.rpg .rpg-status-doing { color: #ffe3a3; background: #3a2c0c; border-color: #c89b37; }
+.rpg .rpg-status-todo { color: var(--muted); background: var(--slot); border-color: var(--line); }
+.rpg .rpg-chip[aria-pressed='true'] { color: #1a1204; background: var(--accent); border-color: var(--accent); }
+.rpg .rpg-pins { display: grid; gap: 14px; }
+.rpg .rpg-pins > li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 12px; align-items: start; }
+.rpg .rpg-pin { width: 11px; height: 11px; margin-top: 6px; border: 2px solid var(--muted); transform: rotate(45deg); }
+.rpg .rpg-pins > li.is-done .rpg-pin { background: var(--accent); border-color: var(--accent); }
+
 /* Footer, modal, form */
 .rpg .rpg-footer { display: flex; flex-direction: column; align-items: center; gap: 26px; padding: 34px 16px 40px; text-align: center; border-top: 1px solid var(--line); background: #080c18; }
 .rpg .rpg-backdrop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: #04070ee0; }

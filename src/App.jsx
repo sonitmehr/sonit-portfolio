@@ -11,6 +11,9 @@ const page = (load) =>
     return load();
   });
 
+// Themed like the portfolio, so it needs neither the legacy fonts nor Auth.
+const BucketListPage = lazy(() => import("./pages/BucketListPage"));
+
 const AuthProvider = page(() =>
   import("./contexts/AuthContext").then((m) => ({ default: m.AuthProvider }))
 );
@@ -39,6 +42,7 @@ function App() {
         <Routes>
           {/* Public Portfolio Route */}
           <Route path="/" element={<RpgPortfolio />} />
+          <Route path="/bucket-list" element={<BucketListPage />} />
 
           <Route element={<WithAuth />}>
           {/* Admin Login Route */}
