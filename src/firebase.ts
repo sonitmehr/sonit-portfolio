@@ -12,7 +12,7 @@ import {
   where,
 } from 'firebase/firestore/lite';
 import app, { databaseId } from './lib/firebaseApp';
-import type { BlogPost, BucketCategory, BucketItem, Portfolio, Profile } from './types';
+import type { BlogPost, Portfolio, Profile } from './types';
 
 const db = databaseId ? getFirestore(app, databaseId) : getFirestore(app);
 
@@ -48,24 +48,11 @@ export async function fetchPortfolio(): Promise<Portfolio | null> {
   };
 }
 
-const publicDocs = async <T>(name: string) =>
-  (await getDocs(query(collection(db, name), where('isPublic', '==', true)))).docs.map(
-    (d) => ({ ...d.data(), id: d.id }) as T,
-  );
-
-/** Published posts (newest first), public goals and the goal categories. */
+/** Published posts, newest first. */
 export async function fetchBlog() {
-  const [categories, items, posts] = await Promise.all([
-    getDoc(doc(db, 'config', 'categories')),
-    publicDocs<BucketItem>('bucketList'),
-    // Posts are optional: if they fail to load, the goals still show.
-    publicDocs<BlogPost>('blogPosts').catch(() => [] as BlogPost[]),
-  ]);
-  return {
-    categories: (categories.data()?.bucketList ?? []) as BucketCategory[],
-    items,
-    posts: posts.sort((a, b) => b.date.localeCompare(a.date)),
-  };
+  const snapshot = await getDocs(query(collection(db, 'blogPosts'), where('isPublic', '==', true)));
+  const posts = snapshot.docs.map((d) => ({ ...d.data(), id: d.id }) as BlogPost);
+  return { posts: posts.sort((a, b) => b.date.localeCompare(a.date)) };
 }
 
 export interface RecruitMessage {

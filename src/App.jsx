@@ -46,7 +46,7 @@ function App() {
           <Route path="/" element={<RpgPortfolio />} />
           <Route path="/blog" element={<BlogPage />} />
           <Route path="/blog/:postId" element={<BlogPostPage />} />
-          <Route path="/bucket-list" element={<Navigate to="/blog?tab=bucket-list" replace />} />
+          <Route path="/bucket-list" element={<Navigate to="/blog" replace />} />
 
           <Route element={<WithAuth />}>
           {/* Admin Login Route */}

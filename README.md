@@ -34,14 +34,13 @@ Icons are simple-icons slugs listed in `src/components/icons.tsx`, or paths such
 
 These components are kept but not shown on the page: `RecruiterMode.tsx` (a printable résumé view), `StatsPanel.tsx` (with `PassiveAbilities.tsx`) and `FastTravel.tsx` (links to the topic pages).
 
-## Blog and bucket list
+## Blog
 
-`/blog` has two tabs. **Posts** lists published `blogPosts`; each opens at `/blog/<id>` with its photos. **Bucket List** shows the `bucketList` goals marked public. The old `/bucket-list` address redirects to that tab. The timeline beside them places done goals at their completion month, open goals at their target date, and posts not tied to a goal at their own date. Gear is left out, and goals without a date are counted under "Someday".
+`/blog` lists published `blogPosts`, newest first, under a horizontal timeline of the same posts in date order. Each post opens at `/blog/<id>` with its photos. Write posts at `/admin/blog`: photos are resized in the browser to 2000px and stored under `blog/` in Firebase Storage, and drafts stay private until published. The old `/bucket-list` address redirects to `/blog`.
 
-- Write posts at `/admin/blog`. Photos are resized in the browser to 2000px and stored under `blog/` in Firebase Storage. Drafts stay private until published.
-- Manage goals at `/admin/bucket-list`: 🌐/🔒 sets visibility, ☆/⭐ adds a goal to Highlights, "Currently in progress" marks it in progress, and the target date places it on the timeline.
+## Bucket list (private)
 
-The list was imported once from Trello. To repeat that:
+The bucket list is a private tracker at `/admin/bucket-list` and is not shown on the site. The list was imported once from Trello. To repeat that:
 
 1. `npx tsx scripts/trello-export.ts --file board.json` (a board's "Export as JSON"), or `--board <id>` with `TRELLO_KEY` and `TRELLO_TOKEN` in `.env.local`. Output goes to `.data/` (gitignored).
 2. Write the organised list to `.data/bucket-import.json` (`{ categories, items }`, items shaped like `BucketItem` in `src/types.ts`).

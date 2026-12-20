@@ -27,19 +27,6 @@ export function useBlog() {
   return { data, failed };
 }
 
-/** True while the media query matches. */
-export function useMedia(query: string) {
-  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
-  useEffect(() => {
-    const list = window.matchMedia(query);
-    const update = () => setMatches(list.matches);
-    update();
-    list.addEventListener('change', update);
-    return () => list.removeEventListener('change', update);
-  }, [query]);
-  return matches;
-}
-
 /** "2026-03-14" -> "14 Mar 2026"; "2026-03" -> "Mar 2026". */
 export function formatDay(value?: string) {
   const match = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(value ?? '');

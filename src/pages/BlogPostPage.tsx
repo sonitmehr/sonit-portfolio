@@ -58,7 +58,6 @@ export default function BlogPostPage() {
   const { data, failed } = useBlog();
   const [open, setOpen] = useState<number>();
   const post = data?.posts.find((item) => item.id === postId);
-  const goal = post?.goalId ? data?.items.find((item) => item.id === post.goalId) : undefined;
   const photos = post?.photos ?? [];
   const paragraphs = (post?.body ?? '').split(/\n\s*\n/).filter((text) => text.trim());
 
@@ -91,16 +90,6 @@ export default function BlogPostPage() {
               </p>
               <h1 className="rpg-name">{post.title}</h1>
               {post.summary && <p className="text-lg text-muted">{post.summary}</p>}
-              {goal && (
-                <p>
-                  <span
-                    className={`rpg-status rpg-status-${goal.status === 'completed' ? 'completed' : goal.status === 'doing' ? 'doing' : 'todo'}`}
-                  >
-                    Bucket list: {goal.title}
-                    {goal.status === 'completed' ? ' ✔' : ''}
-                  </span>
-                </p>
-              )}
             </header>
 
             {post.coverUrl && <img className="rpg-article-cover" src={post.coverUrl} alt="" />}

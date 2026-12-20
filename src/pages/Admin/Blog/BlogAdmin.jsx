@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, setDoc } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDoc, onSnapshot, setDoc } from "firebase/firestore";
 import { db } from "../../../lib/firebase";
 import { deleteImage, uploadImage } from "../../../lib/storage";
 import "../BucketList/BucketList.css";
@@ -10,7 +10,6 @@ const EMPTY = {
   title: "",
   date: today(),
   location: "",
-  goalId: "",
   summary: "",
   body: "",
   coverUrl: "",
@@ -41,7 +40,6 @@ async function shrink(file) {
 
 const BlogAdmin = () => {
   const [posts, setPosts] = useState([]);
-  const [goals, setGoals] = useState([]);
   const [editing, setEditing] = useState(null); // null | "new" | post id
   const [form, setForm] = useState(EMPTY);
   const [uploading, setUploading] = useState("");
@@ -62,15 +60,6 @@ const BlogAdmin = () => {
       },
       (err) => console.warn("Could not load posts:", err.message)
     );
-    getDocs(collection(db, "bucketList"))
-      .then((snap) =>
-        setGoals(
-          snap.docs
-            .map((d) => ({ id: d.id, ...d.data() }))
-            .sort((a, b) => (a.title || "").localeCompare(b.title || ""))
-        )
-      )
-      .catch((err) => console.warn("Could not load goals:", err.message));
     return () => unsub();
   }, []);
 
@@ -141,11 +130,6 @@ const BlogAdmin = () => {
       return { ...prev, photos };
     });
 
-  const onGoal = (goalId) => {
-    const goal = goals.find((g) => g.id === goalId);
-    set({ goalId, location: form.location || goal?.location || "" });
-  };
-
   const save = async (event) => {
     event.preventDefault();
     if (!form.title.trim() || !form.date || uploading) return;
@@ -163,7 +147,6 @@ const BlogAdmin = () => {
         title: form.title.trim(),
         date: form.date,
         location: form.location.trim(),
-        goalId: form.goalId || "",
         summary: form.summary.trim(),
         body: form.body.trim(),
         coverUrl: form.coverUrl || "",
@@ -215,8 +198,6 @@ const BlogAdmin = () => {
     }
   };
 
-  const goalTitle = (id) => goals.find((g) => g.id === id)?.title;
-
   return (
     <div className="bucket-list-container">
       {toast && (
@@ -261,9 +242,6 @@ const BlogAdmin = () => {
                     {post.isPublic ? "Published 🌐" : "Draft 🔒"}
                   </span>
                   {post.photos?.length > 0 && <span className="xp-tag">{post.photos.length} photos</span>}
-                  {post.goalId && goalTitle(post.goalId) && (
-                    <span className="diff-badge">{goalTitle(post.goalId)}</span>
-                  )}
                 </div>
                 <div className="card-bottom-bar">
                   <button className="card-action-btn" onClick={() => togglePublic(post)}>
@@ -313,18 +291,6 @@ const BlogAdmin = () => {
                   <label className="form-label" htmlFor="post-location">Location</label>
                   <input id="post-location" className="form-input" value={form.location}
                     onChange={(e) => set({ location: e.target.value })} placeholder="e.g. Kodagu, Karnataka" />
-                </div>
-
-                <div className="form-group-full">
-                  <label className="form-label" htmlFor="post-goal">Bucket list goal (optional)</label>
-                  <select id="post-goal" className="form-select" value={form.goalId} onChange={(e) => onGoal(e.target.value)}>
-                    <option value="">None</option>
-                    {goals.map((g) => (
-                      <option key={g.id} value={g.id}>
-                        {g.title}{g.status === "completed" ? " ✔" : ""}{g.isPublic ? "" : " (private)"}
-                      </option>
-                    ))}
-                  </select>
                 </div>
 
                 <div className="form-group-full">
