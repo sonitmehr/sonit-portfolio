@@ -12,7 +12,8 @@ const page = (load) =>
   });
 
 // Themed like the portfolio, so it needs neither the legacy fonts nor Auth.
-const BucketListPage = lazy(() => import("./pages/BucketListPage"));
+const BlogPage = lazy(() => import("./pages/BlogPage"));
+const BlogPostPage = lazy(() => import("./pages/BlogPostPage"));
 
 const AuthProvider = page(() =>
   import("./contexts/AuthContext").then((m) => ({ default: m.AuthProvider }))
@@ -22,6 +23,7 @@ const TopicPage = page(() => import("./pages/Public/TopicPage/TopicPage"));
 const AdminLayout = page(() => import("./pages/Admin/AdminLayout"));
 const Dashboard = page(() => import("./pages/Admin/Dashboard/Dashboard"));
 const BucketList = page(() => import("./pages/Admin/BucketList/BucketList"));
+const BlogAdmin = page(() => import("./pages/Admin/Blog/BlogAdmin"));
 const SiteSettings = page(() => import("./pages/Admin/Settings/SiteSettings"));
 const PublicPageBuilder = page(() => import("./pages/Admin/PublicPages/PublicPageBuilder"));
 const CreditCardTracker = page(() => import("./pages/Admin/CreditCards/CreditCardTracker"));
@@ -42,7 +44,9 @@ function App() {
         <Routes>
           {/* Public Portfolio Route */}
           <Route path="/" element={<RpgPortfolio />} />
-          <Route path="/bucket-list" element={<BucketListPage />} />
+          <Route path="/blog" element={<BlogPage />} />
+          <Route path="/blog/:postId" element={<BlogPostPage />} />
+          <Route path="/bucket-list" element={<Navigate to="/blog?tab=bucket-list" replace />} />
 
           <Route element={<WithAuth />}>
           {/* Admin Login Route */}
@@ -66,6 +70,7 @@ function App() {
           >
             <Route index element={<Dashboard />} />
             <Route path="bucket-list" element={<BucketList />} />
+            <Route path="blog" element={<BlogAdmin />} />
             <Route path="gaming" element={<GamingTracker />} />
             <Route path="career" element={<CareerTracker />} />
             <Route path="credit-cards" element={<CreditCardTracker />} />

@@ -9,6 +9,7 @@ import "./AdminLayout.css";
 const navItems = [
   { path: "/admin", label: "Dashboard", icon: "📊", exact: true },
   { path: "/admin/bucket-list", label: "Bucket List", icon: "🗺️" },
+  { path: "/admin/blog", label: "Blog", icon: "📝" },
   { path: "/admin/gaming", label: "Gaming", icon: "🎮" },
   { path: "/admin/career", label: "Career", icon: "🚀" },
   { path: "/admin/credit-cards", label: "Cards", icon: "💳" },

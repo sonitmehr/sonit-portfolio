@@ -12,7 +12,7 @@ import {
   where,
 } from 'firebase/firestore/lite';
 import app, { databaseId } from './lib/firebaseApp';
-import type { BucketCategory, BucketItem, Portfolio, Profile } from './types';
+import type { BlogPost, BucketCategory, BucketItem, Portfolio, Profile } from './types';
 
 const db = databaseId ? getFirestore(app, databaseId) : getFirestore(app);
 
@@ -48,15 +48,23 @@ export async function fetchPortfolio(): Promise<Portfolio | null> {
   };
 }
 
-/** Public bucket list items and the categories the admin page defines. */
-export async function fetchBucketList() {
-  const [categories, items] = await Promise.all([
+const publicDocs = async <T>(name: string) =>
+  (await getDocs(query(collection(db, name), where('isPublic', '==', true)))).docs.map(
+    (d) => ({ ...d.data(), id: d.id }) as T,
+  );
+
+/** Published posts (newest first), public goals and the goal categories. */
+export async function fetchBlog() {
+  const [categories, items, posts] = await Promise.all([
     getDoc(doc(db, 'config', 'categories')),
-    getDocs(query(collection(db, 'bucketList'), where('isPublic', '==', true))),
+    publicDocs<BucketItem>('bucketList'),
+    // Posts are optional: if they fail to load, the goals still show.
+    publicDocs<BlogPost>('blogPosts').catch(() => [] as BlogPost[]),
   ]);
   return {
     categories: (categories.data()?.bucketList ?? []) as BucketCategory[],
-    items: items.docs.map((d) => ({ ...d.data(), id: d.id }) as BucketItem),
+    items,
+    posts: posts.sort((a, b) => b.date.localeCompare(a.date)),
   };
 }
 

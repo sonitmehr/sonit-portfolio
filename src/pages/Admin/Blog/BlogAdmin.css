@@ -1,0 +1,32 @@
+.blog-empty {
+  text-align: center;
+  padding: 50px 20px;
+  background: rgb(50, 50, 50);
+  border-radius: 0.75rem;
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+}
+.blog-empty h3 { font-size: 16px; margin: 0 0 6px; color: #fff; font-weight: 500; }
+.blog-empty p { color: rgba(255, 255, 255, 0.5); font-size: 13px; margin: 0 0 16px; }
+
+.gamification-modal-card.blog-editor { max-width: 760px; max-height: calc(100dvh - 40px); overflow-y: auto; }
+.blog-editor-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.blog-editor-head h3 { margin: 0; font-size: 18px; color: #fff; }
+.blog-editor-head button { background: none; border: none; color: #fff; font-size: 18px; cursor: pointer; }
+.blog-body-input { min-height: 220px; }
+
+.blog-add-photos { width: 100%; justify-content: center; padding: 12px; border: 1px dashed rgba(255, 255, 255, 0.25); }
+.blog-photo-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 12px 0 0; padding: 0; list-style: none; }
+.blog-photo-list li { display: grid; gap: 6px; padding: 8px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 0.5rem; }
+.blog-photo-list li.is-cover { border-color: #e0bd6e; }
+.blog-photo-list img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 0.35rem; }
+.blog-photo-actions { display: flex; gap: 4px; }
+.blog-photo-actions button { flex: 1; padding: 5px 4px; font-size: 12px; color: #fff; background: rgba(255, 255, 255, 0.08); border: none; border-radius: 0.35rem; cursor: pointer; }
+.blog-photo-actions button:first-child { flex: 3; }
+.blog-photo-actions button:disabled { opacity: 0.45; cursor: default; }
+
+.blog-editor-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+.blog-btn-secondary, .blog-btn-primary, .blog-btn-danger { padding: 8px 20px; border-radius: 2rem; font-size: 13px; cursor: pointer; }
+.blog-btn-secondary { background: none; border: 1px solid rgba(255, 255, 255, 0.15); color: #fff; }
+.blog-btn-primary { background: #fff; color: #000; border: none; font-weight: 500; }
+.blog-btn-primary:disabled { opacity: 0.6; cursor: wait; }
+.blog-btn-danger { background: #ff6b6b; color: #fff; border: none; font-weight: 500; }

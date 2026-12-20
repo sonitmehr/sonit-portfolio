@@ -839,7 +839,7 @@ const BucketList = () => {
 
                 {/* Target Date */}
                 <div className="form-group-half">
-                  <label className="form-label" htmlFor="goal-date">Target Date</label>
+                  <label className="form-label" htmlFor="goal-date">Target Date (shows on the blog timeline)</label>
                   <input
                     id="goal-date"
                     type="date"

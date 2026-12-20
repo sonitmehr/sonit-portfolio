@@ -1,0 +1,150 @@
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import BlogShell from '../blog/BlogShell';
+import { formatDay, useBlog } from '../blog/useBlog';
+import Modal from '../components/Modal';
+import type { BlogPhoto } from '../types';
+
+function Lightbox({
+  photos,
+  index,
+  onIndex,
+  onClose,
+}: {
+  photos: BlogPhoto[];
+  index: number;
+  onIndex: (index: number) => void;
+  onClose: () => void;
+}) {
+  const photo = photos[index];
+  const go = (step: number) => onIndex((index + step + photos.length) % photos.length);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'ArrowRight') go(1);
+      if (event.key === 'ArrowLeft') go(-1);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  });
+
+  return (
+    <Modal title={photo.caption || `Photo ${index + 1}`} onClose={onClose} className="rpg-lightbox">
+      <figure className="grid gap-3">
+        <img className="rpg-lightbox-img" src={photo.url} alt={photo.caption ?? ''} />
+        <figcaption className="flex flex-wrap items-center justify-between gap-3">
+          <span>{photo.caption}</span>
+          <span className="text-sm text-muted">
+            {index + 1} / {photos.length}
+          </span>
+        </figcaption>
+      </figure>
+      {photos.length > 1 && (
+        <div className="mt-4 flex justify-between gap-3">
+          <button type="button" className="rpg-btn" onClick={() => go(-1)}>
+            <span aria-hidden="true">←</span> Previous
+          </button>
+          <button type="button" className="rpg-btn" onClick={() => go(1)}>
+            Next <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      )}
+    </Modal>
+  );
+}
+
+export default function BlogPostPage() {
+  const { postId } = useParams();
+  const { data, failed } = useBlog();
+  const [open, setOpen] = useState<number>();
+  const post = data?.posts.find((item) => item.id === postId);
+  const goal = post?.goalId ? data?.items.find((item) => item.id === post.goalId) : undefined;
+  const photos = post?.photos ?? [];
+  const paragraphs = (post?.body ?? '').split(/\n\s*\n/).filter((text) => text.trim());
+
+  return (
+    <BlogShell title={post?.title ?? 'Blog'}>
+      <main className="rpg-article">
+        <Link to="/blog" className="rpg-link text-sm text-muted">
+          ← All posts
+        </Link>
+
+        {!data && !failed && (
+          <p className="text-muted" role="status">
+            Loading…
+          </p>
+        )}
+        {failed && (
+          <p className="text-muted" role="alert">
+            This post couldn&apos;t load. Please try again in a moment.
+          </p>
+        )}
+        {data && !post && (
+          <p className="text-muted">This post doesn&apos;t exist, or isn&apos;t published yet.</p>
+        )}
+
+        {post && (
+          <article className="grid gap-6">
+            <header className="grid gap-3">
+              <p className="text-sm text-muted">
+                {[formatDay(post.date), post.location].filter(Boolean).join(' · ')}
+              </p>
+              <h1 className="rpg-name">{post.title}</h1>
+              {post.summary && <p className="text-lg text-muted">{post.summary}</p>}
+              {goal && (
+                <p>
+                  <span
+                    className={`rpg-status rpg-status-${goal.status === 'completed' ? 'completed' : goal.status === 'doing' ? 'doing' : 'todo'}`}
+                  >
+                    Bucket list: {goal.title}
+                    {goal.status === 'completed' ? ' ✔' : ''}
+                  </span>
+                </p>
+              )}
+            </header>
+
+            {post.coverUrl && <img className="rpg-article-cover" src={post.coverUrl} alt="" />}
+
+            {paragraphs.length > 0 && (
+              <div className="rpg-article-body">
+                {paragraphs.map((text, i) => (
+                  <p key={i}>{text.trim()}</p>
+                ))}
+              </div>
+            )}
+
+            {photos.length > 0 && (
+              <section aria-labelledby="photos-title" className="grid gap-4">
+                <h2 id="photos-title" className="rpg-title">
+                  Photos
+                </h2>
+                <ul className="rpg-gallery">
+                  {photos.map((photo, i) => (
+                    <li key={photo.url}>
+                      <button
+                        type="button"
+                        onClick={() => setOpen(i)}
+                        aria-label={`Open photo ${i + 1}${photo.caption ? `: ${photo.caption}` : ''}`}
+                      >
+                        <img src={photo.url} alt="" loading="lazy" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </article>
+        )}
+      </main>
+
+      {open !== undefined && photos[open] && (
+        <Lightbox
+          photos={photos}
+          index={open}
+          onIndex={setOpen}
+          onClose={() => setOpen(undefined)}
+        />
+      )}
+    </BlogShell>
+  );
+}

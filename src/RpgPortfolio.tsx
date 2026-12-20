@@ -116,7 +116,7 @@ export default function RpgPortfolio() {
                   {label}
                 </a>
               ))}
-              <Link to="/bucket-list">Bucket List</Link>
+              <Link to="/blog">Blog</Link>
             </nav>
             <div className="flex gap-2">
               {resumeUrl && (

@@ -34,9 +34,12 @@ Icons are simple-icons slugs listed in `src/components/icons.tsx`, or paths such
 
 These components are kept but not shown on the page: `RecruiterMode.tsx` (a printable résumé view), `StatsPanel.tsx` (with `PassiveAbilities.tsx`) and `FastTravel.tsx` (links to the topic pages).
 
-## Bucket list
+## Blog and bucket list
 
-`/bucket-list` shows the `bucketList` items marked public, grouped by the categories in `config/categories`. Manage them at `/admin/bucket-list`: the 🌐/🔒 button sets visibility, ☆/⭐ adds an item to Highlights, and "Currently in progress" marks a goal as in progress.
+`/blog` has two tabs. **Posts** lists published `blogPosts`; each opens at `/blog/<id>` with its photos. **Bucket List** shows the `bucketList` goals marked public. The old `/bucket-list` address redirects to that tab. The timeline beside them places done goals at their completion month, open goals at their target date, and posts not tied to a goal at their own date. Gear is left out, and goals without a date are counted under "Someday".
+
+- Write posts at `/admin/blog`. Photos are resized in the browser to 2000px and stored under `blog/` in Firebase Storage. Drafts stay private until published.
+- Manage goals at `/admin/bucket-list`: 🌐/🔒 sets visibility, ☆/⭐ adds a goal to Highlights, "Currently in progress" marks it in progress, and the target date places it on the timeline.
 
 The list was imported once from Trello. To repeat that:
 

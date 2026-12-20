@@ -51,6 +51,12 @@ service cloud.firestore {
     }
 
     // Public page configs — public read, admin write
+    // Blog posts — public once published
+    match /blogPosts/{post} {
+      allow read: if isAdmin() || resource.data.isPublic == true;
+      allow write: if isAdmin();
+    }
+
     match /publicPages/{slug} {
       allow read: if true;
       allow write: if isAdmin();

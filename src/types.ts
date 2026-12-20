@@ -146,3 +146,25 @@ export interface BucketItem {
   isPublic?: boolean;
   createdAt?: string;
 }
+
+export interface BlogPhoto {
+  url: string;
+  caption?: string;
+}
+
+/** A blogPosts document. Visitors can read it once isPublic is set. */
+export interface BlogPost {
+  id: string;
+  title: string;
+  /** YYYY-MM-DD, the day the trip or event happened. */
+  date: string;
+  location?: string;
+  summary?: string;
+  /** Plain text. Blank lines separate paragraphs. */
+  body?: string;
+  coverUrl?: string;
+  photos?: BlogPhoto[];
+  /** Id of the bucketList goal this post is about. */
+  goalId?: string;
+  isPublic?: boolean;
+}
