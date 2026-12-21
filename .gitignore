@@ -34,3 +34,6 @@ serviceAccount.json
 
 # Trello export and other local data dumps
 .data/
+
+# Session handoff notes
+HANDOFF.md
