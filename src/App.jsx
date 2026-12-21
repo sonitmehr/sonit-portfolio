@@ -29,6 +29,7 @@ const PublicPageBuilder = page(() => import("./pages/Admin/PublicPages/PublicPag
 const CreditCardTracker = page(() => import("./pages/Admin/CreditCards/CreditCardTracker"));
 const CareerTracker = page(() => import("./pages/Admin/Career/CareerTracker"));
 const GamingTracker = page(() => import("./pages/Admin/Gaming/GamingTracker"));
+const ExpenseTracker = page(() => import("./pages/ExpenseTracker/ExpenseTracker"));
 const ProtectedRoute = page(() => import("./components/ProtectedRoute/ProtectedRoute"));
 
 const WithAuth = () => (
@@ -51,6 +52,18 @@ function App() {
           <Route element={<WithAuth />}>
           {/* Admin Login Route */}
           <Route path="/login" element={<Login />} />
+
+          {/* Admin only. Its API runs inside `npm run dev` (server/expense). */}
+          <Route
+            path="/expense-tracker"
+            element={
+              <ProtectedRoute>
+                <AdminLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<ExpenseTracker />} />
+          </Route>
 
           {/* Public Topic Routes */}
           <Route path="/travel" element={<TopicPage slug="travel" />} />

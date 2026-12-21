@@ -6,6 +6,7 @@ import {
   getUserTitles,
   getUserPlayedGames,
 } from 'psn-api';
+import { expensePlugin } from './server/expense/plugin.ts';
 
 function parsePlayDuration(durationStr) {
   if (!durationStr) return { hours: 0, minutes: 0 };
@@ -503,7 +504,13 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
 
   return {
-    plugins: [react(), steamSyncPlugin(env), psnSyncPlugin(env), cocSyncPlugin(env)],
+    plugins: [
+      react(),
+      steamSyncPlugin(env),
+      psnSyncPlugin(env),
+      cocSyncPlugin(env),
+      expensePlugin(env),
+    ],
   };
 });
 

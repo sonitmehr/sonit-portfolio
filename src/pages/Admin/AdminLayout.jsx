@@ -13,6 +13,7 @@ const navItems = [
   { path: "/admin/gaming", label: "Gaming", icon: "🎮" },
   { path: "/admin/career", label: "Career", icon: "🚀" },
   { path: "/admin/credit-cards", label: "Cards", icon: "💳" },
+  { path: "/expense-tracker", label: "Expenses", icon: "💸" },
   { path: "/admin/public-pages", label: "Page Builder", icon: "🌐" },
   { path: "/admin/settings", label: "Settings", icon: "⚙️" }
 ];

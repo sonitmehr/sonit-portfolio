@@ -1,0 +1,508 @@
+/* /expense-tracker, inside the admin layout. Uses the admin colour variables. */
+.exp-page {
+  display: grid;
+  gap: 20px;
+  max-width: 1100px;
+}
+.exp-intro {
+  margin: 0;
+  color: var(--admin-text-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.exp-muted {
+  color: var(--admin-text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+}
+.exp-small {
+  font-size: 12px;
+}
+.exp-page code,
+.exp-card code {
+  background: rgba(255, 255, 255, 0.08);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.92em;
+}
+.exp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.exp-card {
+  background: var(--admin-card-bg);
+  border: 1px solid var(--admin-border);
+  border-radius: 0.75rem;
+  padding: 20px;
+  display: grid;
+  gap: 14px;
+}
+.exp-card h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.exp-banner {
+  padding: 12px 16px;
+  border-radius: 0.5rem;
+  font-size: 14px;
+}
+.exp-banner-error {
+  background: rgba(255, 107, 107, 0.12);
+  border: 1px solid rgba(255, 107, 107, 0.4);
+  color: #ffb3b3;
+}
+
+.exp-steps {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.exp-code {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  background: var(--admin-input-bg);
+  border: 1px solid var(--admin-border);
+  border-radius: 0.5rem;
+  font-size: 13px;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.exp-card label,
+.exp-filters label {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--admin-text-muted);
+}
+.exp-card input,
+.exp-card select {
+  background: var(--admin-input-bg);
+  color: #fff;
+  border: 1px solid var(--admin-border);
+  border-radius: 0.5rem;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 14px;
+  min-width: 0;
+}
+.exp-card input:focus-visible,
+.exp-card select:focus-visible,
+.exp-btn:focus-visible,
+.exp-others summary:focus-visible {
+  outline: 2px solid #e0bd6e;
+  outline-offset: 2px;
+}
+.exp-card input[type='date'] {
+  color-scheme: dark;
+}
+
+.exp-btn {
+  padding: 8px 18px;
+  border-radius: 2rem;
+  font-size: 13px;
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--admin-border-hover);
+  color: #fff;
+  white-space: nowrap;
+}
+.exp-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.exp-btn-primary {
+  background: #fff;
+  color: #000;
+  border-color: #fff;
+  font-weight: 500;
+}
+.exp-btn-small {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+.exp-scan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.exp-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+.exp-tile {
+  background: var(--admin-card-bg);
+  border: 1px solid var(--admin-border);
+  border-radius: 0.75rem;
+  padding: 16px;
+  display: grid;
+  gap: 6px;
+}
+.exp-tile span {
+  font-size: 12px;
+  color: var(--admin-text-muted);
+}
+.exp-tile strong {
+  font-size: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.exp-out {
+  color: #ff9a9a;
+}
+.exp-in {
+  color: #7fdc9a;
+}
+
+.exp-senders {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.exp-sender {
+  border: 1px solid var(--admin-border);
+  border-radius: 0.6rem;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.02);
+}
+.exp-sender.is-off {
+  border-style: dashed;
+  background: none;
+}
+.exp-sender form {
+  display: grid;
+  gap: 12px;
+}
+.exp-sender-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.exp-sender-id {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+.exp-sender-id .exp-small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.exp-name {
+  font-weight: 600;
+  max-width: 320px;
+}
+.exp-card .exp-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--admin-text-muted);
+  cursor: pointer;
+  width: fit-content;
+  margin-top: 2px;
+}
+.exp-card .exp-check input {
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  accent-color: #e0bd6e;
+  cursor: pointer;
+}
+.exp-switch {
+  padding-top: 9px;
+}
+.exp-switch input {
+  width: 18px;
+  height: 18px;
+  accent-color: #e0bd6e;
+  cursor: pointer;
+}
+.exp-sender-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding-left: 30px;
+}
+.exp-grow {
+  flex: 1;
+  min-width: 220px;
+}
+.exp-password {
+  display: flex;
+  gap: 6px;
+}
+.exp-password input {
+  flex: 1;
+}
+.exp-sender-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.exp-chip {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 2rem;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.exp-chip-good {
+  background: rgba(127, 220, 154, 0.12);
+  color: #9fe8b4;
+  border-color: rgba(127, 220, 154, 0.35);
+}
+.exp-chip-warn {
+  background: rgba(224, 189, 110, 0.12);
+  color: #f0d08a;
+  border-color: rgba(224, 189, 110, 0.4);
+}
+.exp-chip-bad {
+  background: rgba(255, 107, 107, 0.12);
+  color: #ffb3b3;
+  border-color: rgba(255, 107, 107, 0.4);
+}
+.exp-chip-muted {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--admin-text-muted);
+}
+
+.exp-others summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--admin-text-muted);
+  margin-bottom: 10px;
+}
+
+.exp-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.exp-table-wrap {
+  overflow-x: auto;
+}
+.exp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.exp-table th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--admin-text-muted);
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--admin-border);
+}
+.exp-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  vertical-align: top;
+}
+.exp-num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+.exp-nowrap {
+  white-space: nowrap;
+}
+.exp-file {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .exp-sender-fields {
+    padding-left: 0;
+  }
+  .exp-sender-head {
+    flex-wrap: wrap;
+  }
+}
+
+/* Where your money goes */
+.exp-card h3 {
+  margin: 4px 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+}
+.exp-block {
+  display: block;
+  margin-top: 2px;
+}
+.exp-tile .exp-small {
+  color: var(--admin-text-muted);
+}
+.exp-tile strong {
+  font-variant-numeric: normal;
+}
+.exp-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+/* Ranked category bars: one hue, thin bars, rounded at the value end only. */
+.exp-bars {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.exp-bar-row {
+  position: relative;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(130px, 38%) 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 8px;
+  background: none;
+  border: none;
+  border-radius: 0.4rem;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.exp-bar-row:hover,
+.exp-bar-row:focus-visible {
+  background: rgba(255, 255, 255, 0.05);
+}
+.exp-bar-row:focus-visible {
+  outline: 2px solid #e0bd6e;
+  outline-offset: 1px;
+}
+.exp-bar-name {
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+}
+.exp-bar-track {
+  display: block;
+  height: 12px;
+}
+.exp-bar {
+  display: block;
+  height: 12px;
+  background: #338ced;
+  border-radius: 0 4px 4px 0;
+  min-width: 2px;
+}
+.exp-bar-row:hover .exp-bar,
+.exp-bar-row:focus-visible .exp-bar {
+  background: #5aa3f2;
+}
+.exp-bar-value {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.exp-tip {
+  display: none;
+  position: absolute;
+  z-index: 5;
+  right: 8px;
+  bottom: calc(100% - 4px);
+  padding: 8px 10px;
+  background: #191919;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.4rem;
+  font-size: 12px;
+  color: var(--admin-text-muted);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  white-space: nowrap;
+}
+.exp-tip strong {
+  display: block;
+  color: #efefef;
+  font-size: 14px;
+}
+.exp-tip span {
+  display: block;
+}
+.exp-bar-row:hover .exp-tip,
+.exp-bar-row:focus-visible .exp-tip {
+  display: block;
+}
+
+.exp-plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+.exp-plain-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 0 8px;
+}
+.exp-plain-list .exp-num {
+  margin-left: auto;
+}
+.exp-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #fff;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.35);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.exp-link:focus-visible {
+  outline: 2px solid #e0bd6e;
+  outline-offset: 2px;
+}
+
+.exp-card .exp-cat-select {
+  padding: 5px 8px;
+  font-size: 12px;
+  max-width: 210px;
+}
+
+@media (max-width: 900px) {
+  .exp-split {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 520px) {
+  .exp-bar-row {
+    grid-template-columns: 1fr auto;
+  }
+  .exp-bar-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

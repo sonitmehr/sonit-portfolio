@@ -16,5 +16,11 @@
     "noEmit": true,
     "types": ["vite/client"]
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "scripts/seed.ts"]
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "scripts/seed.ts",
+    "scripts/expense.ts",
+    "server/**/*.ts"
+  ]
 }
