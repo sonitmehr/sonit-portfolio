@@ -81,6 +81,11 @@ service cloud.firestore {
       allow read, delete: if isAdmin();
     }
 
+    // Expense tracker's online copy — admin only (private)
+    match /expenses/{doc} {
+      allow read, write: if isAdmin();
+    }
+
     // Rate limit tracking — Cloud Functions only
     match /rateLimits/{entry} {
       allow read, write: if false;

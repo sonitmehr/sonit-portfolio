@@ -1,6 +1,7 @@
 /// <reference types="node" />
 // Everything the expense tracker keeps lives in .data/expense/, which is
-// gitignored and never uploaded anywhere:
+// gitignored. Only the page's "Save online" button copies anything out of it
+// (transactions and categories; see src/expense/online.ts):
 //   config.json          senders, their names, types and PDF passwords
 //   statements.json      every statement PDF found by a scan, and its status
 //   pdfs/<id>.pdf        the PDFs as the bank sent them (still locked)

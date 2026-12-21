@@ -1,7 +1,8 @@
 import type { CategoryId } from './categories';
 
 // Shapes shared by the local expense server (server/expense) and the
-// /expense-tracker admin page. The server only runs inside `npm run dev`.
+// /expense-tracker admin page. The server only runs inside `npm run dev`;
+// the live page shows an OnlineCopy instead (see online.ts).
 
 export type SourceKind = 'bank' | 'credit_card';
 
@@ -83,6 +84,17 @@ export interface CategorizedTransaction extends Transaction {
   category: CategoryId;
   /** Why it got this category, e.g. 'Keyword "swiggy"'. */
   categoryBy: string;
+}
+
+/** What the online copy keeps of a transaction. Long numbers are masked. */
+export type OnlineTransaction = Omit<CategorizedTransaction, 'id' | 'statementId' | 'balance'>;
+
+/** The copy saved to the live database, shown read-only on the live site. */
+export interface OnlineCopy {
+  /** ISO date-time it was saved. */
+  savedAt: string;
+  sources: Pick<SourceInfo, 'address' | 'name'>[];
+  transactions: OnlineTransaction[];
 }
 
 export interface CategorySettings {

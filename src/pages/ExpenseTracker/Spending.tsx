@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { CATEGORIES, categoryKind, categoryLabel, type CategoryId } from '../../expense/categories';
-import type { CategorizedTransaction, ExpenseState } from '../../expense/types';
+import type { CategorySettings, OnlineTransaction } from '../../expense/types';
+import { money } from './format';
 
-const money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
 const wholeMoney = new Intl.NumberFormat('en-IN', {
   style: 'currency',
   currency: 'INR',
@@ -14,31 +14,33 @@ const shortDate = (iso: string) =>
   new Date(`${iso}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 
 /** Money out minus money in, for one group of transactions. */
-const netOut = (txns: CategorizedTransaction[]) =>
+const netOut = (txns: OnlineTransaction[]) =>
   txns.reduce((s, t) => s + (t.direction === 'debit' ? t.amount : -t.amount), 0);
 
-function groupBy<K>(txns: CategorizedTransaction[], key: (t: CategorizedTransaction) => K) {
-  const map = new Map<K, CategorizedTransaction[]>();
+function groupBy<K>(txns: OnlineTransaction[], key: (t: OnlineTransaction) => K) {
+  const map = new Map<K, OnlineTransaction[]>();
   for (const t of txns) map.set(key(t), [...(map.get(key(t)) ?? []), t]);
   return map;
 }
 
 interface Props {
-  state: ExpenseState;
-  disabled: boolean;
+  transactions: OnlineTransaction[];
   onPickCategory: (category: CategoryId) => void;
-  onSetMerchant: (merchant: string, category: CategoryId | null) => void;
-  onSetSelfNames: (names: string[]) => Promise<boolean>;
+  disabled?: boolean;
+  /** These three are left out on the live site, where everything is read-only. */
+  settings?: CategorySettings;
+  onSetMerchant?: (merchant: string, category: CategoryId | null) => void;
+  onSetSelfNames?: (names: string[]) => Promise<boolean>;
 }
 
 export default function Spending({
-  state,
-  disabled,
+  transactions: txns,
   onPickCategory,
+  disabled = false,
+  settings,
   onSetMerchant,
   onSetSelfNames,
 }: Props) {
-  const txns = state.transactions;
   const byCategory = groupBy(txns, (t) => t.category);
   const kindTotal = (kind: 'spend' | 'invest' | 'transfer') =>
     [...byCategory]
@@ -177,9 +179,11 @@ export default function Spending({
 
         <div>
           <h3>Top places you paid</h3>
-          <p className="exp-muted exp-small">
-            Change a category here and every payment to that payee follows it.
-          </p>
+          {onSetMerchant && (
+            <p className="exp-muted exp-small">
+              Change a category here and every payment to that payee follows it.
+            </p>
+          )}
           <div className="exp-table-wrap">
             <table className="exp-table">
               <thead>
@@ -193,7 +197,7 @@ export default function Spending({
               </thead>
               <tbody>
                 {payees.map((p) => {
-                  const rule = state.categorySettings.merchantRules[p.merchant.toUpperCase()];
+                  const rule = settings?.merchantRules[p.merchant.toUpperCase()];
                   return (
                     <tr key={p.merchant}>
                       <td>
@@ -203,13 +207,17 @@ export default function Spending({
                         </span>
                       </td>
                       <td>
-                        <CategorySelect
-                          label={`Category for ${p.merchant}`}
-                          value={rule ?? p.list[0].category}
-                          automatic={!rule}
-                          disabled={disabled}
-                          onChange={(c) => onSetMerchant(p.merchant, c)}
-                        />
+                        {onSetMerchant ? (
+                          <CategorySelect
+                            label={`Category for ${p.merchant}`}
+                            value={rule ?? p.list[0].category}
+                            automatic={!rule}
+                            disabled={disabled}
+                            onChange={(c) => onSetMerchant(p.merchant, c)}
+                          />
+                        ) : (
+                          categoryLabel(p.list[0].category)
+                        )}
                       </td>
                       <td className="exp-num exp-nowrap">{money.format(p.total)}</td>
                     </tr>
@@ -221,11 +229,9 @@ export default function Spending({
         </div>
       </div>
 
-      <SelfNames
-        names={state.categorySettings.selfNames}
-        disabled={disabled}
-        onSave={onSetSelfNames}
-      />
+      {settings && onSetSelfNames && (
+        <SelfNames names={settings.selfNames} disabled={disabled} onSave={onSetSelfNames} />
+      )}
     </section>
   );
 }

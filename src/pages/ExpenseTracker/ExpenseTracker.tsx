@@ -1,21 +1,17 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { ApiUnavailable, expenseApi } from '../../expense/api';
 import type { ExpenseState, SourceInfo, SourceKind, StatementInfo } from '../../expense/types';
-import { CATEGORIES, type CategoryId } from '../../expense/categories';
-import Spending, { CategorySelect } from './Spending';
+import type { CategoryId } from '../../expense/categories';
+import { money, shortDate } from './format';
+import { OnlineCard, OnlineView } from './Online';
+import Spending from './Spending';
+import Transactions from './Transactions';
 import './ExpenseTracker.css';
 
-const money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
 const day = (d: Date) => {
   const local = new Date(d.getTime() - d.getTimezoneOffset() * 60_000);
   return local.toISOString().slice(0, 10);
 };
-const shortDate = (iso: string) =>
-  new Date(iso.length === 10 ? `${iso}T00:00:00` : iso).toLocaleDateString('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
 
 const KIND_LABEL: Record<SourceKind, string> = { bank: 'Bank account', credit_card: 'Credit card' };
 
@@ -26,7 +22,10 @@ type Load =
   | { kind: 'ready'; state: ExpenseState };
 
 export default function ExpenseTracker() {
-  const [load, setLoad] = useState<Load>({ kind: 'loading' });
+  const [load, setLoad] = useState<Load>(
+    // The local server only exists in development; the live site shows the online copy.
+    import.meta.env.DEV ? { kind: 'loading' } : { kind: 'unavailable' },
+  );
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<CategoryId | 'all'>('all');
@@ -49,11 +48,11 @@ export default function ExpenseTracker() {
 
   useEffect(() => {
     document.title = 'Expense tracker | Sonit Admin';
-    run(null, expenseApi.state);
+    if (import.meta.env.DEV) run(null, expenseApi.state);
   }, [run]);
 
   if (load.kind === 'loading') return <p className="exp-muted">Loading…</p>;
-  if (load.kind === 'unavailable') return <LocalOnly />;
+  if (load.kind === 'unavailable') return <OnlineView />;
   if (load.kind === 'error') {
     return (
       <div className="exp-banner exp-banner-error" role="alert">
@@ -68,7 +67,7 @@ export default function ExpenseTracker() {
       <p className="exp-intro">
         Reads bank and credit card statements from your Gmail, unlocks them with the passwords you
         save here, and lists the transactions. Everything stays on this computer in{' '}
-        <code>.data/expense/</code>.
+        <code>.data/expense/</code>, except the copy you choose to save online.
       </p>
 
       {notice && (
@@ -88,9 +87,12 @@ export default function ExpenseTracker() {
         />
       )}
 
+      {state.transactions.length > 0 && <OnlineCard state={state} />}
+
       {state.transactions.length > 0 && (
         <Spending
-          state={state}
+          transactions={state.transactions}
+          settings={state.categorySettings}
           disabled={!!busy}
           onPickCategory={(category) => {
             setCategoryFilter(category);
@@ -117,7 +119,8 @@ export default function ExpenseTracker() {
 
       {state.transactions.length > 0 && (
         <Transactions
-          state={state}
+          sources={state.sources}
+          transactions={state.transactions}
           disabled={!!busy}
           category={categoryFilter}
           onCategoryFilter={setCategoryFilter}
@@ -127,19 +130,6 @@ export default function ExpenseTracker() {
         />
       )}
     </div>
-  );
-}
-
-function LocalOnly() {
-  return (
-    <section className="exp-card">
-      <h2>Runs on your computer only</h2>
-      <p className="exp-muted">
-        The expense tracker reads your mail through a small server that starts with{' '}
-        <code>npm run dev</code>. Open this page from the local dev server (usually{' '}
-        <code>http://localhost:5173/expense-tracker</code>) and sign in with your admin account.
-      </p>
-    </section>
   );
 }
 
@@ -489,138 +479,6 @@ function Statements({ state }: { state: ExpenseState }) {
                   ) : (
                     '–'
                   )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  );
-}
-
-function Transactions({
-  state,
-  disabled,
-  category,
-  onCategoryFilter,
-  onSetCategory,
-}: {
-  state: ExpenseState;
-  disabled: boolean;
-  category: CategoryId | 'all';
-  onCategoryFilter: (category: CategoryId | 'all') => void;
-  onSetCategory: (key: string, category: CategoryId | null) => void;
-}) {
-  const [source, setSource] = useState('all');
-  const [direction, setDirection] = useState('all');
-  const [query, setQuery] = useState('');
-  const names = useMemo(
-    () => new Map(state.sources.map((s) => [s.address, s.name])),
-    [state.sources],
-  );
-  const withTxns = state.sources.filter((s) =>
-    state.transactions.some((t) => t.source === s.address),
-  );
-
-  const q = query.trim().toLowerCase();
-  const rows = state.transactions.filter(
-    (t) =>
-      (source === 'all' || t.source === source) &&
-      (direction === 'all' || t.direction === direction) &&
-      (category === 'all' || t.category === category) &&
-      (!q || `${t.merchant} ${t.description}`.toLowerCase().includes(q)),
-  );
-  const out = rows.filter((t) => t.direction === 'debit').reduce((s, t) => s + t.amount, 0);
-  const inn = rows.filter((t) => t.direction === 'credit').reduce((s, t) => s + t.amount, 0);
-
-  return (
-    <section className="exp-card" id="exp-transactions">
-      <h2>Transactions</h2>
-      <div className="exp-filters">
-        <label>
-          Category
-          <select
-            value={category}
-            onChange={(e) => onCategoryFilter(e.target.value as CategoryId | 'all')}
-          >
-            <option value="all">All categories</option>
-            {CATEGORIES.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Sender
-          <select value={source} onChange={(e) => setSource(e.target.value)}>
-            <option value="all">All senders</option>
-            {withTxns.map((s) => (
-              <option key={s.address} value={s.address}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Direction
-          <select value={direction} onChange={(e) => setDirection(e.target.value)}>
-            <option value="all">In and out</option>
-            <option value="debit">Money out</option>
-            <option value="credit">Money in</option>
-          </select>
-        </label>
-        <label className="exp-grow">
-          Search
-          <input
-            type="search"
-            value={query}
-            placeholder="e.g. Swiggy"
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
-      </div>
-      <p className="exp-muted" aria-live="polite">
-        {rows.length} shown · out {money.format(out)} · in {money.format(inn)}
-      </p>
-      <div className="exp-table-wrap">
-        <table className="exp-table">
-          <thead>
-            <tr>
-              <th scope="col">Date</th>
-              <th scope="col">Payee</th>
-              <th scope="col">Category</th>
-              <th scope="col">Sender</th>
-              <th scope="col" className="exp-num">
-                Amount
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((t) => (
-              <tr key={t.key}>
-                <td className="exp-nowrap">{shortDate(t.date)}</td>
-                <td>
-                  {t.merchant}
-                  <span className="exp-muted exp-small exp-block">{t.description}</span>
-                </td>
-                <td title={t.categoryBy}>
-                  <CategorySelect
-                    label={`Category for ${t.merchant} on ${shortDate(t.date)}`}
-                    value={t.category}
-                    automatic={t.categoryBy !== 'Picked by you'}
-                    disabled={disabled}
-                    onChange={(c) => onSetCategory(t.key, c)}
-                  />
-                  <span className="exp-muted exp-small exp-block">{t.categoryBy}</span>
-                </td>
-                <td className="exp-nowrap">{names.get(t.source) ?? t.source}</td>
-                <td
-                  className={`exp-num exp-nowrap ${t.direction === 'debit' ? 'exp-out' : 'exp-in'}`}
-                >
-                  {t.direction === 'debit' ? '−' : '+'}
-                  {money.format(t.amount)}
                 </td>
               </tr>
             ))}
