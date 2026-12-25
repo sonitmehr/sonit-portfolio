@@ -59,6 +59,7 @@ export default function BlogPostPage() {
   const [open, setOpen] = useState<number>();
   const post = data?.posts.find((item) => item.id === postId);
   const photos = post?.photos ?? [];
+  const coverThumb = photos.find((photo) => photo.url === post?.coverUrl)?.thumbUrl;
   const paragraphs = (post?.body ?? '').split(/\n\s*\n/).filter((text) => text.trim());
 
   return (
@@ -92,7 +93,15 @@ export default function BlogPostPage() {
               {post.summary && <p className="text-lg text-muted">{post.summary}</p>}
             </header>
 
-            {post.coverUrl && <img className="rpg-article-cover" src={post.coverUrl} alt="" />}
+            {post.coverUrl && (
+              <img
+                className="rpg-article-cover"
+                src={post.coverUrl}
+                alt=""
+                // The small copy shows while the full photo loads.
+                style={coverThumb ? { backgroundImage: `url("${coverThumb}")` } : undefined}
+              />
+            )}
 
             {paragraphs.length > 0 && (
               <div className="rpg-article-body">
@@ -115,7 +124,7 @@ export default function BlogPostPage() {
                         onClick={() => setOpen(i)}
                         aria-label={`Open photo ${i + 1}${photo.caption ? `: ${photo.caption}` : ''}`}
                       >
-                        <img src={photo.url} alt="" loading="lazy" />
+                        <img src={photo.thumbUrl ?? photo.url} alt="" loading="lazy" />
                       </button>
                     </li>
                   ))}

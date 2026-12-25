@@ -4,13 +4,19 @@ import Timeline from '../blog/Timeline';
 import { formatDay, useBlog } from '../blog/useBlog';
 import type { BlogPost } from '../types';
 
-function PostCard({ post }: { post: BlogPost }) {
+function PostCard({ post, first }: { post: BlogPost; first: boolean }) {
   const photos = post.photos?.length ?? 0;
+  const cover = post.photos?.find((photo) => photo.url === post.coverUrl)?.thumbUrl;
   return (
     <li className="rpg-post">
       <Link to={`/blog/${post.id}`} className="rpg-post-link">
         {post.coverUrl ? (
-          <img className="rpg-post-cover" src={post.coverUrl} alt="" loading="lazy" />
+          <img
+            className="rpg-post-cover"
+            src={cover ?? post.coverUrl}
+            alt=""
+            loading={first ? 'eager' : 'lazy'}
+          />
         ) : (
           <span className="rpg-post-cover rpg-post-nocover" aria-hidden="true">
             ✦
@@ -60,8 +66,8 @@ export default function BlogPage() {
         {data &&
           (posts.length ? (
             <ul className="rpg-posts" aria-label="Posts">
-              {posts.map((post) => (
-                <PostCard key={post.id} post={post} />
+              {posts.map((post, i) => (
+                <PostCard key={post.id} post={post} first={i === 0} />
               ))}
             </ul>
           ) : (

@@ -19,6 +19,8 @@ export async function uploadImage(file, folder = "uploads", onProgress) {
   return new Promise((resolve, reject) => {
     const uploadTask = uploadBytesResumable(storageRef, file, {
       contentType: file.type,
+      // Every upload gets a new name, so browsers can keep it.
+      cacheControl: "public, max-age=31536000, immutable",
     });
 
     uploadTask.on(

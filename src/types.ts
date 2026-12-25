@@ -149,6 +149,8 @@ export interface BucketItem {
 
 export interface BlogPhoto {
   url: string;
+  /** Small copy for cards and the gallery. Missing on photos added before Dec 2026. */
+  thumbUrl?: string;
   caption?: string;
 }
 

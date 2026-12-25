@@ -20,23 +20,48 @@ const EMPTY = {
 const slugify = (text) =>
   text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "post";
 
-/** Phone photos are large: scale to 2000px on the long side and save as JPEG. */
-async function shrink(file) {
+const FULL = { size: 2000, quality: 0.85 };
+/** For the post cards and the gallery, which show photos about 400px wide. */
+const SMALL = { size: 1000, quality: 0.72 };
+
+/** Phone photos are large: scale the long side down to `size` and save as JPEG. */
+async function shrink(file, { size, quality }) {
   if (!/^image\/(jpeg|png|webp|heic|heif)$/.test(file.type)) return file;
   try {
     const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-    const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
+    const scale = Math.min(1, size / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(bitmap.width * scale);
     canvas.height = Math.round(bitmap.height * scale);
     canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
     if (!blob || blob.size >= file.size) return file;
     return new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
   } catch {
     return file;
   }
 }
+
+/**
+ * Makes the small copy of a photo uploaded before small copies existed. The
+ * storage bucket must allow this site to read files (CORS); if it doesn't,
+ * the photo stays as it is and pages show the full one.
+ */
+async function addThumb(photo) {
+  if (photo.thumbUrl) return photo;
+  try {
+    // "reload": a copy cached by an <img> can't be read here.
+    const blob = await (await fetch(photo.url, { cache: "reload" })).blob();
+    const file = new File([blob], "photo.jpg", { type: blob.type });
+    const small = await shrink(file, SMALL);
+    return small === file ? photo : { ...photo, thumbUrl: await uploadImage(small, "blog") };
+  } catch (err) {
+    console.warn("No small copy made:", err);
+    return photo;
+  }
+}
+
+const photoUrls = (photo) => [photo.url, photo.thumbUrl].filter(Boolean);
 
 const BlogAdmin = () => {
   const [posts, setPosts] = useState([]);
@@ -89,12 +114,16 @@ const BlogAdmin = () => {
     for (const [i, file] of files.entries()) {
       setUploading(`Uploading ${i + 1} of ${files.length}…`);
       try {
-        const url = await uploadImage(await shrink(file), "blog");
+        const url = await uploadImage(await shrink(file, FULL), "blog");
         added.current.push(url);
+        const small = await shrink(file, SMALL);
+        // Unchanged when the photo is small already, or can't be resized.
+        const thumbUrl = small === file ? "" : await uploadImage(small, "blog");
+        if (thumbUrl) added.current.push(thumbUrl);
         setForm((prev) => ({
           ...prev,
           coverUrl: prev.coverUrl || url,
-          photos: [...prev.photos, { url, caption: "" }],
+          photos: [...prev.photos, { url, thumbUrl, caption: "" }],
         }));
       } catch (err) {
         console.warn("Upload failed:", err);
@@ -108,12 +137,14 @@ const BlogAdmin = () => {
     setUploading("");
   };
 
-  const removePhoto = (url) => {
+  const removePhoto = (photo) => {
+    const { url } = photo;
+    const urls = photoUrls(photo);
     if (added.current.includes(url)) {
-      added.current = added.current.filter((u) => u !== url);
-      deleteImage(url);
+      added.current = added.current.filter((u) => !urls.includes(u));
+      urls.forEach(deleteImage);
     } else {
-      removed.current.push(url);
+      removed.current.push(...urls);
     }
     setForm((prev) => {
       const photos = prev.photos.filter((p) => p.url !== url);
@@ -141,6 +172,7 @@ const BlogAdmin = () => {
         id = base;
         for (let n = 2; (await getDoc(doc(db, "blogPosts", id))).exists(); n++) id = `${base}-${n}`;
       }
+      const photos = await Promise.all(form.photos.map(addThumb));
       const now = new Date().toISOString();
       const original = posts.find((p) => p.id === id);
       await setDoc(doc(db, "blogPosts", id), {
@@ -150,7 +182,11 @@ const BlogAdmin = () => {
         summary: form.summary.trim(),
         body: form.body.trim(),
         coverUrl: form.coverUrl || "",
-        photos: form.photos.map((p) => ({ url: p.url, caption: (p.caption || "").trim() })),
+        photos: photos.map((p) => ({
+          url: p.url,
+          caption: (p.caption || "").trim(),
+          ...(p.thumbUrl ? { thumbUrl: p.thumbUrl } : {}),
+        })),
         isPublic: Boolean(form.isPublic),
         createdAt: original?.createdAt || now,
         updatedAt: now,
@@ -190,7 +226,7 @@ const BlogAdmin = () => {
     setDeleteTarget(null);
     try {
       await deleteDoc(doc(db, "blogPosts", post.id));
-      const urls = new Set([post.coverUrl, ...(post.photos || []).map((p) => p.url)].filter(Boolean));
+      const urls = new Set([post.coverUrl, ...(post.photos || []).flatMap(photoUrls)].filter(Boolean));
       await Promise.all([...urls].map(deleteImage));
       showToast("Post deleted");
     } catch (err) {
@@ -318,7 +354,7 @@ const BlogAdmin = () => {
                     <ul className="blog-photo-list">
                       {form.photos.map((photo, i) => (
                         <li key={photo.url} className={form.coverUrl === photo.url ? "is-cover" : ""}>
-                          <img src={photo.url} alt="" />
+                          <img src={photo.thumbUrl || photo.url} alt="" />
                           <input className="form-input" value={photo.caption}
                             aria-label={`Caption for photo ${i + 1}`} placeholder="Caption (optional)"
                             onChange={(e) => set({
@@ -330,7 +366,7 @@ const BlogAdmin = () => {
                             </button>
                             <button type="button" onClick={() => movePhoto(i, -1)} disabled={i === 0} aria-label="Move earlier">←</button>
                             <button type="button" onClick={() => movePhoto(i, 1)} disabled={i === form.photos.length - 1} aria-label="Move later">→</button>
-                            <button type="button" onClick={() => removePhoto(photo.url)} aria-label="Remove photo">🗑️</button>
+                            <button type="button" onClick={() => removePhoto(photo)} aria-label="Remove photo">🗑️</button>
                           </div>
                         </li>
                       ))}
