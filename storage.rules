@@ -14,45 +14,48 @@ service firebase.storage {
           && request.resource.size < 10 * 1024 * 1024; // 10 MB max
     }
 
+    // Public folders allow "get", not "read": "read" also lets anyone list the files,
+    // which would show photos of blog drafts and private goals.
+
     // Bucket list images — admin upload, public read
     match /bucketList/{filename} {
-      allow read: if true;
+      allow get: if true;
       allow write: if isAdmin() && isValidImage();
       allow delete: if isAdmin();
     }
 
     // Gaming assets & cover art — admin upload, public read
     match /gaming/{allPaths=**} {
-      allow read: if true;
+      allow get: if true;
       allow write: if isAdmin() && isValidImage();
       allow delete: if isAdmin();
     }
 
     // Credit card images — admin upload, public read
     match /creditCards/{filename} {
-      allow read: if true;
+      allow get: if true;
       allow write: if isAdmin() && isValidImage();
       allow delete: if isAdmin();
     }
 
     // Blog photos — admin upload, public read
     match /blog/{filename} {
-      allow read: if true;
+      allow get: if true;
       allow write: if isAdmin() && isValidImage();
       allow delete: if isAdmin();
     }
 
     // General admin uploads (Public Showcase, etc.) — admin upload, public read
     match /uploads/{filename} {
-      allow read: if true;
+      allow get: if true;
       allow write: if isAdmin() && isValidImage();
       allow delete: if isAdmin();
     }
 
     // RPG portfolio files — public read, uploaded via Firebase console
-    match /avatar/{filename} { allow read: if true; allow write: if false; }
-    match /resume/{filename} { allow read: if true; allow write: if false; }
-    match /quests/{filename} { allow read: if true; allow write: if false; }
+    match /avatar/{filename} { allow get: if true; allow write: if false; }
+    match /resume/{filename} { allow get: if true; allow write: if false; }
+    match /quests/{filename} { allow get: if true; allow write: if false; }
 
     // Deny everything else
     match /{allPaths=**} {
