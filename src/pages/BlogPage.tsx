@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import BlogShell from '../blog/BlogShell';
+import PageShell from '../components/PageShell';
 import Timeline from '../blog/Timeline';
 import { formatDay, useBlog } from '../blog/useBlog';
 import type { BlogPost } from '../types';
@@ -43,7 +43,7 @@ export default function BlogPage() {
   const posts = data?.posts ?? [];
 
   return (
-    <BlogShell title="Blog">
+    <PageShell title="Blog">
       {posts.length > 0 && <Timeline posts={posts} />}
 
       <section className="grid gap-4 px-4 pb-2 pt-8 text-center" aria-labelledby="blog-title">
@@ -75,6 +75,6 @@ export default function BlogPage() {
             <p className="text-center text-muted">The first post is on its way.</p>
           ))}
       </main>
-    </BlogShell>
+    </PageShell>
   );
 }

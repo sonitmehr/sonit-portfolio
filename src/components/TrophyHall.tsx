@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import type { Trophy } from '../types';
 import { issued, usableUrl } from '../utils';
 import Panel from './Panel';
@@ -20,7 +21,11 @@ export default function TrophyHall({ trophies }: { trophies: Trophy[] }) {
               </span>
               <div className="min-w-0">
                 <h3 className="font-semibold">
-                  {url ? (
+                  {trophy.page ? (
+                    <Link className="rpg-link" to={trophy.page}>
+                      {trophy.title}
+                    </Link>
+                  ) : url ? (
                     <a className="rpg-link" href={url} target="_blank" rel="noopener noreferrer">
                       {trophy.title}
                     </a>

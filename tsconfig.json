@@ -21,6 +21,7 @@
     "src/**/*.tsx",
     "scripts/seed.ts",
     "scripts/expense.ts",
+    "scripts/gaming-covers.ts",
     "server/**/*.ts"
   ]
 }

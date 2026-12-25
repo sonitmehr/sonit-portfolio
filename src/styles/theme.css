@@ -288,7 +288,8 @@
 .rpg .rpg-nav a:hover { color: var(--accent); }
 @media (max-width: 899px) {
   .rpg-topbar { flex-wrap: wrap; padding-bottom: 0; }
-  .rpg-nav { order: 3; width: 100%; margin: 0 -12px; overflow-x: auto; scrollbar-width: none; }
+  /* The fade shows there is more to swipe to; the padding lets the last link clear it. */
+  .rpg-nav { order: 3; width: 100%; margin: 0 -12px; padding-right: 44px; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(to left, transparent, #000 56px); }
   .rpg section[id], .rpg footer[id] { scroll-margin-top: 140px; }
 }
 
@@ -328,6 +329,7 @@
 /* Trophies */
 .rpg .rpg-trophy { position: relative; overflow: hidden; display: flex; gap: 14px; padding: 16px; background: var(--slot); border: 1px solid var(--line); }
 .rpg .rpg-trophy-icon { font-size: 2.2rem; line-height: 1.1; }
+.rpg .rpg-trophy-icon img { object-fit: contain; }
 .rpg .rpg-trophy::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 40%, #ffe9b330 50%, transparent 60%); transform: translateX(-100%); pointer-events: none; }
 .rpg .rpg-trophy:hover::after { transform: translateX(100%); transition: transform 0.8s; }
 
@@ -363,6 +365,40 @@
 .rpg .rpg-gallery button { display: block; width: 100%; padding: 0; border: 1px solid var(--line); background: var(--slot); }
 .rpg .rpg-gallery button:hover { border-color: var(--accent); }
 .rpg .rpg-gallery img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+
+/* Gaming */
+.rpg .rpg-page-head { display: grid; gap: 16px; padding: 32px 16px 8px; text-align: center; background: center / cover no-repeat; }
+.rpg .rpg-highlights small { font-size: 0.85rem; line-height: 1.4; color: var(--muted); }
+.rpg .rpg-highlights .rpg-bar { height: 8px; margin: 4px 0 2px; }
+.rpg .rpg-filters { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; }
+@media (max-width: 639px) { .rpg .rpg-filters .rpg-tab { padding: 6px 7px; font-size: 0.84rem; } }
+.rpg .rpg-games { --cover: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+/* Flatter covers suit games being played and the backlog, which are mostly Steam's. */
+.rpg .rpg-games-wide { --cover: 460 / 215; }
+@media (min-width: 640px) {
+  .rpg .rpg-games { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+  .rpg .rpg-games-wide { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+}
+.rpg .rpg-game { position: relative; display: flex; flex-direction: column; min-width: 0; background: var(--slot); border: 1px solid var(--line); }
+.rpg .rpg-game-top { position: relative; }
+.rpg .rpg-game-cover { position: relative; display: block; aspect-ratio: var(--cover); overflow: hidden; background: var(--slot); }
+.rpg .rpg-game-cover.rpg-post-nocover { display: grid; }
+.rpg .rpg-game-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.rpg .rpg-game-cover .rpg-game-backdrop { object-fit: cover; filter: blur(16px) brightness(0.55); transform: scale(1.25); }
+/* Hangs over the edge of the cover, clear of the game's name on it. */
+.rpg .rpg-game-award { position: absolute; right: 10px; bottom: -10px; width: 36px; height: 36px; padding: 5px; object-fit: contain; background: #0b1020e6; border: 1px solid var(--accent); }
+.rpg .rpg-game-body { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 12px 10px; font-size: 0.85rem; line-height: 1.4; }
+.rpg .rpg-game-body h3 { font-size: 0.98rem; font-weight: 600; line-height: 1.3; }
+.rpg .rpg-game-line, .rpg .rpg-game-trophies, .rpg .rpg-game-trophies li { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.rpg .rpg-game-trophies { flex-wrap: wrap; gap: 4px 6px; }
+.rpg .rpg-game-trophies li { gap: 3px; }
+.rpg .rpg-game-line img, .rpg .rpg-game-trophies img { flex: none; width: 16px; height: 16px; object-fit: contain; }
+.rpg .rpg-game-progress { display: grid; gap: 5px; margin-top: auto; padding-top: 4px; color: var(--muted); }
+.rpg .rpg-game-progress .rpg-bar { height: 8px; }
+/* Stretched over the card, so all of it can be clicked. */
+.rpg .rpg-game-open { align-self: start; font-weight: 600; color: var(--accent); }
+.rpg .rpg-game-open::after { content: ''; position: absolute; inset: 0; }
+.rpg .rpg-game:has(.rpg-game-open:hover) { border-color: var(--accent); }
 
 /* Footer, modal, form */
 .rpg .rpg-footer { display: flex; flex-direction: column; align-items: center; gap: 26px; padding: 34px 16px 40px; text-align: center; border-top: 1px solid var(--line); background: #080c18; }

@@ -12,7 +12,9 @@ import QuestModal from './components/QuestModal';
 import RecruitModal from './components/RecruitModal';
 import TrophyHall from './components/TrophyHall';
 import { Icon } from './components/icons';
+import { useGamingSummary } from './gaming/useGamingSummary';
 import { usePortfolio } from './hooks/usePortfolio';
+import { useScrollTop } from './hooks/useScrollTop';
 import { useUiSounds } from './hooks/useUiSounds';
 import { track } from './track';
 import { isTodo, usableUrl } from './utils';
@@ -28,7 +30,9 @@ const NAV = [
 
 export default function RpgPortfolio() {
   const data = usePortfolio();
+  const gaming = useGamingSummary();
   useUiSounds();
+  useScrollTop();
   const location = useLocation();
   const navigate = useNavigate();
   const [recruitOpen, setRecruitOpen] = useState(false);
@@ -74,6 +78,18 @@ export default function RpgPortfolio() {
     setRecruitOpen(true);
     track('recruit_open');
   };
+  const trophies = [...data.trophies];
+  if (gaming.enabled && gaming.platinums > 0) {
+    trophies.push({
+      id: 'gaming',
+      title: `${gaming.platinums} Platinum Trophies`,
+      issuer: 'PlayStation',
+      date: '',
+      icon: '/icons/gaming/trophies/trophy-platinum.png',
+      description: `${gaming.finished} games finished in all. See what I play.`,
+      page: '/gaming',
+    });
+  }
   const resumeUrl = usableUrl(data.profile.resumeUrl);
   const onResume = () => track('resume_download');
 
@@ -117,6 +133,7 @@ export default function RpgPortfolio() {
                 </a>
               ))}
               <Link to="/blog">Blog</Link>
+              {gaming.enabled && <Link to="/gaming">Gaming</Link>}
             </nav>
             <div className="flex gap-2">
               {resumeUrl && (
@@ -158,7 +175,7 @@ export default function RpgPortfolio() {
             <Inventory items={data.inventory} />
             {data.gear.length > 0 && <EquippedGear gear={data.gear} />}
             <CampaignHistory campaign={data.campaign} />
-            <TrophyHall trophies={data.trophies} />
+            <TrophyHall trophies={trophies} />
           </main>
 
           <footer id="contact" className="rpg-footer">

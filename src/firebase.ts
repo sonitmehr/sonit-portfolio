@@ -4,14 +4,17 @@ import {
   addDoc,
   collection,
   doc,
+  getCount,
   getDoc,
   getDocs,
   getFirestore,
   query,
   serverTimestamp,
   where,
+  type QueryConstraint,
 } from 'firebase/firestore/lite';
 import app, { databaseId } from './lib/firebaseApp';
+import type { PageSettings, StoredGame } from './gaming/games';
 import type { BlogPost, Portfolio, Profile } from './types';
 
 const db = databaseId ? getFirestore(app, databaseId) : getFirestore(app);
@@ -53,6 +56,37 @@ export async function fetchBlog() {
   const snapshot = await getDocs(query(collection(db, 'blogPosts'), where('isPublic', '==', true)));
   const posts = snapshot.docs.map((d) => ({ ...d.data(), id: d.id }) as BlogPost);
   return { posts: posts.sort((a, b) => b.date.localeCompare(a.date)) };
+}
+
+const publicGames = (...filters: QueryConstraint[]) =>
+  query(collection(db, 'gamingProgress'), where('isPublic', '==', true), ...filters);
+const gamingSettings = async () =>
+  (await getDoc(doc(db, 'publicPages', 'gaming'))).data() as PageSettings | undefined;
+
+/** Everything the admin has published to /gaming, plus the page's own settings. */
+export async function fetchGaming() {
+  const goals = query(collection(db, 'publicShowcase'), where('routeSlug', '==', 'gaming'));
+  const read = async (from: ReturnType<typeof publicGames>) =>
+    (await getDocs(from)).docs.map((d) => ({ ...d.data(), id: d.id }) as StoredGame);
+  // The page works without its settings and the bucket list goals, but not without games.
+  const [settings, showcase, games] = await Promise.all([
+    gamingSettings().catch(() => undefined),
+    read(goals).catch(() => []),
+    read(publicGames()),
+  ]);
+  return { settings, showcase, games };
+}
+
+/** The home page only needs two numbers, so it counts instead of loading every game. */
+export async function fetchGamingSummary() {
+  const count = async (...filters: QueryConstraint[]) =>
+    (await getCount(publicGames(...filters))).data().count;
+  const [settings, platinums, finished] = await Promise.all([
+    gamingSettings(),
+    count(where('platform', '==', 'psn'), where('trophies.platinum', '==', 1)),
+    count(where('status', '==', 'completed')),
+  ]);
+  return { enabled: settings?.enabled !== false, platinums, finished };
 }
 
 export interface RecruitMessage {

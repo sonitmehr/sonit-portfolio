@@ -103,7 +103,8 @@ export interface Trophy {
   date: string;
   icon: string; // emoji or svg path
   description: string;
-  url?: string;
+  url?: string; // opens in a new tab
+  page?: string; // a page of this site, e.g. "/gaming"; wins over url
   order?: number;
 }
 

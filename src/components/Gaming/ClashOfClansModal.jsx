@@ -1,26 +1,23 @@
-import React, { useState, useEffect } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { SupercellIcon } from "./GamingIcons";
 import "./ClashOfClansModal.css";
 
-export default function ClashOfClansModal({ isOpen, onClose, cocData, onRefresh }) {
+/** Open for as long as it is rendered. */
+export default function ClashOfClansModal({ onClose, cocData, onRefresh }) {
   const [activeTab, setActiveTab] = useState("village");
   const [refreshing, setRefreshing] = useState(false);
+  const dialogRef = useRef(null);
 
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape") onClose();
-    };
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-      window.addEventListener("keydown", handleKeyDown);
-    }
+  // A native dialog keeps focus inside, and hands it back when closed.
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    dialog.showModal();
+    document.body.style.overflow = "hidden";
     return () => {
+      dialog.close();
       document.body.style.overflow = "";
-      window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen, onClose]);
-
-  if (!isOpen || !cocData) return null;
+  }, []);
 
   const player = cocData;
   const clan = cocData.clanDetails || cocData.clan || null;
@@ -55,7 +52,16 @@ export default function ClashOfClansModal({ isOpen, onClose, cocData, onRefresh 
   };
 
   return (
-    <div className="coc-modal-overlay" onClick={onClose} role="dialog" aria-modal="true">
+    <dialog
+      ref={dialogRef}
+      className="coc-modal-overlay"
+      aria-label="Clash of Clans village"
+      onClick={onClose}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+    >
       <div className="coc-modal-container" onClick={(e) => e.stopPropagation()}>
         {/* Close Button */}
         <button className="coc-modal-close" onClick={onClose} aria-label="Close modal">
@@ -182,7 +188,7 @@ export default function ClashOfClansModal({ isOpen, onClose, cocData, onRefresh 
 
 
         {/* Modal Body */}
-        <main className="coc-modal-body">
+        <main className="coc-modal-body" tabIndex={0}>
           {/* TAB 1: HEROES & EQUIPMENT */}
           {activeTab === "heroes" && (
             <div className="coc-tab-pane">
@@ -302,7 +308,7 @@ export default function ClashOfClansModal({ isOpen, onClose, cocData, onRefresh 
               <div className="coc-base-showcase-box">
                 <div className="coc-base-img-container">
                   <img
-                    src="/icons/gaming/coc/clash-of-clans-base.png"
+                    src="/icons/gaming/coc/clash-of-clans-base.webp"
                     alt="Town Hall 16 Village Base Layout"
                     className="coc-base-full-img"
                     loading="lazy"
@@ -497,6 +503,6 @@ export default function ClashOfClansModal({ isOpen, onClose, cocData, onRefresh 
           )}
         </main>
       </div>
-    </div>
+    </dialog>
   );
 }

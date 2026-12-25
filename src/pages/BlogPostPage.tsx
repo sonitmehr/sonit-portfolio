@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import BlogShell from '../blog/BlogShell';
+import PageShell from '../components/PageShell';
 import { formatDay, useBlog } from '../blog/useBlog';
 import Modal from '../components/Modal';
 import type { BlogPhoto } from '../types';
@@ -74,7 +74,7 @@ export default function BlogPostPage() {
   const paragraphs = (post?.body ?? '').split(/\n\s*\n/).filter((text) => text.trim());
 
   return (
-    <BlogShell title={post?.title ?? 'Blog'}>
+    <PageShell title={post?.title ?? 'Blog'}>
       <main className="rpg-article">
         <Link to="/blog" className="rpg-link text-sm text-muted">
           ← All posts
@@ -157,6 +157,6 @@ export default function BlogPostPage() {
           onClose={() => setOpen(undefined)}
         />
       )}
-    </BlogShell>
+    </PageShell>
   );
 }

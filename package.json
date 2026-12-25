@@ -12,7 +12,8 @@
     "lint:rpg": "eslint src scripts --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "format": "prettier --write \"src/**/*.{ts,tsx}\" scripts/seed.ts",
     "seed": "tsx scripts/seed.ts",
-    "expense": "tsx scripts/expense.ts"
+    "expense": "tsx scripts/expense.ts",
+    "gaming:covers": "tsx scripts/gaming-covers.ts"
   },
   "dependencies": {
     "@emailjs/browser": "^4.3.3",
