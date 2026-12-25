@@ -1,0 +1,17 @@
+{
+  "name": "sonit-portfolio-billing-shutoff",
+  "description": "Turns off billing for the project when its monthly budget is spent",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": "22"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.10.0",
+    "firebase-functions": "^6.6.0",
+    "google-auth-library": "^10.9.1"
+  }
+}
