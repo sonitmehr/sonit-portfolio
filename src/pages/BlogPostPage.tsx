@@ -74,7 +74,7 @@ export default function BlogPostPage() {
   const paragraphs = (post?.body ?? '').split(/\n\s*\n/).filter((text) => text.trim());
 
   return (
-    <PageShell title={post?.title ?? 'Blog'}>
+    <PageShell title={post?.title ?? 'Blog'} back={{ to: '/blog', label: 'Back to all posts' }}>
       <main className="rpg-article">
         <Link to="/blog" className="rpg-link text-sm text-muted">
           ← All posts

@@ -8,11 +8,18 @@ import '../styles/theme.css';
 interface Props {
   title: string;
   description?: string;
+  /** The button at the bottom of the page. */
+  back?: { to: string; label: string };
   children: ReactNode;
 }
 
 /** Top bar, footer and motion setup shared by the blog and gaming pages. */
-export default function PageShell({ title, description, children }: Props) {
+export default function PageShell({
+  title,
+  description,
+  back = { to: '/', label: 'Back to the portfolio' },
+  children,
+}: Props) {
   useUiSounds();
   useScrollTop();
   useEffect(() => {
@@ -46,8 +53,8 @@ export default function PageShell({ title, description, children }: Props) {
           </header>
           {children}
           <footer className="rpg-footer">
-            <Link to="/" className="rpg-btn rpg-btn-primary">
-              Back to the portfolio
+            <Link to={back.to} className="rpg-btn rpg-btn-primary">
+              {back.label}
             </Link>
             <p className="text-sm text-muted">© {new Date().getFullYear()} Sonit Mehrotra</p>
           </footer>
