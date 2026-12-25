@@ -4,6 +4,9 @@ import type { ExpenseState, SourceInfo, SourceKind, StatementInfo } from '../../
 import type { CategoryId } from '../../expense/categories';
 import { money, shortDate } from './format';
 import { OnlineCard, OnlineView } from './Online';
+import Budget from './Budget';
+import MonthPicker from './MonthPicker';
+import { useMonth } from './useMonth';
 import Spending from './Spending';
 import Transactions from './Transactions';
 import './ExpenseTracker.css';
@@ -14,6 +17,8 @@ const day = (d: Date) => {
 };
 
 const KIND_LABEL: Record<SourceKind, string> = { bank: 'Bank account', credit_card: 'Credit card' };
+
+const NO_TRANSACTIONS: ExpenseState['transactions'] = [];
 
 type Load =
   | { kind: 'loading' }
@@ -29,6 +34,14 @@ export default function ExpenseTracker() {
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<CategoryId | 'all'>('all');
+
+  const { month, months, setMonth, shown } = useMonth(
+    load.kind === 'ready' ? load.state.transactions : NO_TRANSACTIONS,
+  );
+  const pickCategory = (category: CategoryId) => {
+    setCategoryFilter(category);
+    document.getElementById('exp-transactions')?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   const run = useCallback(async (label: string | null, job: () => Promise<ExpenseState>) => {
     setBusy(label);
@@ -90,14 +103,18 @@ export default function ExpenseTracker() {
       {state.transactions.length > 0 && <OnlineCard state={state} />}
 
       {state.transactions.length > 0 && (
+        <>
+          <MonthPicker month={month} months={months} onChange={setMonth} />
+          <Budget transactions={state.transactions} month={month} onPickCategory={pickCategory} />
+        </>
+      )}
+
+      {state.transactions.length > 0 && (
         <Spending
-          transactions={state.transactions}
+          transactions={shown}
           settings={state.categorySettings}
           disabled={!!busy}
-          onPickCategory={(category) => {
-            setCategoryFilter(category);
-            document.getElementById('exp-transactions')?.scrollIntoView({ behavior: 'smooth' });
-          }}
+          onPickCategory={pickCategory}
           onSetMerchant={(merchant, category) =>
             run('category', () => expenseApi.setCategory({ merchant }, category))
           }
@@ -120,7 +137,7 @@ export default function ExpenseTracker() {
       {state.transactions.length > 0 && (
         <Transactions
           sources={state.sources}
-          transactions={state.transactions}
+          transactions={shown}
           disabled={!!busy}
           category={categoryFilter}
           onCategoryFilter={setCategoryFilter}
@@ -352,7 +369,7 @@ function SenderRow({
                   disabled={disabled || !source.enabled}
                   onChange={(e) => onSave({ latestOnly: e.target.checked })}
                 />
-                Only read the latest statement
+                Only read the latest statement (months already read are kept)
               </label>
             )}
           </div>

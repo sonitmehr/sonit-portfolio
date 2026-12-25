@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { CategoryId } from '../../expense/categories';
 import { onlineCopy, sameCopy, toOnlineCopy } from '../../expense/online';
-import type { ExpenseState, OnlineCopy } from '../../expense/types';
+import type { ExpenseState, OnlineCopy, OnlineTransaction } from '../../expense/types';
 import { dateTime } from './format';
+import Budget from './Budget';
+import MonthPicker from './MonthPicker';
+import { useMonth } from './useMonth';
 import Spending from './Spending';
 import Transactions from './Transactions';
 
@@ -12,6 +15,8 @@ type Online =
   | { kind: 'ready'; copy: OnlineCopy | null };
 
 const messageOf = (err: unknown) => (err instanceof Error ? err.message : String(err));
+
+const NO_TRANSACTIONS: OnlineTransaction[] = [];
 
 function useOnlineCopy() {
   const [online, setOnline] = useState<Online>({ kind: 'loading' });
@@ -111,10 +116,17 @@ export function OnlineCard({ state }: { state: ExpenseState }) {
   );
 }
 
-/** The whole page on the live site: the last saved copy, read-only. */
+/** The whole page on the live site: the last saved copy, read-only, and the budget. */
 export function OnlineView() {
   const { online, reload } = useOnlineCopy();
   const [category, setCategory] = useState<CategoryId | 'all'>('all');
+  const { month, months, setMonth, shown } = useMonth(
+    (online.kind === 'ready' && online.copy?.transactions) || NO_TRANSACTIONS,
+  );
+  const pickCategory = (picked: CategoryId) => {
+    setCategory(picked);
+    document.getElementById('exp-transactions')?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   if (online.kind === 'loading') return <p className="exp-muted">Loading…</p>;
   if (online.kind === 'error') {
@@ -148,18 +160,14 @@ export function OnlineView() {
     <div className="exp-page">
       <p className="exp-intro">
         Saved from your computer on {dateTime(copy.savedAt)}. To scan new statements or change
-        categories, open the tracker on your computer and save again.
+        categories, open the tracker on your computer and save again. You can edit the budget here.
       </p>
-      <Spending
-        transactions={copy.transactions}
-        onPickCategory={(picked) => {
-          setCategory(picked);
-          document.getElementById('exp-transactions')?.scrollIntoView({ behavior: 'smooth' });
-        }}
-      />
+      <MonthPicker month={month} months={months} onChange={setMonth} />
+      <Budget transactions={copy.transactions} month={month} onPickCategory={pickCategory} />
+      <Spending transactions={shown} onPickCategory={pickCategory} />
       <Transactions
         sources={copy.sources}
-        transactions={copy.transactions}
+        transactions={shown}
         category={category}
         onCategoryFilter={setCategory}
       />

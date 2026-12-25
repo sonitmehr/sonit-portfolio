@@ -1,15 +1,20 @@
-// The online copy of the expense tracker: one Firestore document that the
-// local page saves and the live page shows. Only the admin can read or write
-// it (see firestore.rules). It holds transactions and their categories, never
-// passwords, PDFs, balances or full account and reference numbers.
+// What the expense tracker keeps in Firestore, where only the admin can read or
+// write it (see firestore.rules):
+//   expenses/latest  the online copy, saved by the local page and shown by the
+//                    live page. Transactions and their categories, never
+//                    passwords, PDFs, balances or full account and reference numbers.
+//   expenses/budget  monthly limits, edited on either page.
 import { deleteDoc, doc, getDoc, getFirestore, setDoc } from 'firebase/firestore/lite';
 import { auth } from '../lib/firebase';
 import app from '../lib/firebaseApp';
-import type { ExpenseState, OnlineCopy } from './types';
+import { isCategory } from './categories';
+import type { Budget, ExpenseState, OnlineCopy } from './types';
 
 // Always the live site's database. Local development uses a separate test
 // database (VITE_FIRESTORE_DATABASE_ID), which the live page never reads.
-const copyRef = doc(getFirestore(app), 'expenses', 'latest');
+const db = getFirestore(app);
+const copyRef = doc(db, 'expenses', 'latest');
+const budgetRef = doc(db, 'expenses', 'budget');
 
 /** Firestore allows 1 MiB per document; leave room for its own overhead. */
 const MAX_BYTES = 900_000;
@@ -62,7 +67,7 @@ export function sameCopy(a: OnlineCopy, b: OnlineCopy) {
 
 async function attempt<T>(job: () => Promise<T>): Promise<T> {
   if (!auth.currentUser) {
-    throw new Error('Sign in with your admin account to use the online copy.');
+    throw new Error('Sign in with your admin account to use the live database.');
   }
   try {
     return await job();
@@ -90,4 +95,20 @@ export const onlineCopy = {
     await attempt(() => setDoc(copyRef, copy));
   },
   remove: () => attempt(() => deleteDoc(copyRef)),
+};
+
+export const onlineBudget = {
+  /** Empty when no budget has been set. */
+  load: () =>
+    attempt(async (): Promise<Budget['limits']> => {
+      const saved = (await getDoc(budgetRef)).data() as Partial<Budget> | undefined;
+      // Skips categories that have since been renamed or removed.
+      return Object.fromEntries(
+        Object.entries(saved?.limits ?? {}).filter(([id, limit]) => isCategory(id) && limit > 0),
+      );
+    }),
+  save: (limits: Budget['limits']) =>
+    attempt(() =>
+      setDoc(budgetRef, { limits, updatedAt: new Date().toISOString() } satisfies Budget),
+    ),
 };

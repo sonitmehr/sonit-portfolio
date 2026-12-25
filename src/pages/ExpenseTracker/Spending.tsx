@@ -1,27 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { CATEGORIES, categoryKind, categoryLabel, type CategoryId } from '../../expense/categories';
 import type { CategorySettings, OnlineTransaction } from '../../expense/types';
-import { money } from './format';
+import { groupBy, netOut } from '../../expense/totals';
+import { money, wholeMoney } from './format';
 
-const wholeMoney = new Intl.NumberFormat('en-IN', {
-  style: 'currency',
-  currency: 'INR',
-  maximumFractionDigits: 0,
-});
 const percent = new Intl.NumberFormat('en-IN', { style: 'percent', maximumFractionDigits: 1 });
 const shareText = (n: number) => (n > 0 && n < 0.001 ? 'under 0.1%' : percent.format(n));
 const shortDate = (iso: string) =>
   new Date(`${iso}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-
-/** Money out minus money in, for one group of transactions. */
-const netOut = (txns: OnlineTransaction[]) =>
-  txns.reduce((s, t) => s + (t.direction === 'debit' ? t.amount : -t.amount), 0);
-
-function groupBy<K>(txns: OnlineTransaction[], key: (t: OnlineTransaction) => K) {
-  const map = new Map<K, OnlineTransaction[]>();
-  for (const t of txns) map.set(key(t), [...(map.get(key(t)) ?? []), t]);
-  return map;
-}
 
 interface Props {
   transactions: OnlineTransaction[];
@@ -93,9 +79,9 @@ export default function Spending({
         <h2 id="exp-spending-title">Where your money goes</h2>
         {dates.length > 0 && (
           <p className="exp-muted">
-            {txns.length} transactions from {shortDate(dates[0])} to {shortDate(dates.at(-1)!)} (the
-            latest statement of each account). Money moved between your own accounts and credit card
-            bill payments are left out of spending.
+            {txns.length} transactions from {shortDate(dates[0])} to {shortDate(dates.at(-1)!)}.
+            Money moved between your own accounts and credit card bill payments are left out of
+            spending.
           </p>
         )}
       </div>

@@ -14,7 +14,7 @@ export interface SourceInfo {
   kind: SourceKind;
   /** Statements from disabled senders are not downloaded or parsed. */
   enabled: boolean;
-  /** Read only the newest statement from this sender; older ones are skipped. */
+  /** Read only the newest statement from this sender. Older ones are skipped, unless read before. */
   latestOnly: boolean;
   /** The password itself never leaves the server. */
   hasPassword: boolean;
@@ -95,6 +95,14 @@ export interface OnlineCopy {
   savedAt: string;
   sources: Pick<SourceInfo, 'address' | 'name'>[];
   transactions: OnlineTransaction[];
+}
+
+/** Monthly spending limits, saved in the live database next to the online copy. */
+export interface Budget {
+  /** Rupees per month. A category without a limit is left out. */
+  limits: Partial<Record<CategoryId, number>>;
+  /** ISO date-time. */
+  updatedAt: string;
 }
 
 export interface CategorySettings {

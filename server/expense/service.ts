@@ -49,6 +49,38 @@ function wanted(st: StatementRecord, source: SourceConfig | undefined, latest: S
   return source.latestOnly === false || latest.has(st.id);
 }
 
+/** Read successfully before, so its month stays in the history. */
+const alreadyRead = (st: StatementRecord) =>
+  st.status === 'parsed' || st.status === 'no_transactions';
+
+/**
+ * Two statements of one account can cover the same days. A transaction that a
+ * newer statement already lists is left out of the older one. Equal rows
+ * within one statement are separate payments and all stay.
+ */
+export function dropRepeats(txns: Transaction[], newestFirst: string[]) {
+  const byStatement = new Map<string, Transaction[]>();
+  for (const t of txns) {
+    const list = byStatement.get(t.statementId);
+    if (list) list.push(t);
+    else byStatement.set(t.statementId, [t]);
+  }
+  const kept = new Map<string, number>();
+  const result: Transaction[] = [];
+  for (const id of newestFirst) {
+    const here = new Map<string, number>();
+    for (const t of byStatement.get(id) ?? []) {
+      const row = [t.source, t.date, t.amount.toFixed(2), t.direction, t.description].join('|');
+      const nth = (here.get(row) ?? 0) + 1;
+      here.set(row, nth);
+      if (nth <= (kept.get(row) ?? 0)) continue;
+      result.push(t);
+    }
+    for (const [row, n] of here) kept.set(row, Math.max(n, kept.get(row) ?? 0));
+  }
+  return result;
+}
+
 type StatementResult = Pick<
   StatementRecord,
   'status' | 'error' | 'transactionCount' | 'parser' | 'moneyOut' | 'moneyIn' | 'check'
@@ -141,9 +173,11 @@ export class ExpenseService {
       this.store.loadIndex(),
       this.store.loadCategories(),
     ]);
-    const raw = await this.store.loadTransactions(
-      index.statements.filter((s) => s.status === 'parsed').map((s) => s.id),
-    );
+    const parsed = index.statements
+      .filter((s) => s.status === 'parsed')
+      .sort((a, b) => b.receivedAt.localeCompare(a.receivedAt))
+      .map((s) => s.id);
+    const raw = dropRepeats(await this.store.loadTransactions(parsed), parsed);
     const transactions = categorize(
       raw,
       (source) => config.sources[source]?.kind ?? 'bank',
@@ -317,6 +351,8 @@ export class ExpenseService {
       if (onlySource && st.source !== onlySource) continue;
       const source = config.sources[st.source];
       const skip = !!source?.enabled && !wanted(st, source, latest);
+      // "Latest only" skips older statements, but keeps months that were read when they were new.
+      if (skip && alreadyRead(st)) continue;
       if (skip || !source?.enabled || !this.store.hasPdf(st.id)) {
         if (skip) await this.store.clearResults(st.id);
         Object.assign(st, emptyResult(skip ? 'skipped' : 'not_downloaded', null));
