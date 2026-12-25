@@ -28,19 +28,28 @@ function Lightbox({
     return () => document.removeEventListener('keydown', onKey);
   });
 
+  // Once this photo is in, fetch its neighbours so Next and Previous are ready.
+  const loadNeighbours = () => {
+    for (const step of [1, -1]) {
+      new Image().src = photos[(index + step + photos.length) % photos.length].url;
+    }
+  };
+
   return (
     <Modal title={photo.caption || `Photo ${index + 1}`} onClose={onClose} className="rpg-lightbox">
-      <figure className="grid gap-3">
-        <img className="rpg-lightbox-img" src={photo.url} alt={photo.caption ?? ''} />
-        <figcaption className="flex flex-wrap items-center justify-between gap-3">
-          <span>{photo.caption}</span>
-          <span className="text-sm text-muted">
-            {index + 1} / {photos.length}
-          </span>
-        </figcaption>
-      </figure>
+      <p className="text-sm text-muted" aria-live="polite">
+        {index + 1} / {photos.length}
+      </p>
+      {/* The stage and caption keep their size, so the buttons never move. */}
+      <div className="rpg-lightbox-stage">
+        {photo.thumbUrl ? <img src={photo.thumbUrl} alt="" /> : <span>Loading photo…</span>}
+        <img key={photo.url} src={photo.url} alt={photo.caption ?? ''} onLoad={loadNeighbours} />
+      </div>
+      {photos.some((item) => item.caption) && (
+        <p className="rpg-lightbox-caption">{photo.caption}</p>
+      )}
       {photos.length > 1 && (
-        <div className="mt-4 flex justify-between gap-3">
+        <div className="flex justify-between gap-3">
           <button type="button" className="rpg-btn" onClick={() => go(-1)}>
             <span aria-hidden="true">←</span> Previous
           </button>
