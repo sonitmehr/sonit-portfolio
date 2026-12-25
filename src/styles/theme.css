@@ -51,11 +51,9 @@
     var(--bg);
 }
 
-/* Top bar */
+/* Top bar. It stays in view only where it holds the section menu. */
+.rpg-topbar:has(.rpg-nav) { position: sticky; top: 0; z-index: 20; }
 .rpg-topbar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
