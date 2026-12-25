@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import PageShell from '../components/PageShell';
 import Panel from '../components/Panel';
 import GameCard from '../gaming/GameCard';
-import { platformName, summarise, type Game, type Status } from '../gaming/games';
+import { PLATFORMS, platformName, summarise, type Game, type Status } from '../gaming/games';
 import { useGaming } from '../gaming/useGaming';
 
 const ClashOfClansModal = lazy(() => import('../components/Gaming/ClashOfClansModal'));
@@ -28,7 +28,7 @@ function Tally({ games }: { games: Game[] }) {
   const all = summarise(games);
   const list = (parts: string[]) => <small>{parts.join(', ')}</small>;
   return (
-    <ul className="rpg-highlights" aria-label="Totals">
+    <ul className="rpg-highlights rpg-tally" aria-label="Totals">
       <li>
         <strong>{all.platinums}</strong>
         <span>Platinum trophies</span>
@@ -37,7 +37,7 @@ function Tally({ games }: { games: Game[] }) {
       <li>
         <strong>{all.status.completed}</strong>
         <span>of {plural(games.length, 'game')} completed</span>
-        {list(all.platforms.map(({ id, count }) => `${count} ${platformName(id)}`))}
+        {list(all.platforms.map(({ id, count }) => `${count}\u00a0${platformName(id)}`))}
       </li>
       <li>
         <strong>{all.unlocked.toLocaleString('en')}</strong>
@@ -53,7 +53,7 @@ function Tally({ games }: { games: Game[] }) {
         {list(
           all.platforms
             .filter(({ hours }) => hours > 0)
-            .map(({ id, hours }) => `${hours}h ${platformName(id)}`),
+            .map(({ id, hours }) => `${hours}h\u00a0${platformName(id)}`),
         )}
       </li>
     </ul>
@@ -62,15 +62,15 @@ function Tally({ games }: { games: Game[] }) {
 
 interface FilterProps<T extends string> {
   label: string;
-  options: [T, string][];
+  options: { id: T; name: string; count?: number; icon?: string }[];
   value: T;
   onChange: (value: T) => void;
 }
 
 function Filter<T extends string>({ label, options, value, onChange }: FilterProps<T>) {
   return (
-    <div className="flex flex-wrap gap-1" role="group" aria-label={label}>
-      {options.map(([id, text]) => (
+    <div className="rpg-filter" role="group" aria-label={label}>
+      {options.map(({ id, name, count, icon }) => (
         <button
           key={id}
           type="button"
@@ -78,7 +78,10 @@ function Filter<T extends string>({ label, options, value, onChange }: FilterPro
           aria-pressed={value === id}
           onClick={() => onChange(id)}
         >
-          {text}
+          {/* On phones the icon stands in for the name. */}
+          {icon && <img src={icon} alt="" width={16} height={16} />}
+          <span>{name}</span>
+          {count !== undefined && ` (${count})`}
         </button>
       ))}
     </div>
@@ -130,8 +133,8 @@ function Showcase({ games, onRefresh }: { games: Game[]; onRefresh: () => Promis
         <Filter
           label="Filter by status"
           options={[
-            ['all', 'All'],
-            ...STATUSES.map(([id, text]): [Status, string] => [id, `${text} (${all.status[id]})`]),
+            { id: 'all', name: 'All' },
+            ...STATUSES.map(([id, name]) => ({ id, name, count: all.status[id] })),
           ]}
           value={status}
           onChange={setStatus}
@@ -139,11 +142,13 @@ function Showcase({ games, onRefresh }: { games: Game[]; onRefresh: () => Promis
         <Filter
           label="Filter by platform"
           options={[
-            ['all', 'All platforms'],
-            ...all.platforms.map(({ id, count }): [string, string] => [
+            { id: 'all', name: 'All platforms' },
+            ...all.platforms.map(({ id, count }) => ({
               id,
-              `${platformName(id)} (${count})`,
-            ]),
+              name: platformName(id),
+              count,
+              icon: PLATFORMS[id]?.icon,
+            })),
           ]}
           value={platform}
           onChange={setPlatform}
@@ -254,7 +259,7 @@ export default function GamingPage() {
         </h1>
         {description && <p className="rpg-bio">{description}</p>}
       </section>
-      <main className="rpg-blog grid gap-6">
+      <main className="rpg-blog rpg-gaming grid gap-6">
         <Showcase games={data.games} onRefresh={reload} />
       </main>
     </PageShell>

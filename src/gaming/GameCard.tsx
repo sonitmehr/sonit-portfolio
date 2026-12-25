@@ -44,11 +44,7 @@ export default function GameCard({ game, onOpen }: { game: Game; onOpen?: () => 
         <h3>{game.title}</h3>
         {game.note && <p className="text-muted">{game.note}</p>}
         <p className="rpg-game-line">
-          {icon ? (
-            <img src={icon} alt={label} title={label} width={16} height={16} loading="lazy" />
-          ) : (
-            label
-          )}
+          {icon ? <img src={icon} alt={label} title={label} width={16} height={16} /> : label}
           {game.playtime && <span>{game.playtime}</span>}
         </p>
         {/* Clash of Clans stores its levels as trophies, so they mean nothing here. */}
@@ -56,7 +52,7 @@ export default function GameCard({ game, onOpen }: { game: Game; onOpen?: () => 
           <ul className="rpg-game-trophies" aria-label="Trophies">
             {trophies.map((kind) => (
               <li key={kind} title={`${kind} trophies`}>
-                <img src={trophyIcon(kind)} alt={kind} width={16} height={16} loading="lazy" />
+                <img src={trophyIcon(kind)} alt={kind} width={16} height={16} />
                 {game.trophies[kind]}
               </li>
             ))}

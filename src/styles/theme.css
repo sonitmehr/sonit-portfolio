@@ -28,6 +28,9 @@
   --legendary: #f59e0b;
   font-family: Inter, system-ui, sans-serif;
   color: var(--text);
+  /* iPhones otherwise enlarge some of the text when held sideways. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 /* main.css sets font-family on every element, so inheritance is restored here. */
@@ -287,7 +290,7 @@
 .rpg .rpg-nav a { flex: none; padding: 10px 12px; font-size: 0.95rem; color: var(--muted); }
 .rpg .rpg-nav a:hover { color: var(--accent); }
 @media (max-width: 899px) {
-  .rpg-topbar { flex-wrap: wrap; padding-bottom: 0; }
+  .rpg-topbar:has(.rpg-nav) { flex-wrap: wrap; padding-bottom: 0; }
   /* The fade shows there is more to swipe to; the padding lets the last link clear it. */
   .rpg-nav { order: 3; width: 100%; margin: 0 -12px; padding-right: 44px; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(to left, transparent, #000 56px); }
   .rpg section[id], .rpg footer[id] { scroll-margin-top: 140px; }
@@ -371,14 +374,11 @@
 .rpg .rpg-highlights small { font-size: 0.85rem; line-height: 1.4; color: var(--muted); }
 .rpg .rpg-highlights .rpg-bar { height: 8px; margin: 4px 0 2px; }
 .rpg .rpg-filters { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; }
-@media (max-width: 639px) { .rpg .rpg-filters .rpg-tab { padding: 6px 7px; font-size: 0.84rem; } }
-.rpg .rpg-games { --cover: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.rpg .rpg-filter { display: flex; flex-wrap: wrap; gap: 4px; }
+.rpg .rpg-filter img { display: none; }
+.rpg .rpg-games { --cover: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
 /* Flatter covers suit games being played and the backlog, which are mostly Steam's. */
-.rpg .rpg-games-wide { --cover: 460 / 215; }
-@media (min-width: 640px) {
-  .rpg .rpg-games { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
-  .rpg .rpg-games-wide { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
-}
+.rpg .rpg-games-wide { --cover: 460 / 215; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 .rpg .rpg-game { position: relative; display: flex; flex-direction: column; min-width: 0; background: var(--slot); border: 1px solid var(--line); }
 .rpg .rpg-game-top { position: relative; }
 .rpg .rpg-game-cover { position: relative; display: block; aspect-ratio: var(--cover); overflow: hidden; background: var(--slot); }
@@ -399,6 +399,39 @@
 .rpg .rpg-game-open { align-self: start; font-weight: 600; color: var(--accent); }
 .rpg .rpg-game-open::after { content: ''; position: absolute; inset: 0; }
 .rpg .rpg-game:has(.rpg-game-open:hover) { border-color: var(--accent); }
+/* Phones: compact totals, one line per filter, and one game per row with its cover on the left. */
+@media (max-width: 639px) {
+  .rpg .rpg-page-head { gap: 10px; padding-top: 22px; }
+  .rpg .rpg-gaming { gap: 18px; padding-top: 12px; }
+  .rpg .rpg-gaming .rpg-panel { padding: 20px 12px 12px; }
+  .rpg .rpg-tally li { gap: 2px; padding: 12px 10px; }
+  .rpg .rpg-tally strong { font-size: 1.7rem; }
+  .rpg .rpg-tally span { font-size: 0.86rem; }
+  .rpg .rpg-tally small { font-size: 0.78rem; text-wrap: balance; }
+
+  .rpg .rpg-filters { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .rpg .rpg-filter { flex-wrap: nowrap; justify-content: space-between; gap: 0; overflow-x: auto; scrollbar-width: none; }
+  .rpg .rpg-filter .rpg-tab { flex: none; min-height: 44px; padding: 6px 4px; font-size: min(0.82rem, 3.6vw); }
+  .rpg .rpg-filter img { display: inline; margin-right: 2px; vertical-align: -3px; object-fit: contain; }
+  .rpg .rpg-filter img + span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  .rpg .rpg-games { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .rpg .rpg-game { flex-direction: row; min-height: 108px; }
+  .rpg .rpg-game-top { position: static; display: grid; flex: none; width: min(108px, 28vw); }
+  .rpg .rpg-game-cover { aspect-ratio: auto; }
+  /* No taller than the first line of the title, so the genre below stays clear of it. */
+  .rpg .rpg-game-award { top: 7px; right: 7px; bottom: auto; width: 26px; height: 26px; padding: 2px; }
+  .rpg .rpg-game-body { flex-flow: row wrap; align-content: center; gap: 4px 12px; padding: 10px 12px; }
+  .rpg .rpg-game-body h3, .rpg .rpg-game-trophies, .rpg .rpg-game-progress { flex: 0 0 100%; }
+  .rpg .rpg-game-top:has(.rpg-game-award) + .rpg-game-body h3 { padding-right: 30px; }
+  /* Hours first, so they line up; the genre joins them when there is room. */
+  .rpg .rpg-game-body h3 { order: -2; font-size: 0.95rem; }
+  .rpg .rpg-game-line { order: -1; }
+  .rpg .rpg-game-line, .rpg .rpg-game-trophies { gap: 4px 6px; }
+  .rpg .rpg-game-trophies { column-gap: 10px; }
+  .rpg .rpg-game-progress { display: flex; align-items: center; gap: 10px; margin: 0; padding: 0; }
+  .rpg .rpg-game-progress .rpg-bar { flex: 1; }
+}
 
 /* Footer, modal, form */
 .rpg .rpg-footer { display: flex; flex-direction: column; align-items: center; gap: 26px; padding: 34px 16px 40px; text-align: center; border-top: 1px solid var(--line); background: #080c18; }

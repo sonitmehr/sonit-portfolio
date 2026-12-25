@@ -7,11 +7,16 @@ export default function ClashOfClansModal({ onClose, cocData, onRefresh }) {
   const [activeTab, setActiveTab] = useState("village");
   const [refreshing, setRefreshing] = useState(false);
   const dialogRef = useRef(null);
+  const boxRef = useRef(null);
+  const tabsRef = useRef(null);
+  const bodyRef = useRef(null);
 
   // A native dialog keeps focus inside, and hands it back when closed.
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
     dialog.showModal();
+    // Otherwise it opens with a focus ring around the ✕.
+    boxRef.current.focus({ preventScroll: true });
     document.body.style.overflow = "hidden";
     return () => {
       dialog.close();
@@ -40,6 +45,28 @@ export default function ClashOfClansModal({ onClose, cocData, onRefresh }) {
     "Action Figure",
   ]);
 
+  // The second part of a name is left out on phones.
+  const tabs = [
+    ["village", "🏰", "Village", "& Clan"],
+    ["heroes", "👑", "Heroes", `& Equipment (${heroes.length})`],
+    ["spells", "🧪", "Spells", "& Army"],
+    [
+      "achievements",
+      "🏆",
+      "Achievements",
+      `(${achievements.filter((a) => a.stars === 3).length} Completed)`,
+    ],
+  ];
+
+  // Every tab starts at its top. On phones the whole box scrolls, elsewhere only the body does.
+  const showTab = (id) => {
+    const box = boxRef.current;
+    const body = bodyRef.current;
+    setActiveTab(id);
+    body.scrollTop = 0;
+    box.scrollTop = Math.min(box.scrollTop, body.offsetTop - tabsRef.current.offsetHeight);
+  };
+
   const handleRefreshClick = async () => {
     if (onRefresh && !refreshing) {
       setRefreshing(true);
@@ -62,7 +89,12 @@ export default function ClashOfClansModal({ onClose, cocData, onRefresh }) {
         onClose();
       }}
     >
-      <div className="coc-modal-container" onClick={(e) => e.stopPropagation()}>
+      <div
+        ref={boxRef}
+        className="coc-modal-container"
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Close Button */}
         <button className="coc-modal-close" onClick={onClose} aria-label="Close modal">
           ✕
@@ -137,30 +169,18 @@ export default function ClashOfClansModal({ onClose, cocData, onRefresh }) {
 
         {/* Tab Navigation */}
         <nav className="coc-modal-nav">
-          <button
-            className={`coc-tab-btn ${activeTab === "village" ? "active" : ""}`}
-            onClick={() => setActiveTab("village")}
-          >
-            🏰 Village & Clan
-          </button>
-          <button
-            className={`coc-tab-btn ${activeTab === "heroes" ? "active" : ""}`}
-            onClick={() => setActiveTab("heroes")}
-          >
-            👑 Heroes & Equipment ({heroes.length})
-          </button>
-          <button
-            className={`coc-tab-btn ${activeTab === "spells" ? "active" : ""}`}
-            onClick={() => setActiveTab("spells")}
-          >
-            🧪 Spells & Army
-          </button>
-          <button
-            className={`coc-tab-btn ${activeTab === "achievements" ? "active" : ""}`}
-            onClick={() => setActiveTab("achievements")}
-          >
-            🏆 Achievements ({achievements.filter((a) => a.stars === 3).length} Completed)
-          </button>
+          <div ref={tabsRef} className="coc-tabs">
+            {tabs.map(([id, icon, name, rest]) => (
+              <button
+                key={id}
+                className={`coc-tab-btn ${activeTab === id ? "active" : ""}`}
+                onClick={() => showTab(id)}
+              >
+                <span className="coc-tab-icon">{icon}</span> {name}
+                <span className="coc-tab-rest"> {rest}</span>
+              </button>
+            ))}
+          </div>
 
           <div className="coc-nav-actions">
             <a
@@ -188,7 +208,7 @@ export default function ClashOfClansModal({ onClose, cocData, onRefresh }) {
 
 
         {/* Modal Body */}
-        <main className="coc-modal-body" tabIndex={0}>
+        <main ref={bodyRef} className="coc-modal-body" tabIndex={0}>
           {/* TAB 1: HEROES & EQUIPMENT */}
           {activeTab === "heroes" && (
             <div className="coc-tab-pane">
@@ -435,9 +455,13 @@ export default function ClashOfClansModal({ onClose, cocData, onRefresh }) {
                     <div key={spell.name} className={`coc-spell-card ${isMax ? "maxed" : ""}`}>
                       <div className="coc-spell-header">
                         <span className="coc-spell-name">{spell.name}</span>
-                        <span className="coc-spell-level">
-                          Lv {spell.level}/{spell.maxLevel}
-                        </span>
+                        {isMax ? (
+                          <span className="coc-max-pill">MAX Lv {spell.level}</span>
+                        ) : (
+                          <span className="coc-spell-level">
+                            Lv {spell.level}/{spell.maxLevel}
+                          </span>
+                        )}
                       </div>
                       <div className="coc-progress-bar-wrap">
                         <div
@@ -445,7 +469,6 @@ export default function ClashOfClansModal({ onClose, cocData, onRefresh }) {
                           style={{ width: `${pct}%` }}
                         />
                       </div>
-                      {isMax && <span className="coc-max-pill">MAX</span>}
                     </div>
                   );
                 })}
