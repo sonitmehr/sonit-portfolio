@@ -124,7 +124,7 @@ const AdminLayout = () => {
             {/* Gamification Level & XP display */}
             <div className="topbar-badge-pill" title={`Level ${levelInfo.level}: ${levelInfo.title}`}>
               <span>{levelInfo.badge}</span>
-              <span>Lv. {levelInfo.level} {levelInfo.title}</span>
+              <span>Lv. {levelInfo.level} <span className="topbar-level-name">{levelInfo.title}</span></span>
             </div>
 
             <div className="topbar-xp-pill" title={`${levelInfo.totalXp} XP accumulated`}>

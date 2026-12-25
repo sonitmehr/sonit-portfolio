@@ -183,6 +183,7 @@
 /* Main Admin Content Area */
 .admin-main {
   flex: 1;
+  min-width: 0; /* rows that scroll sideways must not make the page wider than a phone */
   margin-left: var(--admin-sidebar-width);
   min-height: 100vh;
   display: flex;
@@ -384,11 +385,25 @@
     height: 58px;
   }
 
-  .topbar-site-link {
+  .admin-page-content {
+    padding: 18px 14px;
+  }
+}
+
+/* Phones: "View Site" needs the room. The Dashboard shows the level and XP in full. */
+@media (max-width: 600px) {
+  .topbar-level-name,
+  .topbar-xp-pill {
     display: none;
   }
 
-  .admin-page-content {
-    padding: 18px 14px;
+  .topbar-site-link {
+    padding: 9px 14px;
+  }
+}
+
+@media (max-width: 359px) {
+  .topbar-badge-pill {
+    display: none;
   }
 }
