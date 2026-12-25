@@ -20,8 +20,6 @@ const {
   exchangeCodeForAccessToken,
   getUserTitles,
   getUserPlayedGames,
-  getTitleTrophies,
-  getUserTrophiesEarnedForTitle,
 } = require("psn-api");
 
 initializeApp();
@@ -224,17 +222,14 @@ async function doPSNSync() {
       console.error("[PSN Sync] getUserPlayedGames error:", err?.message || err);
       return { titles: [] };
     }),
-    getUserTitles({ accessToken: auth.accessToken }, "me", { limit: 200 }).catch((err) => {
-      console.error("[PSN Sync] getUserTitles error:", err?.message || err);
-      return { trophyTitles: [] };
-    }),
+    getUserTitles({ accessToken: auth.accessToken }, "me", { limit: 200 }),
   ]);
 
   const playedTitles = playedRes.titles || [];
-  const allTitles = titlesRes.trophyTitles || [];
-
-  if (allTitles.length === 0 && playedTitles.length === 0) {
-    return { synced: 0, platform: "psn" };
+  const allTitles = titlesRes.trophyTitles;
+  // The library passes PlayStation's errors on as a normal answer.
+  if (!allTitles) {
+    throw new Error(titlesRes.error?.message || "PlayStation sent no trophy list.");
   }
 
   // 3. Build lookup map from played games (playtime, playCount, categories, dates)
@@ -254,124 +249,85 @@ async function doPSNSync() {
     });
   }
 
-  // 4. Build game objects + fetch trophy details in parallel
-  const processedNorms = new Set();
-  const games = await Promise.allSettled(
-    allTitles.map(async (title) => {
-      const npCommunicationId = title.npCommunicationId;
-      const docId = `psn_${npCommunicationId}`;
-      const cleaned = cleanTitle(title.trophyTitleName);
-      processedNorms.add(cleaned);
+  // 4. Build game objects
+  const games = allTitles.map((title) => {
+    const npCommunicationId = title.npCommunicationId;
+    const docId = `psn_${npCommunicationId}`;
 
-      const playInfo = matchPlayInfo(title.trophyTitleName, playMap) || {};
-      let hours = playInfo.playtimeHours || 0;
-      let minutes = playInfo.playtimeMinutes || Math.round(hours * 60);
-      let playCount = playInfo.playCount || 0;
-      let genre = playInfo.genres || "";
+    const playInfo = matchPlayInfo(title.trophyTitleName, playMap) || {};
+    let hours = playInfo.playtimeHours || 0;
+    let minutes = playInfo.playtimeMinutes || Math.round(hours * 60);
+    let playCount = playInfo.playCount || 0;
+    let genre = playInfo.genres || "";
 
-      // Safeguard: If playInfo returned 0 hours, preserve existing valid playtime in DB
-      const existing = existingMap.get(docId);
-      if (hours === 0 && existing && (Number(existing.playtimeHours) > 0 || Number(existing.playtimeMinutes) > 0)) {
-        hours = Number(existing.playtimeHours) || Math.round((Number(existing.playtimeMinutes) / 60) * 10) / 10;
-        minutes = Number(existing.playtimeMinutes) || Math.round(hours * 60);
-        playCount = Number(existing.playCount) || playCount;
-        if (!genre && existing.genre) genre = existing.genre;
-      }
+    // Safeguard: If playInfo returned 0 hours, preserve existing valid playtime in DB
+    const existing = existingMap.get(docId);
+    if (hours === 0 && existing && (Number(existing.playtimeHours) > 0 || Number(existing.playtimeMinutes) > 0)) {
+      hours = Number(existing.playtimeHours) || Math.round((Number(existing.playtimeMinutes) / 60) * 10) / 10;
+      minutes = Number(existing.playtimeMinutes) || Math.round(hours * 60);
+      playCount = Number(existing.playCount) || playCount;
+      if (!genre && existing.genre) genre = existing.genre;
+    }
 
-      let platinum = 0, gold = 0, silver = 0, bronze = 0;
-      let earnedPlatinum = 0, earnedGold = 0, earnedSilver = 0, earnedBronze = 0;
+    // PlayStation's list already has the trophy counts.
+    const { platinum, gold, silver, bronze } = title.definedTrophies;
+    const {
+      platinum: earnedPlatinum,
+      gold: earnedGold,
+      silver: earnedSilver,
+      bronze: earnedBronze,
+    } = title.earnedTrophies;
+    const totalTrophies = platinum + gold + silver + bronze;
+    const earnedTrophies = earnedPlatinum + earnedGold + earnedSilver + earnedBronze;
+    const completionPct = totalTrophies > 0 ? Math.round((earnedTrophies / totalTrophies) * 100) : 0;
 
-      try {
-        // Get total trophies for the title
-        const trophyRes = await getTitleTrophies(
-          { accessToken: auth.accessToken },
-          npCommunicationId,
-          "all",
-          { npServiceName: title.trophyTitlePlatform?.includes("PS5") ? "trophy2" : "trophy" }
-        );
-        for (const t of trophyRes.trophies || []) {
-          if (t.trophyType === "platinum") platinum++;
-          else if (t.trophyType === "gold") gold++;
-          else if (t.trophyType === "silver") silver++;
-          else if (t.trophyType === "bronze") bronze++;
-        }
+    const isCompleted = earnedPlatinum > 0 || (totalTrophies > 0 && earnedTrophies === totalTrophies);
+    const defaultStatus = (earnedTrophies > 0 || hours > 0) ? "in_progress" : "not_started";
+    // Auto-promote to completed if platinum / 100% unlocked; otherwise preserve user's existing status
+    const finalStatus = isCompleted ? "completed" : (existing?.status || defaultStatus);
 
-        // Get earned trophies
-        const earnedRes = await getUserTrophiesEarnedForTitle(
-          { accessToken: auth.accessToken },
-          "me",
-          npCommunicationId,
-          "all",
-          { npServiceName: title.trophyTitlePlatform?.includes("PS5") ? "trophy2" : "trophy" }
-        );
-        for (const t of earnedRes.trophies || []) {
-          if (!t.earned) continue;
-          if (t.trophyType === "platinum") earnedPlatinum++;
-          else if (t.trophyType === "gold") earnedGold++;
-          else if (t.trophyType === "silver") earnedSilver++;
-          else if (t.trophyType === "bronze") earnedBronze++;
-        }
-      } catch {
-        // Trophy details might fail for some titles — continue with zeros
-      }
+    const { difficulty, xpValue } = getDifficultyFromHours(
+      hours > 0 ? hours : (earnedTrophies >= 50 ? 50 : earnedTrophies >= 20 ? 25 : 5)
+    );
 
-      const totalTrophies = platinum + gold + silver + bronze;
-      const earnedTrophies = earnedPlatinum + earnedGold + earnedSilver + earnedBronze;
-      const completionPct = totalTrophies > 0 ? Math.round((earnedTrophies / totalTrophies) * 100) : 0;
-
-      const isCompleted = earnedPlatinum > 0 || (totalTrophies > 0 && earnedTrophies === totalTrophies);
-      const defaultStatus = (earnedTrophies > 0 || hours > 0) ? "in_progress" : "not_started";
-      // Auto-promote to completed if platinum / 100% unlocked; otherwise preserve user's existing status
-      const finalStatus = isCompleted ? "completed" : (existing?.status || defaultStatus);
-
-      const { difficulty, xpValue } = getDifficultyFromHours(
-        hours > 0 ? hours : (earnedTrophies >= 50 ? 50 : earnedTrophies >= 20 ? 25 : 5)
-      );
-
-      return {
-        id: docId,
-        psnCommunicationId: npCommunicationId,
-        title: existing?.title || title.trophyTitleName,
-        platform: "psn",
-        genre: existing?.genre || genre,
-        playtimeHours: Math.max(hours, Number(existing?.playtimeHours) || 0),
-        playtimeMinutes: Math.max(minutes, Number(existing?.playtimeMinutes) || 0),
-        playCount: Math.max(playCount, Number(existing?.playCount) || 0),
-        coverArtUrl: existing?.coverArtUrl || title.trophyTitleIconUrl || playInfo.imageUrl || "",
-        status: finalStatus,
-        priority: existing?.priority || ((completionPct >= 50 || hours >= 20) ? "high" : "medium"),
-        difficulty,
-        xpValue,
-        achievementsTotal: totalTrophies,
-        achievementsUnlocked: earnedTrophies,
-        trophies: {
-          platinum: earnedPlatinum,
-          gold: earnedGold,
-          silver: earnedSilver,
-          bronze: earnedBronze,
-        },
-        trophyTotals: { platinum, gold, silver, bronze },
-        rating: existing?.rating ?? null,
-        personalNotes: existing?.personalNotes || "",
-        isPublic: existing ? Boolean(existing.isPublic) : false,
-        order: existing?.order ?? 99,
-        lastSyncedAt: FieldValue.serverTimestamp(),
-        updatedAt: FieldValue.serverTimestamp(),
-        ...(existing ? {} : { createdAt: FieldValue.serverTimestamp() }),
-      };
-    })
-  );
-
-  // 4. Filter successful results
-  const successfulGames = games
-    .filter((r) => r.status === "fulfilled")
-    .map((r) => r.value);
+    return {
+      id: docId,
+      psnCommunicationId: npCommunicationId,
+      title: existing?.title || title.trophyTitleName,
+      platform: "psn",
+      genre: existing?.genre || genre,
+      playtimeHours: Math.max(hours, Number(existing?.playtimeHours) || 0),
+      playtimeMinutes: Math.max(minutes, Number(existing?.playtimeMinutes) || 0),
+      playCount: Math.max(playCount, Number(existing?.playCount) || 0),
+      coverArtUrl: existing?.coverArtUrl || title.trophyTitleIconUrl || playInfo.imageUrl || "",
+      status: finalStatus,
+      priority: existing?.priority || ((completionPct >= 50 || hours >= 20) ? "high" : "medium"),
+      difficulty,
+      xpValue,
+      achievementsTotal: totalTrophies,
+      achievementsUnlocked: earnedTrophies,
+      trophies: {
+        platinum: earnedPlatinum,
+        gold: earnedGold,
+        silver: earnedSilver,
+        bronze: earnedBronze,
+      },
+      trophyTotals: { platinum, gold, silver, bronze },
+      rating: existing?.rating ?? null,
+      personalNotes: existing?.personalNotes || "",
+      isPublic: existing ? Boolean(existing.isPublic) : false,
+      order: existing?.order ?? 99,
+      lastSyncedAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+      ...(existing ? {} : { createdAt: FieldValue.serverTimestamp() }),
+    };
+  });
 
   // 5. Upsert to Firestore in batches of 400
   const BATCH_SIZE = 400;
-  for (let i = 0; i < successfulGames.length; i += BATCH_SIZE) {
+  for (let i = 0; i < games.length; i += BATCH_SIZE) {
     const batch = db.batch();
-    const chunk = successfulGames.slice(i, i + BATCH_SIZE);
+    const chunk = games.slice(i, i + BATCH_SIZE);
     for (const game of chunk) {
       const docRef = db.collection("gamingProgress").doc(game.id);
       const { id, ...data } = game;
@@ -380,7 +336,7 @@ async function doPSNSync() {
     await batch.commit();
   }
 
-  return { synced: successfulGames.length, platform: "psn" };
+  return { synced: games.length, platform: "psn" };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -405,6 +361,7 @@ exports.syncSteamGames = onSchedule(
       console.log(`[syncSteamGames] Done — synced ${result.synced} games.`);
     } catch (err) {
       console.error("[syncSteamGames] Failed:", err);
+      throw err; // Otherwise the run would count as a success.
     }
   }
 );
@@ -427,6 +384,7 @@ exports.syncPSNGames = onSchedule(
       console.log(`[syncPSNGames] Done — synced ${result.synced} titles.`);
     } catch (err) {
       console.error("[syncPSNGames] Failed:", err);
+      throw err;
     }
   }
 );
