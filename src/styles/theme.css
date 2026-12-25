@@ -355,6 +355,35 @@
 .rpg .rpg-htl-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.9rem; font-weight: 600; line-height: 1.3; }
 .rpg .rpg-htl-stop:hover .rpg-htl-title, .rpg .rpg-htl-stop:focus-visible .rpg-htl-title { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .rpg .rpg-htl-stop:hover .rpg-pin { box-shadow: 0 0 10px var(--accent); }
+/* Days out: a calendar where longer trips are brighter. */
+.rpg .rpg-months { display: grid; gap: 22px 30px; }
+.rpg .rpg-month { font: 700 0.98rem/1.3 Cinzel, Georgia, serif; }
+.rpg .rpg-days { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin-top: 8px; font-size: 0.75rem; text-align: center; color: var(--muted); touch-action: manipulation; }
+.rpg .rpg-day { display: grid; place-items: center; aspect-ratio: 1; border-radius: 3px; }
+.rpg a.rpg-day { font-weight: 700; }
+.rpg .rpg-day.is-shown { outline: 2px solid #fff; outline-offset: 1px; }
+.rpg .trip-1 { color: #fff; background: #86703f; }
+.rpg .trip-2 { color: var(--bg); background: #ab8d4e; }
+.rpg .trip-3 { color: var(--bg); background: #d0ae62; }
+.rpg .trip-4 { color: var(--bg); background: #f7dc98; }
+.rpg .rpg-days-key { display: flex; align-items: center; gap: 5px; font-size: 0.85rem; color: var(--muted); }
+.rpg .rpg-days-key i { width: 14px; height: 14px; border-radius: 3px; }
+.rpg .rpg-days-key i:first-child { margin-left: 4px; }
+.rpg .rpg-days-key i:last-child { margin-right: 4px; }
+/* As wide as its month, so it always stays on the screen. */
+.rpg .rpg-daytip { position: absolute; z-index: 5; right: 0; bottom: calc(100% + 6px); left: 0; grid-column: 1 / -1; display: grid; gap: 3px; padding: 9px 11px; font-size: 0.8rem; line-height: 1.4; text-align: left; color: var(--text); background: #070b16; border: 1px solid var(--accent); }
+.rpg .rpg-daytip.is-below { top: calc(100% + 6px); bottom: auto; }
+.rpg .rpg-daytip strong { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.9rem; line-height: 1.3; }
+.rpg .rpg-daytip-read { font-weight: 600; color: var(--accent); }
+/* A mouse clicks the day itself, and the box must not cover the other days. */
+@media (hover: hover) {
+  .rpg .rpg-daytip { pointer-events: none; }
+  .rpg .rpg-daytip-read { display: none; }
+}
+@media (max-width: 639px) {
+  .rpg .rpg-months { gap: 18px 13px; }
+  .rpg .rpg-days { gap: 1px; }
+}
 .rpg .rpg-posts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 18px; }
 .rpg .rpg-post { min-width: 0; }
 .rpg .rpg-post-link { display: flex; flex-direction: column; height: 100%; overflow: hidden; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 12px 30px #0006; transition: border-color 0.15s, transform 0.18s; }

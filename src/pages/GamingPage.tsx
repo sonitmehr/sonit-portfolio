@@ -5,6 +5,7 @@ import Panel from '../components/Panel';
 import GameCard from '../gaming/GameCard';
 import { PLATFORMS, platformName, summarise, type Game, type Status } from '../gaming/games';
 import { useGaming } from '../gaming/useGaming';
+import { plural } from '../utils';
 
 const ClashOfClansModal = lazy(() => import('../components/Gaming/ClashOfClansModal'));
 
@@ -21,8 +22,6 @@ const STATUSES: [Status, string][] = [
   ['playing', 'Playing Now'],
   ['backlog', 'Backlog'],
 ];
-
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 function Tally({ games }: { games: Game[] }) {
   const all = summarise(games);

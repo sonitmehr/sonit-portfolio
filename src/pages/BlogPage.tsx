@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import PageShell from '../components/PageShell';
+import DaysOut from '../blog/DaysOut';
 import Timeline from '../blog/Timeline';
 import { formatDates, useBlog } from '../blog/useBlog';
 import type { BlogPost } from '../types';
@@ -44,30 +45,35 @@ export default function BlogPage() {
 
   return (
     <PageShell title="Blog">
-      <h1 className="rpg-headline px-4 py-6">My Blog</h1>
-      {posts.length > 0 && <Timeline posts={posts} />}
+      <main>
+        <h1 className="rpg-headline px-4 py-6">My Blog</h1>
+        {posts.length > 0 && <Timeline posts={posts} />}
 
-      <main className="rpg-blog">
-        {!data && !failed && (
-          <p className="text-center text-muted" role="status">
-            Loading…
-          </p>
-        )}
-        {failed && (
-          <p className="text-center text-muted" role="alert">
-            The blog couldn&apos;t load. Please try again in a moment.
-          </p>
-        )}
-        {data &&
-          (posts.length ? (
-            <ul className="rpg-posts" aria-label="Posts">
-              {posts.map((post, i) => (
-                <PostCard key={post.id} post={post} first={i === 0} />
-              ))}
-            </ul>
-          ) : (
-            <p className="text-center text-muted">The first post is on its way.</p>
-          ))}
+        <div className="rpg-blog">
+          {!data && !failed && (
+            <p className="text-center text-muted" role="status">
+              Loading…
+            </p>
+          )}
+          {failed && (
+            <p className="text-center text-muted" role="alert">
+              The blog couldn&apos;t load. Please try again in a moment.
+            </p>
+          )}
+          {data &&
+            (posts.length ? (
+              <>
+                <DaysOut posts={posts} />
+                <ul className="rpg-posts" aria-label="Posts">
+                  {posts.map((post, i) => (
+                    <PostCard key={post.id} post={post} first={i === 0} />
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p className="text-center text-muted">The first post is on its way.</p>
+            ))}
+        </div>
       </main>
     </PageShell>
   );

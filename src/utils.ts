@@ -59,3 +59,6 @@ export const formatRange = (start: string, end?: string) =>
 /** Issuer and date on one line. The date is left out when it is not known. */
 export const issued = (item: { issuer: string; date: string }) =>
   item.date ? `${item.issuer}, ${formatDate(item.date)}` : item.issuer;
+
+/** "1 day", "2 days". */
+export const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
