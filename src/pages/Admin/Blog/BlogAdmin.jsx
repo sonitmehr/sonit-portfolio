@@ -23,6 +23,8 @@ const slugify = (text) =>
 const FULL = { size: 2000, quality: 0.85 };
 /** For the post cards and the gallery, which show photos about 400px wide. */
 const SMALL = { size: 1000, quality: 0.72 };
+/** Stored inside the post itself, so it shows before any photo has loaded. */
+const BLUR = { size: 24, quality: 0.6 };
 
 /** Phone photos are large: scale the long side down to `size` and save as JPEG. */
 async function shrink(file, { size, quality }) {
@@ -43,16 +45,43 @@ async function shrink(file, { size, quality }) {
 }
 
 /**
- * Makes the small copy of a photo uploaded before small copies existed. The
- * storage bucket must allow this site to read files (CORS); if it doesn't,
- * the photo stays as it is and pages show the full one.
+ * Reads an uploaded photo back. The storage bucket must allow this site to
+ * read files (CORS). "reload": a copy cached by an <img> can't be read here.
+ */
+async function readPhoto(url) {
+  const response = await fetch(url, { cache: "reload" });
+  if (!response.ok) throw new Error(`Photo request failed (${response.status})`);
+  const blob = await response.blob();
+  return new File([blob], "photo.jpg", { type: blob.type });
+}
+
+/** A tiny copy of the cover as a data: URL, or "" when the photo can't be read. */
+async function makeBlur(url) {
+  if (!url) return "";
+  try {
+    const file = await readPhoto(url);
+    const tiny = await shrink(file, BLUR);
+    if (tiny === file) return "";
+    return await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(tiny);
+    });
+  } catch (err) {
+    console.warn("No blurred cover made:", err);
+    return "";
+  }
+}
+
+/**
+ * Makes the small copy of a photo uploaded before small copies existed. If the
+ * photo can't be read it stays as it is, and pages show the full one.
  */
 async function addThumb(photo) {
   if (photo.thumbUrl) return photo;
   try {
-    // "reload": a copy cached by an <img> can't be read here.
-    const blob = await (await fetch(photo.url, { cache: "reload" })).blob();
-    const file = new File([blob], "photo.jpg", { type: blob.type });
+    const file = await readPhoto(photo.url);
     const small = await shrink(file, SMALL);
     return small === file ? photo : { ...photo, thumbUrl: await uploadImage(small, "blog") };
   } catch (err) {
@@ -175,13 +204,20 @@ const BlogAdmin = () => {
       const photos = await Promise.all(form.photos.map(addThumb));
       const now = new Date().toISOString();
       const original = posts.find((p) => p.id === id);
+      const coverUrl = form.coverUrl || "";
+      const cover = photos.find((p) => p.url === coverUrl);
+      const coverBlur =
+        original?.coverUrl === coverUrl && original.coverBlur
+          ? original.coverBlur
+          : await makeBlur(cover?.thumbUrl || coverUrl);
       await setDoc(doc(db, "blogPosts", id), {
         title: form.title.trim(),
         date: form.date,
         location: form.location.trim(),
         summary: form.summary.trim(),
         body: form.body.trim(),
-        coverUrl: form.coverUrl || "",
+        coverUrl,
+        coverBlur,
         photos: photos.map((p) => ({
           url: p.url,
           caption: (p.caption || "").trim(),

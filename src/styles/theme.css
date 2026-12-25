@@ -354,10 +354,10 @@
 .rpg .rpg-post { min-width: 0; }
 .rpg .rpg-post-link { display: flex; flex-direction: column; height: 100%; overflow: hidden; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 12px 30px #0006; transition: border-color 0.15s, transform 0.18s; }
 .rpg .rpg-post-link:hover { border-color: var(--accent); transform: translateY(-3px); }
-.rpg .rpg-post-cover { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: var(--slot); }
+.rpg .rpg-post-cover { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: var(--slot) center / cover no-repeat; }
 .rpg .rpg-post-nocover { display: grid; place-items: center; font-size: 2rem; color: var(--accent); background: radial-gradient(circle at 50% 40%, #223154, var(--slot) 75%); }
 .rpg .rpg-article { display: grid; gap: 20px; max-width: 820px; margin: 0 auto; padding: 28px 16px 56px; }
-.rpg .rpg-article-cover { display: block; width: 100%; max-height: 520px; object-fit: cover; background: center / cover no-repeat; border: 1px solid var(--line); }
+.rpg .rpg-article-cover { display: block; width: 100%; aspect-ratio: auto 16 / 10; max-height: 520px; object-fit: cover; background: center / cover no-repeat; border: 1px solid var(--line); }
 .rpg .rpg-article-body { display: grid; gap: 1.1em; font-size: 1.1rem; line-height: 1.8; white-space: pre-line; }
 .rpg .rpg-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: 10px; }
 .rpg .rpg-gallery button { display: block; width: 100%; padding: 0; border: 1px solid var(--line); background: var(--slot); }

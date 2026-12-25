@@ -16,6 +16,7 @@ function PostCard({ post, first }: { post: BlogPost; first: boolean }) {
             src={cover ?? post.coverUrl}
             alt=""
             loading={first ? 'eager' : 'lazy'}
+            style={post.coverBlur ? { backgroundImage: `url("${post.coverBlur}")` } : undefined}
           />
         ) : (
           <span className="rpg-post-cover rpg-post-nocover" aria-hidden="true">

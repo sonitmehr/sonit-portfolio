@@ -165,6 +165,8 @@ export interface BlogPost {
   /** Plain text. Blank lines separate paragraphs. */
   body?: string;
   coverUrl?: string;
+  /** Tiny blurred cover as a data: URL, shown until the photo arrives. */
+  coverBlur?: string;
   photos?: BlogPhoto[];
   /** Id of the bucketList goal this post is about. */
   goalId?: string;

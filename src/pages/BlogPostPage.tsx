@@ -60,6 +60,8 @@ export default function BlogPostPage() {
   const post = data?.posts.find((item) => item.id === postId);
   const photos = post?.photos ?? [];
   const coverThumb = photos.find((photo) => photo.url === post?.coverUrl)?.thumbUrl;
+  // Shown in order of arrival while the full cover loads: tiny blur, then small copy.
+  const placeholders = [coverThumb, post?.coverBlur].filter(Boolean);
   const paragraphs = (post?.body ?? '').split(/\n\s*\n/).filter((text) => text.trim());
 
   return (
@@ -98,8 +100,11 @@ export default function BlogPostPage() {
                 className="rpg-article-cover"
                 src={post.coverUrl}
                 alt=""
-                // The small copy shows while the full photo loads.
-                style={coverThumb ? { backgroundImage: `url("${coverThumb}")` } : undefined}
+                style={
+                  placeholders.length
+                    ? { backgroundImage: placeholders.map((url) => `url("${url}")`).join(', ') }
+                    : undefined
+                }
               />
             )}
 
