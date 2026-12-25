@@ -51,7 +51,12 @@ export default function Modal({ title, onClose, className = '', children }: Prop
     <div className="rpg">
       <div
         className="rpg-backdrop"
-        onMouseDown={(event) => event.target === event.currentTarget && onClose()}
+        onMouseDown={(event) => {
+          if (event.target !== event.currentTarget) return;
+          // Otherwise this click takes away the focus that closing gives back.
+          event.preventDefault();
+          onClose();
+        }}
       >
         <div
           ref={ref}
