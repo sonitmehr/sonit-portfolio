@@ -14,7 +14,7 @@ import TrophyHall from './components/TrophyHall';
 import { Icon } from './components/icons';
 import { useGamingSummary } from './gaming/useGamingSummary';
 import { usePortfolio } from './hooks/usePortfolio';
-import { useScrollTop } from './hooks/useScrollTop';
+import { useScrollPlace } from './hooks/useScrollPlace';
 import { useUiSounds } from './hooks/useUiSounds';
 import { track } from './track';
 import { isTodo, usableUrl } from './utils';
@@ -32,7 +32,7 @@ export default function RpgPortfolio() {
   const data = usePortfolio();
   const gaming = useGamingSummary();
   useUiSounds();
-  useScrollTop();
+  useScrollPlace();
   const location = useLocation();
   const navigate = useNavigate();
   const [recruitOpen, setRecruitOpen] = useState(false);

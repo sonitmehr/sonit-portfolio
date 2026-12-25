@@ -6,16 +6,21 @@ type Blog = Awaited<ReturnType<Awaited<ReturnType<typeof loadFirebase>>['fetchBl
 
 // Shared by the blog pages, so opening a post does not fetch everything again.
 let request: Promise<Blog> | undefined;
+// There from the first moment when coming back to a page, so it is tall enough to scroll to its old place.
+let loaded: Blog | undefined;
 
 export function useBlog() {
-  const [data, setData] = useState<Blog>();
+  const [data, setData] = useState(loaded);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let active = true;
     request ??= loadFirebase().then((firebase) => firebase.fetchBlog());
     request
-      .then((result) => active && setData(result))
+      .then((result) => {
+        loaded = result;
+        if (active) setData(result);
+      })
       .catch(() => {
         request = undefined;
         if (active) setFailed(true);

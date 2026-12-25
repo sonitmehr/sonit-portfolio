@@ -1,7 +1,7 @@
 import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
 import { useEffect, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { useScrollTop } from '../hooks/useScrollTop';
+import { useScrollPlace } from '../hooks/useScrollPlace';
 import { useUiSounds } from '../hooks/useUiSounds';
 import '../styles/theme.css';
 
@@ -24,7 +24,7 @@ export default function PageShell({
   children,
 }: Props) {
   useUiSounds();
-  useScrollTop();
+  useScrollPlace();
   useEffect(() => {
     const before = document.title;
     document.title = `${title} | Sonit Mehrotra`;
