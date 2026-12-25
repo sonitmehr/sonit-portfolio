@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { collection, deleteDoc, doc, getDoc, onSnapshot, setDoc } from "firebase/firestore";
+import { formatDates } from "../../../blog/useBlog";
 import { db } from "../../../lib/firebase";
 import { deleteImage, uploadImage } from "../../../lib/storage";
 import "../BucketList/BucketList.css";
@@ -9,6 +10,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 const EMPTY = {
   title: "",
   date: today(),
+  endDate: "",
   location: "",
   summary: "",
   body: "",
@@ -193,6 +195,11 @@ const BlogAdmin = () => {
   const save = async (event) => {
     event.preventDefault();
     if (!form.title.trim() || !form.date || uploading) return;
+    // Not every browser checks the end date's `min` itself.
+    if (form.endDate && form.endDate < form.date) {
+      showToast("The end date is before the start date");
+      return;
+    }
     setSaving(true);
     try {
       let id = editing;
@@ -213,6 +220,7 @@ const BlogAdmin = () => {
       await setDoc(doc(db, "blogPosts", id), {
         title: form.title.trim(),
         date: form.date,
+        endDate: form.endDate > form.date ? form.endDate : "",
         location: form.location.trim(),
         summary: form.summary.trim(),
         body: form.body.trim(),
@@ -306,7 +314,7 @@ const BlogAdmin = () => {
               <div className="card-body">
                 <h4 className="card-title">{post.title}</h4>
                 <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.6)", margin: "6px 0 8px" }}>
-                  {[post.date, post.location].filter(Boolean).join(" · ")}
+                  {[post.date && formatDates(post), post.location].filter(Boolean).join(" · ")}
                 </div>
                 {post.summary && <p className="card-description">{post.summary}</p>}
                 <div className="card-tags-row">
@@ -354,12 +362,18 @@ const BlogAdmin = () => {
                 </div>
 
                 <div className="form-group-half">
-                  <label className="form-label" htmlFor="post-date">Date *</label>
+                  <label className="form-label" htmlFor="post-date">Start date *</label>
                   <input id="post-date" type="date" className="form-input" required value={form.date}
                     onChange={(e) => set({ date: e.target.value })} />
                 </div>
 
                 <div className="form-group-half">
+                  <label className="form-label" htmlFor="post-end-date">End date (optional)</label>
+                  <input id="post-end-date" type="date" className="form-input" min={form.date} value={form.endDate}
+                    onChange={(e) => set({ endDate: e.target.value })} />
+                </div>
+
+                <div className="form-group-full">
                   <label className="form-label" htmlFor="post-location">Location</label>
                   <input id="post-location" className="form-input" value={form.location}
                     onChange={(e) => set({ location: e.target.value })} placeholder="e.g. Kodagu, Karnataka" />

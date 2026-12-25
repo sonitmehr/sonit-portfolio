@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import PageShell from '../components/PageShell';
-import { formatDay, useBlog } from '../blog/useBlog';
+import { formatDates, useBlog } from '../blog/useBlog';
 import Modal from '../components/Modal';
 import type { BlogPhoto } from '../types';
 
@@ -98,7 +98,7 @@ export default function BlogPostPage() {
           <article className="grid gap-6">
             <header className="grid gap-3">
               <p className="text-sm text-muted">
-                {[formatDay(post.date), post.location].filter(Boolean).join(' · ')}
+                {[formatDates(post), post.location].filter(Boolean).join(' · ')}
               </p>
               <h1 className="rpg-name">{post.title}</h1>
               {post.summary && <p className="text-lg text-muted">{post.summary}</p>}

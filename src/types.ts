@@ -159,8 +159,10 @@ export interface BlogPhoto {
 export interface BlogPost {
   id: string;
   title: string;
-  /** YYYY-MM-DD, the day the trip or event happened. */
+  /** YYYY-MM-DD, the day the trip or event happened, or its first day. */
   date: string;
+  /** YYYY-MM-DD, the last day. Missing or empty when it took one day. */
+  endDate?: string;
   location?: string;
   summary?: string;
   /** Plain text. Blank lines separate paragraphs. */

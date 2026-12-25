@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import PageShell from '../components/PageShell';
 import Timeline from '../blog/Timeline';
-import { formatDay, useBlog } from '../blog/useBlog';
+import { formatDates, useBlog } from '../blog/useBlog';
 import type { BlogPost } from '../types';
 
 function PostCard({ post, first }: { post: BlogPost; first: boolean }) {
@@ -25,7 +25,7 @@ function PostCard({ post, first }: { post: BlogPost; first: boolean }) {
         )}
         <span className="grid gap-2 p-5">
           <span className="text-sm text-muted">
-            {[formatDay(post.date), post.location].filter(Boolean).join(' · ')}
+            {[formatDates(post), post.location].filter(Boolean).join(' · ')}
           </span>
           <span className="rpg-goal-title">{post.title}</span>
           {post.summary && <span className="text-muted">{post.summary}</span>}

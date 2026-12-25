@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { loadFirebase } from '../track';
+import type { BlogPost } from '../types';
 
 type Blog = Awaited<ReturnType<Awaited<ReturnType<typeof loadFirebase>>['fetchBlog']>>;
 
@@ -27,14 +28,14 @@ export function useBlog() {
   return { data, failed };
 }
 
-/** "2026-03-14" -> "14 Mar 2026"; "2026-03" -> "Mar 2026". */
-export function formatDay(value?: string) {
-  const match = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(value ?? '');
-  if (!match) return '';
-  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3] ?? 1));
-  return date.toLocaleDateString('en-GB', {
-    day: match[3] ? 'numeric' : undefined,
-    month: 'short',
-    year: 'numeric',
-  });
-}
+// Posts store days without a time. UTC keeps them the same day everywhere.
+const days = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+/** "13 Dec 2026", or "7–13 Dec 2026" when the post has an end date. */
+export const formatDates = ({ date, endDate }: Pick<BlogPost, 'date' | 'endDate'>) =>
+  days.formatRange(new Date(date), new Date(endDate || date));
