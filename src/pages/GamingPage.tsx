@@ -1,5 +1,4 @@
 import { lazy, Suspense, useState } from 'react';
-import { createPortal } from 'react-dom';
 import PageShell from '../components/PageShell';
 import Panel from '../components/Panel';
 import GameCard from '../gaming/GameCard';
@@ -7,7 +6,7 @@ import { PLATFORMS, platformName, summarise, type Game, type Status } from '../g
 import { useGaming } from '../gaming/useGaming';
 import { plural } from '../utils';
 
-const ClashOfClansModal = lazy(() => import('../components/Gaming/ClashOfClansModal'));
+const MyVillage = lazy(() => import('../gaming/MyVillage'));
 
 // Used until the admin saves this page in Admin > Public Pages.
 const DEFAULTS = {
@@ -200,18 +199,11 @@ function Showcase({ games, onRefresh }: { games: Game[]; onRefresh: () => Promis
         </div>
       )}
 
-      {/* Outside .rpg, whose button styles would override the pop-up's own. */}
-      {village &&
-        createPortal(
-          <Suspense fallback={null}>
-            <ClashOfClansModal
-              cocData={village}
-              onClose={() => setOpenId(undefined)}
-              onRefresh={onRefresh}
-            />
-          </Suspense>,
-          document.body,
-        )}
+      {village && (
+        <Suspense fallback={null}>
+          <MyVillage village={village} onClose={() => setOpenId(undefined)} onRefresh={onRefresh} />
+        </Suspense>
+      )}
     </>
   );
 }

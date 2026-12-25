@@ -9,6 +9,49 @@ export interface PageSettings {
   heroImageUrl?: string;
 }
 
+/** A hero, spell, troop or piece of equipment in Clash of Clans. */
+export interface Upgrade {
+  name: string;
+  level: number;
+  maxLevel: number;
+  village?: string;
+}
+
+interface Clan {
+  tag?: string;
+  name?: string;
+  clanLevel?: number;
+  members?: number;
+  description?: string;
+  warWins?: number;
+  warWinStreak?: number;
+  warLeague?: { name: string };
+  badgeUrls?: { large?: string };
+}
+
+/** A player as Supercell sends them, stored by "Sync CoC" in the admin. */
+export interface Village {
+  tag?: string;
+  name?: string;
+  role?: string;
+  expLevel?: number;
+  townHallLevel?: number;
+  townHallWeaponLevel?: number;
+  builderHallLevel?: number;
+  bestBuilderBaseTrophies?: number;
+  builderBaseLeague?: { name: string };
+  bestTrophies?: number;
+  warStars?: number;
+  clanCapitalContributions?: number;
+  clan?: Clan;
+  clanDetails?: Clan | null;
+  heroes?: Upgrade[];
+  heroEquipment?: Upgrade[];
+  spells?: Upgrade[];
+  troops?: Upgrade[];
+  achievements?: { name: string; stars: number; info?: string; completionInfo?: string | null }[];
+}
+
 /** A gamingProgress or publicShowcase document. Older ones lack some of these. */
 export interface StoredGame {
   id: string;
@@ -29,7 +72,7 @@ export interface StoredGame {
   trophies?: Partial<Game['trophies']>;
   order?: number;
   isPublic?: boolean;
-  cocData?: object | null;
+  cocData?: Village | null;
 }
 
 export type Status = 'completed' | 'playing' | 'backlog';
@@ -51,7 +94,7 @@ export interface Game {
   award?: 'platinum' | 'perfect';
   order: number;
   /** Clash of Clans village, shown in its own pop-up. */
-  village?: object;
+  village?: Village;
 }
 
 export const PLATFORMS: Record<string, { label: string; icon?: string }> = {

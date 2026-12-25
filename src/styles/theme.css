@@ -501,6 +501,30 @@
 /* The months scroll; the heading and the Close button stay. */
 .rpg .rpg-calendar { display: flex; flex-direction: column; gap: 20px; max-width: 1040px; }
 @media (max-height: 500px) { .rpg .rpg-calendar { gap: 10px; padding-top: 16px; } }
+/* Clash of Clans village. The same height for every tab, so nothing jumps; the tabs and the Close button stay in view. */
+.rpg .rpg-village { --pad: 32px; --edge: calc(-1 * var(--pad)); height: 820px; max-width: 1000px; padding: var(--pad); scrollbar-width: thin; scrollbar-color: #5b6a94 transparent; overscroll-behavior: contain; }
+.rpg .rpg-village > .rpg-close { position: sticky; z-index: 2; top: var(--edge); right: auto; float: right; margin: -16px -14px -44px 0; }
+/* Zoomed in, so the round corners in the picture stay outside the frame. */
+.rpg .rpg-village-face { width: 72px; height: 72px; border: 1px solid var(--accent); background: url('/icons/gaming/coc/clash-of-clans-cover.jpg') center / 165%; }
+.rpg .rpg-village-tabs { position: sticky; z-index: 1; top: var(--edge); margin-top: 14px; padding: 4px 40px 0 0; background: var(--panel); border-bottom: 1px solid var(--line); }
+/* Long enough for the row of tabs (45px) to reach the top, also above short content. */
+.rpg .rpg-village-content { display: grid; align-content: start; gap: 28px; min-height: calc(100% + var(--pad) - 45px); padding-top: 20px; }
+.rpg .rpg-village-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(130px, 46%), 1fr)); gap: 10px; }
+.rpg .rpg-village-wide { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.rpg .rpg-village .rpg-bar { height: 8px; }
+.rpg .rpg-village .is-maxed { background: var(--accent); }
+@media (max-width: 639px) {
+  .rpg .rpg-village { --pad: 16px; }
+  .rpg .rpg-village > .rpg-close { margin: -10px -10px -44px 0; }
+  .rpg .rpg-village-tabs { padding: 0 34px 0 0; }
+  .rpg .rpg-village-grid { gap: 8px; }
+  .rpg .rpg-village-grid .rpg-gear-box { padding: 10px; }
+  .rpg .rpg-village-face { width: 60px; height: 60px; }
+}
+@media (min-width: 640px) {
+  .rpg .rpg-village .rpg-highlights { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rpg .rpg-village .rpg-highlights li { padding: 12px 16px; }
+}
 .rpg .rpg-lightbox { display: flex; flex-direction: column; gap: 14px; max-width: min(1100px, 100%); height: calc(100dvh - 32px); }
 .rpg .rpg-lightbox-stage { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; color: var(--muted); background: #000; }
 .rpg .rpg-lightbox-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
