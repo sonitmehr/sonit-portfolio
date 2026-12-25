@@ -8,7 +8,8 @@ interface Props {
   children: ReactNode;
 }
 
-const FOCUSABLE = 'a[href], button:not(:disabled), input:not([tabindex="-1"]), textarea';
+const FOCUSABLE =
+  'a[href]:not([tabindex="-1"]), button:not(:disabled), input:not([tabindex="-1"]), textarea';
 
 /** Accessible dialog: traps focus, closes on Esc, restores focus afterwards. */
 export default function Modal({ title, onClose, className = '', children }: Props) {

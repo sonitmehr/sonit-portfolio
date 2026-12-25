@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { flushSync } from 'react-dom';
 import { Link } from 'react-router-dom';
-import Panel from '../components/Panel';
+import Modal from '../components/Modal';
 import type { BlogPost } from '../types';
 import { plural } from '../utils';
 import { findDaysOut, findMonths, sumUpYear, tripLength, type Month } from './calendar';
@@ -11,19 +10,29 @@ import { formatDates } from './useBlog';
 interface Shown {
   month: string;
   day: number;
-  /** Under the day instead of above it, where it would leave the screen. */
-  below: boolean;
 }
 
 /** From 1 for a day trip to 4 for a week or more. */
 const brightness = (days: number) => (days >= 7 ? 4 : days >= 4 ? 3 : days >= 2 ? 2 : 1);
 
-/** Months in a row: two on a phone, up to five on a computer. */
-const countColumns = () =>
-  2 + [640, 900, 1200].filter((px) => matchMedia(`(min-width: ${px}px)`).matches).length;
+// Asks the device, not the event: Safari calls some events of a finger tap a mouse's.
+const canHover = () => matchMedia('(hover: hover)').matches;
 
-// Lasts for the visit, so coming back from a post finds the same months.
-let openedAll = false;
+/** Shows a trip's box below its day, or above where only that side has room for it. */
+const place = (box: HTMLElement | null) => {
+  if (!box) return;
+  const list = box.closest('.rpg-months')!.getBoundingClientRect();
+  const fits = () => {
+    const { top, bottom } = box.getBoundingClientRect();
+    return top >= list.top && bottom <= list.bottom;
+  };
+  if (fits()) return;
+  box.classList.remove('is-below');
+  if (fits()) return;
+  box.classList.add('is-below');
+  // A phone held sideways: move the list. Not under a mouse, it would end up on another day.
+  if (!canHover()) box.scrollIntoView({ block: 'nearest' });
+};
 
 function MonthTile({
   month,
@@ -38,8 +47,7 @@ function MonthTile({
   const trip = month.days[at];
   // The shown day's row in the grid, where the weekdays are the first one.
   const row = Math.floor((month.offset + at) / 7) + 2;
-  const show = (day: number, link: Element) =>
-    onShow({ month: month.id, day, below: link.getBoundingClientRect().top < 170 });
+  const show = (day: number) => onShow({ month: month.id, day });
 
   return (
     <li>
@@ -70,16 +78,14 @@ function MonthTile({
               aria-label={`${day + 1}: ${post.title}, ${formatDates(post)}`}
               aria-hidden={first ? undefined : true}
               tabIndex={first ? undefined : -1}
-              onPointerEnter={(e) => e.pointerType === 'mouse' && show(day, e.currentTarget)}
-              onPointerLeave={(e) => e.pointerType === 'mouse' && onShow()}
-              onFocus={(e) =>
-                e.currentTarget.matches(':focus-visible') && show(day, e.currentTarget)
-              }
+              onPointerEnter={() => canHover() && show(day)}
+              onPointerLeave={() => canHover() && onShow()}
+              onFocus={(e) => e.currentTarget.matches(':focus-visible') && show(day)}
               onClick={(e) => {
                 // A finger can't hover: its first tap shows the trip, the next one opens it.
-                if (post === trip || matchMedia('(hover: hover)').matches) return;
+                if (post === trip || canHover()) return;
                 e.preventDefault();
-                show(day, e.currentTarget);
+                show(day);
               }}
             >
               {day + 1}
@@ -88,8 +94,10 @@ function MonthTile({
         })}
         {trip && (
           <Link
+            key={at}
+            ref={place}
             to={`/blog/${trip.id}`}
-            className={`rpg-daytip ${shown?.below ? 'is-below' : ''}`}
+            className="rpg-daytip is-below"
             style={{ gridRow: `${row} / ${row + 1}` }}
             aria-hidden="true"
             tabIndex={-1}
@@ -108,65 +116,32 @@ function MonthTile({
   );
 }
 
-/** Heat map of the days out: the longer the trip, the brighter its days. */
-export default function DaysOut({ posts }: { posts: BlogPost[] }) {
-  const [columns, setColumns] = useState(countColumns);
-  const [all, setAll] = useState(openedAll);
+/** Pop-up with a calendar of the days out: the longer the trip, the brighter its days. */
+export default function DaysOut({ posts, onClose }: { posts: BlogPost[]; onClose: () => void }) {
   const [shown, setShown] = useState<Shown>();
   const days = findDaysOut(posts);
-  const months = findMonths(days);
-
-  useEffect(() => {
-    const onResize = () => setColumns(countColumns());
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
 
   useEffect(() => {
     if (!shown) return;
     const onAway = (event: Event) => {
       if (!(event.target as Element).closest('.rpg-days a')) setShown(undefined);
     };
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setShown(undefined);
     document.addEventListener('pointerdown', onAway);
     document.addEventListener('focusin', onAway);
-    document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('pointerdown', onAway);
       document.removeEventListener('focusin', onAway);
-      document.removeEventListener('keydown', onKey);
     };
   }, [shown]);
 
-  const toggle = () => {
-    openedAll = !all;
-    flushSync(() => setAll(openedAll));
-    // Without this, folding away many months leaves you far down among the posts.
-    if (!openedAll) document.getElementById('days-out')?.scrollIntoView({ block: 'nearest' });
-  };
-
   return (
-    <Panel id="days-out" title="Days out" note={sumUpYear(days)} className="mb-6 max-sm:px-3">
-      <ul
-        className="rpg-months"
-        style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
-      >
-        {months.slice(0, all ? undefined : columns).map((month) => (
-          <MonthTile key={month.id} month={month} shown={shown} onShow={setShown} />
-        ))}
-      </ul>
-      <div className="mt-5 flex flex-wrap-reverse items-center gap-x-6 gap-y-4">
-        {months.length > columns && (
-          <button
-            type="button"
-            className="rpg-btn max-sm:w-full"
-            aria-expanded={all}
-            onClick={toggle}
-          >
-            {all ? 'Fewer months' : 'Older months'}
-          </button>
-        )}
-        <p className="rpg-days-key sm:ml-auto" aria-hidden="true">
+    <Modal title="Days out" onClose={onClose} className="rpg-calendar pb-0 max-sm:px-3 sm:pb-0">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div>
+          <h2 className="rpg-title">Days out</h2>
+          <p className="text-sm text-muted">{sumUpYear(days)}</p>
+        </div>
+        <p className="rpg-days-key" aria-hidden="true">
           Day trip
           {[1, 2, 3, 4].map((step) => (
             <i key={step} className={`trip-${step}`} />
@@ -174,6 +149,11 @@ export default function DaysOut({ posts }: { posts: BlogPost[] }) {
           A week or more
         </p>
       </div>
-    </Panel>
+      <ul className="rpg-months">
+        {findMonths(days).map((month) => (
+          <MonthTile key={month.id} month={month} shown={shown} onShow={setShown} />
+        ))}
+      </ul>
+    </Modal>
   );
 }

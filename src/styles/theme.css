@@ -348,9 +348,12 @@
 
 /* Blog */
 .rpg-blog { max-width: 1272px; margin: 0 auto; padding: 22px 16px 48px; }
-/* Horizontal timeline of posts under the title bar. */
-.rpg .rpg-htl-wrap { border-bottom: 1px solid var(--line); background: #0a0f1ecc; }
-.rpg .rpg-htl { display: flex; gap: 0; max-width: 1272px; margin: 0 auto; padding: 14px 16px 10px; overflow-x: auto; scrollbar-width: thin; scroll-snap-type: x proximity; scroll-padding: 0 16px; }
+/* Horizontal timeline of posts, with the calendar button to its right. */
+.rpg .rpg-htl-wrap { display: flex; align-items: center; gap: 8px; padding-right: max(16px, calc((100% - 1240px) / 2)); padding-left: max(0px, calc((100% - 1272px) / 2)); background: #0a0f1ecc; border-bottom: 1px solid var(--line); }
+.rpg .rpg-htl-wrap nav { flex: 1; min-width: 0; }
+.rpg .rpg-htl-wrap .rpg-btn { flex: none; }
+/* The fade shows there is more to swipe to; the padding lets the last post clear it. */
+.rpg .rpg-htl { display: flex; padding: 14px 32px 10px 16px; mask-image: linear-gradient(to left, transparent, #000 32px); overflow-x: auto; scrollbar-width: thin; scrollbar-color: #5b6a94 transparent; scroll-snap-type: x proximity; scroll-padding: 0 16px; }
 .rpg .rpg-htl > li { position: relative; flex: 0 0 auto; scroll-snap-align: start; }
 /* The height of the date plus 13px is the middle of the diamonds. */
 .rpg .rpg-htl > li::before { content: ''; position: absolute; left: 0; right: 0; top: calc(0.9375rem + 13px); border-top: 1px solid var(--line); }
@@ -364,7 +367,8 @@
 .rpg .rpg-htl-stop:hover .rpg-htl-title, .rpg .rpg-htl-stop:focus-visible .rpg-htl-title { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .rpg .rpg-htl-stop:hover .rpg-pin { box-shadow: 0 0 10px var(--accent); }
 /* Days out: a calendar where longer trips are brighter. */
-.rpg .rpg-months { display: grid; gap: 22px 30px; }
+/* The padding leaves room for the outline of a day at the edge. */
+.rpg .rpg-months { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 22px 30px; min-height: 0; margin: 0 -4px; padding: 0 4px 28px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #5b6a94 transparent; overscroll-behavior: contain; }
 .rpg .rpg-month { font: 700 0.98rem/1.3 Cinzel, Georgia, serif; }
 .rpg .rpg-days { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin-top: 8px; font-size: 0.75rem; text-align: center; color: var(--muted); touch-action: manipulation; }
 .rpg .rpg-day { display: grid; place-items: center; aspect-ratio: 1; border-radius: 3px; }
@@ -389,7 +393,8 @@
   .rpg .rpg-daytip-read { display: none; }
 }
 @media (max-width: 639px) {
-  .rpg .rpg-months { gap: 18px 13px; }
+  .rpg .rpg-htl-wrap .rpg-btn { width: min-content; padding: 8px 10px; font-size: 0.8rem; line-height: 1.3; text-align: center; }
+  .rpg .rpg-months { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 13px; }
   .rpg .rpg-days { gap: 1px; }
 }
 .rpg .rpg-posts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 18px; }
@@ -487,6 +492,9 @@
 .rpg .rpg-backdrop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: #04070ee0; }
 .rpg .rpg-modal { width: 100%; max-width: 640px; max-height: calc(100dvh - 32px); overflow-y: auto; animation: rpg-rise 0.2s ease-out; }
 .rpg .rpg-modal:focus { outline: none; }
+/* The months scroll; the heading and the Close button stay. */
+.rpg .rpg-calendar { display: flex; flex-direction: column; gap: 20px; max-width: 1040px; }
+@media (max-height: 500px) { .rpg .rpg-calendar { gap: 10px; padding-top: 16px; } }
 .rpg .rpg-lightbox { display: flex; flex-direction: column; gap: 14px; max-width: min(1100px, 100%); height: calc(100dvh - 32px); }
 .rpg .rpg-lightbox-stage { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; color: var(--muted); background: #000; }
 .rpg .rpg-lightbox-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }

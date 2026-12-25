@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { useRef } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import PageShell from '../components/PageShell';
 import DaysOut from '../blog/DaysOut';
 import Timeline from '../blog/Timeline';
@@ -42,11 +43,32 @@ function PostCard({ post, first }: { post: BlogPost; first: boolean }) {
 export default function BlogPage() {
   const { data, failed } = useBlog();
   const posts = data?.posts ?? [];
+  const { hash } = useLocation();
+  const navigate = useNavigate();
+
+  // The calendar has its own address, so Back closes it, and returns to it from a post opened there.
+  const openedHere = useRef(false);
+  const openCalendar = () => {
+    openedHere.current = true;
+    navigate({ hash: 'calendar' });
+  };
+  const closeCalendar = () => {
+    if (openedHere.current) navigate(-1);
+    else navigate({ hash: '' }, { replace: true });
+    openedHere.current = false;
+  };
 
   return (
     <PageShell title="Blog" heading="My Blog">
       <main>
-        {posts.length > 0 && <Timeline posts={posts} />}
+        {posts.length > 0 && (
+          <div className="rpg-htl-wrap">
+            <Timeline posts={posts} />
+            <button type="button" className="rpg-btn" aria-haspopup="dialog" onClick={openCalendar}>
+              Calendar View
+            </button>
+          </div>
+        )}
 
         <div className="rpg-blog">
           {!data && !failed && (
@@ -61,19 +83,19 @@ export default function BlogPage() {
           )}
           {data &&
             (posts.length ? (
-              <>
-                <DaysOut posts={posts} />
-                <ul className="rpg-posts" aria-label="Posts">
-                  {posts.map((post, i) => (
-                    <PostCard key={post.id} post={post} first={i === 0} />
-                  ))}
-                </ul>
-              </>
+              <ul className="rpg-posts" aria-label="Posts">
+                {posts.map((post, i) => (
+                  <PostCard key={post.id} post={post} first={i === 0} />
+                ))}
+              </ul>
             ) : (
               <p className="text-center text-muted">The first post is on its way.</p>
             ))}
         </div>
       </main>
+      {hash === '#calendar' && posts.length > 0 && (
+        <DaysOut posts={posts} onClose={closeCalendar} />
+      )}
     </PageShell>
   );
 }

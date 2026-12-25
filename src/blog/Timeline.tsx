@@ -18,7 +18,7 @@ export default function Timeline({ posts }: { posts: BlogPost[] }) {
   }, [returning]);
 
   return (
-    <nav className="rpg-htl-wrap" aria-label="Timeline">
+    <nav aria-label="Timeline">
       <ol
         ref={line}
         className="rpg-htl"
