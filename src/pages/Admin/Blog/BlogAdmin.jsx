@@ -107,6 +107,7 @@ const BlogAdmin = () => {
   const added = useRef(new Set());
   const removed = useRef([]);
   const fileInput = useRef(null);
+  const toastTimer = useRef(0);
 
   useEffect(() => {
     const unsub = onSnapshot(
@@ -121,8 +122,10 @@ const BlogAdmin = () => {
   }, []);
 
   const showToast = (msg) => {
+    // The timer of an earlier message must not take this one away.
+    clearTimeout(toastTimer.current);
     setToast(msg);
-    setTimeout(() => setToast(""), 3500);
+    toastTimer.current = setTimeout(() => setToast(""), 3500);
   };
 
   const openEditor = (post) => {
