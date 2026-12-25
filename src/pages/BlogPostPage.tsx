@@ -68,10 +68,21 @@ export default function BlogPostPage() {
   const [open, setOpen] = useState<number>();
   const post = data?.posts.find((item) => item.id === postId);
   const photos = post?.photos ?? [];
-  const coverThumb = photos.find((photo) => photo.url === post?.coverUrl)?.thumbUrl;
+  const cover = photos.find((photo) => photo.url === post?.coverUrl);
+  const more = photos.filter((photo) => photo !== cover);
   // Shown in order of arrival while the full cover loads: tiny blur, then small copy.
-  const placeholders = [coverThumb, post?.coverBlur].filter(Boolean);
+  const placeholders = [cover?.thumbUrl, post?.coverBlur].filter(Boolean);
   const paragraphs = (post?.body ?? '').split(/\n\s*\n/).filter((text) => text.trim());
+
+  // The cover opens like the other photos, and keeps its place among them.
+  const opens = (photo: BlogPhoto) => {
+    const index = photos.indexOf(photo);
+    return {
+      type: 'button' as const,
+      onClick: () => setOpen(index),
+      'aria-label': `Open photo ${index + 1}${photo.caption ? `: ${photo.caption}` : ''}`,
+    };
+  };
 
   return (
     <PageShell title={post?.title ?? 'Blog'} back={{ to: '/blog', label: 'Back to all posts' }}>
@@ -95,7 +106,7 @@ export default function BlogPostPage() {
         )}
 
         {post && (
-          <article className="grid gap-6">
+          <article className={`rpg-story ${cover ? 'has-cover' : ''}`}>
             <header className="grid gap-3">
               <p className="text-sm text-muted">
                 {[formatDates(post), post.location].filter(Boolean).join(' · ')}
@@ -104,17 +115,18 @@ export default function BlogPostPage() {
               {post.summary && <p className="text-lg text-muted">{post.summary}</p>}
             </header>
 
-            {post.coverUrl && (
-              <img
-                className="rpg-article-cover"
-                src={post.coverUrl}
-                alt=""
-                style={
-                  placeholders.length
-                    ? { backgroundImage: placeholders.map((url) => `url("${url}")`).join(', ') }
-                    : undefined
-                }
-              />
+            {cover && (
+              <button className="rpg-article-cover" {...opens(cover)}>
+                <img
+                  src={cover.url}
+                  alt=""
+                  style={
+                    placeholders.length
+                      ? { backgroundImage: placeholders.map((url) => `url("${url}")`).join(', ') }
+                      : undefined
+                  }
+                />
+              </button>
             )}
 
             {paragraphs.length > 0 && (
@@ -125,25 +137,16 @@ export default function BlogPostPage() {
               </div>
             )}
 
-            {photos.length > 0 && (
-              <section aria-labelledby="photos-title" className="grid gap-4">
-                <h2 id="photos-title" className="rpg-title">
-                  Photos
-                </h2>
-                <ul className="rpg-gallery">
-                  {photos.map((photo, i) => (
-                    <li key={photo.url}>
-                      <button
-                        type="button"
-                        onClick={() => setOpen(i)}
-                        aria-label={`Open photo ${i + 1}${photo.caption ? `: ${photo.caption}` : ''}`}
-                      >
-                        <img src={photo.thumbUrl ?? photo.url} alt="" loading="lazy" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+            {more.length > 0 && (
+              <ul className="rpg-gallery" aria-label="More photos">
+                {more.map((photo) => (
+                  <li key={photo.url}>
+                    <button {...opens(photo)}>
+                      <img src={photo.thumbUrl ?? photo.url} alt="" loading="lazy" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
             )}
           </article>
         )}
