@@ -44,14 +44,8 @@ export default function BlogPage() {
 
   return (
     <PageShell title="Blog">
+      <h1 className="rpg-headline px-4 py-6">My Blog</h1>
       {posts.length > 0 && <Timeline posts={posts} />}
-
-      <section className="grid gap-4 px-4 pb-2 pt-8 text-center" aria-labelledby="blog-title">
-        <h1 id="blog-title" className="rpg-headline">
-          Blog
-        </h1>
-        <p className="rpg-bio">Trips, treks and the things I&apos;m trying, with photos.</p>
-      </section>
 
       <main className="rpg-blog">
         {!data && !failed && (

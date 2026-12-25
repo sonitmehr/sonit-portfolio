@@ -342,8 +342,8 @@
 
 /* Blog */
 .rpg-blog { max-width: 1272px; margin: 0 auto; padding: 22px 16px 48px; }
-/* Horizontal timeline of posts under the top bar. */
-.rpg .rpg-htl-wrap { border-bottom: 1px solid var(--line); background: #0a0f1ecc; }
+/* Horizontal timeline of posts under the heading. */
+.rpg .rpg-htl-wrap { border-block: 1px solid var(--line); background: #0a0f1ecc; }
 .rpg .rpg-htl { display: flex; gap: 0; max-width: 1272px; margin: 0 auto; padding: 14px 16px 10px; overflow-x: auto; scrollbar-width: thin; scroll-snap-type: x proximity; scroll-padding: 0 16px; }
 .rpg .rpg-htl > li { position: relative; flex: 0 0 auto; scroll-snap-align: start; }
 /* The height of the date plus 13px is the middle of the diamonds. */
