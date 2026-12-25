@@ -12,7 +12,6 @@ const ClashOfClansModal = lazy(() => import('../components/Gaming/ClashOfClansMo
 // Used until the admin saves this page in Admin > Public Pages.
 const DEFAULTS = {
   title: 'Gaming Showcase & Trophies',
-  description: 'My gaming backlog, completions, platinum trophies, and current playthroughs.',
   seoDescription:
     'Track gaming achievements, trophy collections, and gaming backlog by Sonit Mehrotra.',
 };
@@ -219,12 +218,24 @@ function Showcase({ games, onRefresh }: { games: Game[]; onRefresh: () => Promis
 
 export default function GamingPage() {
   const { data, failed, reload } = useGaming();
+  const settings = { ...DEFAULTS, ...data?.settings };
+  const open = data && settings.enabled !== false;
+  // The admin's own title stays private while the page is switched off.
+  const title = (open && settings.title) || DEFAULTS.title;
 
-  if (!data || data.settings?.enabled === false) {
-    return (
-      <PageShell title="Gaming">
-        <main className="rpg-blog">
-          <h1 className="sr-only">Gaming</h1>
+  return (
+    <PageShell
+      title={title}
+      heading={title}
+      description={open ? settings.seoDescription || settings.description : undefined}
+    >
+      {open && settings.heroImageUrl && (
+        <img className="rpg-page-image" src={settings.heroImageUrl} alt="" />
+      )}
+      <main className="rpg-blog rpg-gaming grid gap-6">
+        {open ? (
+          <Showcase games={data.games} onRefresh={reload} />
+        ) : (
           <p className="py-10 text-center text-muted" role={failed ? 'alert' : 'status'}>
             {data
               ? 'This page isn’t public right now.'
@@ -232,34 +243,7 @@ export default function GamingPage() {
                 ? 'The games couldn’t load. Please try again in a moment.'
                 : 'Loading…'}
           </p>
-        </main>
-      </PageShell>
-    );
-  }
-
-  const settings = { ...DEFAULTS, ...data.settings };
-  const title = settings.title || DEFAULTS.title;
-  const { description, heroImageUrl } = settings;
-  return (
-    <PageShell title={title} description={settings.seoDescription || description}>
-      <section
-        className="rpg-page-head"
-        aria-labelledby="gaming-title"
-        style={
-          heroImageUrl
-            ? {
-                backgroundImage: `linear-gradient(#0b1020b3, var(--bg)), url(${JSON.stringify(heroImageUrl)})`,
-              }
-            : undefined
-        }
-      >
-        <h1 id="gaming-title" className="rpg-headline">
-          {title}
-        </h1>
-        {description && <p className="rpg-bio">{description}</p>}
-      </section>
-      <main className="rpg-blog rpg-gaming grid gap-6">
-        <Showcase games={data.games} onRefresh={reload} />
+        )}
       </main>
     </PageShell>
   );

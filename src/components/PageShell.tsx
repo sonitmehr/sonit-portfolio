@@ -50,7 +50,12 @@ export default function PageShell({
             <Link to="/" className="rpg-logo">
               SONIT.dev
             </Link>
-            {heading && <h1 className="rpg-topbar-title">{heading}</h1>}
+            {heading && (
+              // On phones a long heading needs the logo's room.
+              <h1 className={`rpg-topbar-title ${heading.length > 9 ? 'is-long' : ''}`}>
+                {heading}
+              </h1>
+            )}
             <Link to="/" className="rpg-btn">
               <span aria-hidden="true">←</span> Portfolio
             </Link>
