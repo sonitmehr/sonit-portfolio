@@ -8,6 +8,8 @@ import '../styles/theme.css';
 interface Props {
   title: string;
   description?: string;
+  /** The page's heading, when it goes in the top bar. */
+  heading?: string;
   /** The button at the bottom of the page. */
   back?: { to: string; label: string };
   children: ReactNode;
@@ -17,6 +19,7 @@ interface Props {
 export default function PageShell({
   title,
   description,
+  heading,
   back = { to: '/', label: 'Back to the portfolio' },
   children,
 }: Props) {
@@ -47,6 +50,7 @@ export default function PageShell({
             <Link to="/" className="rpg-logo">
               SONIT.dev
             </Link>
+            {heading && <h1 className="rpg-topbar-title">{heading}</h1>}
             <Link to="/" className="rpg-btn">
               <span aria-hidden="true">←</span> Portfolio
             </Link>

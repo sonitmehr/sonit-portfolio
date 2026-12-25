@@ -44,9 +44,8 @@ export default function BlogPage() {
   const posts = data?.posts ?? [];
 
   return (
-    <PageShell title="Blog">
+    <PageShell title="Blog" heading="My Blog">
       <main>
-        <h1 className="rpg-headline px-4 py-6">My Blog</h1>
         {posts.length > 0 && <Timeline posts={posts} />}
 
         <div className="rpg-blog">
