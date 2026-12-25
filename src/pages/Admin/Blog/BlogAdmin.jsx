@@ -103,7 +103,8 @@ const BlogAdmin = () => {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [toast, setToast] = useState("");
   // Uploaded during this edit, and removed from the saved post: cleaned up on cancel or save.
-  const added = useRef([]);
+  // Every edit gets a new set, so an upload that is still running can tell that its edit is over.
+  const added = useRef(new Set());
   const removed = useRef([]);
   const fileInput = useRef(null);
 
@@ -125,14 +126,16 @@ const BlogAdmin = () => {
   };
 
   const openEditor = (post) => {
-    added.current = [];
+    added.current = new Set();
     removed.current = [];
     setForm(post ? { ...EMPTY, ...post, photos: post.photos || [] } : { ...EMPTY, date: today() });
     setEditing(post ? post.id : "new");
   };
 
   const closeEditor = async () => {
-    const leftovers = added.current;
+    const leftovers = [...added.current];
+    added.current = new Set();
+    setUploading("");
     setEditing(null);
     await Promise.all(leftovers.map(deleteImage));
   };
@@ -142,15 +145,23 @@ const BlogAdmin = () => {
   const onFiles = async (event) => {
     const files = [...event.target.files];
     event.target.value = "";
+    const mine = added.current;
+    const cancelled = () => added.current !== mine;
+    const upload = async (photo) => {
+      const url = await uploadImage(photo, "blog");
+      if (cancelled()) await deleteImage(url);
+      else mine.add(url);
+      return url;
+    };
     for (const [i, file] of files.entries()) {
       setUploading(`Uploading ${i + 1} of ${files.length}…`);
       try {
-        const url = await uploadImage(await shrink(file, FULL), "blog");
-        added.current.push(url);
+        const url = await upload(await shrink(file, FULL));
         const small = await shrink(file, SMALL);
+        if (cancelled()) return;
         // Unchanged when the photo is small already, or can't be resized.
-        const thumbUrl = small === file ? "" : await uploadImage(small, "blog");
-        if (thumbUrl) added.current.push(thumbUrl);
+        const thumbUrl = small === file ? "" : await upload(small);
+        if (cancelled()) return;
         setForm((prev) => ({
           ...prev,
           coverUrl: prev.coverUrl || url,
@@ -158,6 +169,7 @@ const BlogAdmin = () => {
         }));
       } catch (err) {
         console.warn("Upload failed:", err);
+        if (cancelled()) return;
         showToast(
           err?.code === "storage/unauthorized"
             ? "Firebase refused the upload. Are the storage rules deployed?"
@@ -171,8 +183,8 @@ const BlogAdmin = () => {
   const removePhoto = (photo) => {
     const { url } = photo;
     const urls = photoUrls(photo);
-    if (added.current.includes(url)) {
-      added.current = added.current.filter((u) => !urls.includes(u));
+    if (added.current.has(url)) {
+      urls.forEach((u) => added.current.delete(u));
       urls.forEach(deleteImage);
     } else {
       removed.current.push(...urls);
@@ -236,7 +248,7 @@ const BlogAdmin = () => {
         updatedAt: now,
       });
       const stale = removed.current;
-      added.current = [];
+      added.current = new Set();
       removed.current = [];
       setEditing(null);
       showToast(form.isPublic ? "Post published" : "Draft saved");
@@ -350,7 +362,7 @@ const BlogAdmin = () => {
           <div className="gamification-modal-card blog-editor" onClick={(e) => e.stopPropagation()}>
             <div className="blog-editor-head">
               <h3>{editing === "new" ? "New Post" : "Edit Post"}</h3>
-              <button type="button" onClick={closeEditor} aria-label="Close">✕</button>
+              <button type="button" onClick={closeEditor} disabled={saving} aria-label="Close">✕</button>
             </div>
 
             <form onSubmit={save}>
@@ -397,7 +409,7 @@ const BlogAdmin = () => {
                   <span className="form-label">Photos</span>
                   <input ref={fileInput} type="file" accept="image/*" multiple hidden onChange={onFiles} />
                   <button type="button" className="card-action-btn blog-add-photos"
-                    onClick={() => fileInput.current?.click()} disabled={Boolean(uploading)}>
+                    onClick={() => fileInput.current?.click()} disabled={saving || Boolean(uploading)}>
                     {uploading || "📷 Add photos"}
                   </button>
                   {form.photos.length > 0 && (
@@ -434,7 +446,7 @@ const BlogAdmin = () => {
               </div>
 
               <div className="blog-editor-actions">
-                <button type="button" className="blog-btn-secondary" onClick={closeEditor}>Cancel</button>
+                <button type="button" className="blog-btn-secondary" onClick={closeEditor} disabled={saving}>Cancel</button>
                 <button type="submit" className="blog-btn-primary" disabled={saving || Boolean(uploading)}>
                   {saving ? "Saving…" : form.isPublic ? "Publish" : "Save draft"}
                 </button>
