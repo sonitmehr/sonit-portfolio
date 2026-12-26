@@ -164,6 +164,8 @@ export interface BlogPost {
   /** YYYY-MM-DD, the last day. Missing or empty when it took one day. */
   endDate?: string;
   location?: string;
+  /** Link to the place on Google Maps, shown only on the post's own page. */
+  mapsUrl?: string;
   summary?: string;
   /** Plain text. Blank lines separate paragraphs. */
   body?: string;

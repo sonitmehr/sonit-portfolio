@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { Icon } from '../components/icons';
 import PageShell from '../components/PageShell';
+import { findMapsLink } from '../blog/mapsLink';
 import { formatDates, useBlog } from '../blog/useBlog';
 import Modal from '../components/Modal';
 import type { BlogPhoto } from '../types';
@@ -67,6 +69,7 @@ export default function BlogPostPage() {
   const { data, failed } = useBlog();
   const [open, setOpen] = useState<number>();
   const post = data?.posts.find((item) => item.id === postId);
+  const mapsUrl = findMapsLink(post?.mapsUrl);
   const photos = post?.photos ?? [];
   const cover = photos.find((photo) => photo.url === post?.coverUrl);
   const more = photos.filter((photo) => photo !== cover);
@@ -109,7 +112,25 @@ export default function BlogPostPage() {
           <article className={`rpg-story ${cover ? 'has-cover' : ''}`}>
             <header className="grid gap-3">
               <p className="text-sm text-muted">
-                {[formatDates(post), post.location].filter(Boolean).join(' · ')}
+                {formatDates(post)}
+                {(post.location || mapsUrl) && ' · '}
+                {mapsUrl ? (
+                  // The padding makes it easier to tap, the margin takes that room back.
+                  <a
+                    className="rpg-link -my-2 inline-flex items-baseline gap-1 py-2 text-accent"
+                    href={mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Open in Google Maps"
+                  >
+                    <span className="relative top-0.5">
+                      <Icon icon="googlemaps" name="Google Maps" />
+                    </span>
+                    {post.location || 'Google Maps'}
+                  </a>
+                ) : (
+                  post.location
+                )}
               </p>
               <h1 className="rpg-name">{post.title}</h1>
               {post.summary && <p className="text-lg text-muted">{post.summary}</p>}

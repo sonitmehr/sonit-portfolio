@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { collection, deleteDoc, doc, getDoc, onSnapshot, setDoc } from "firebase/firestore";
+import { findMapsLink } from "../../../blog/mapsLink";
 import { formatDates } from "../../../blog/useBlog";
 import { db } from "../../../lib/firebase";
 import { deleteImage, uploadImage } from "../../../lib/storage";
@@ -12,12 +13,16 @@ const EMPTY = {
   date: today(),
   endDate: "",
   location: "",
+  mapsUrl: "",
   summary: "",
   body: "",
   coverUrl: "",
   photos: [],
   isPublic: false,
 };
+
+const NOT_A_PLACE =
+  "This is not a link to a place on Google Maps. Open the place there, press Share and copy the link.";
 
 const slugify = (text) =>
   text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "post";
@@ -237,6 +242,7 @@ const BlogAdmin = () => {
         date: form.date,
         endDate: form.endDate > form.date ? form.endDate : "",
         location: form.location.trim(),
+        mapsUrl: findMapsLink(form.mapsUrl),
         summary: form.summary.trim(),
         body: form.body.trim(),
         coverUrl,
@@ -392,6 +398,19 @@ const BlogAdmin = () => {
                   <label className="form-label" htmlFor="post-location">Location</label>
                   <input id="post-location" className="form-input" value={form.location}
                     onChange={(e) => set({ location: e.target.value })} placeholder="e.g. Kodagu, Karnataka" />
+                </div>
+
+                <div className="form-group-full">
+                  <label className="form-label" htmlFor="post-maps">Google Maps link (optional)</label>
+                  {/* With a message set, the browser refuses to save, goes to the field and shows the message. */}
+                  <input id="post-maps" className="form-input" inputMode="url" value={form.mapsUrl}
+                    ref={(input) => input?.setCustomValidity(
+                      !form.mapsUrl.trim() || findMapsLink(form.mapsUrl) ? "" : NOT_A_PLACE)}
+                    onChange={(e) => set({ mapsUrl: e.target.value })} placeholder="https://maps.app.goo.gl/…"
+                    aria-describedby="post-maps-hint" />
+                  <p id="post-maps-hint" className="blog-hint">
+                    Shown only inside the post. To get it, open the place in Google Maps, press Share and copy the link.
+                  </p>
                 </div>
 
                 <div className="form-group-full">

@@ -15,6 +15,10 @@
 .blog-body-input { min-height: 220px; }
 /* Light calendar icons, and a dark calendar. */
 .blog-editor input[type="date"] { color-scheme: dark; }
+.blog-hint { margin: 0; font-size: 12px; line-height: 1.4; color: rgba(255, 255, 255, 0.55); }
+/* Red after leaving the field with something else in it, or trying to save that. */
+#post-maps:user-invalid { border-color: #ff6b6b; }
+#post-maps:user-invalid + .blog-hint { color: #ff6b6b; }
 
 .blog-add-photos { width: 100%; justify-content: center; padding: 12px; border: 1px dashed rgba(255, 255, 255, 0.25); }
 .blog-photo-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 12px 0 0; padding: 0; list-style: none; }
