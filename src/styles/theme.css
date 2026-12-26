@@ -461,12 +461,13 @@
 .rpg .rpg-game-open::after { content: ''; position: absolute; inset: 0; }
 .rpg .rpg-game:has(.rpg-game-open:hover) { border-color: var(--accent); }
 /* The last games played: small cards with the cover on the left. */
-.rpg .rpg-recent { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(240px, 34%), 1fr)); gap: 12px; }
+.rpg .rpg-recent { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(255px, 34%)), 1fr)); gap: 12px; }
 .rpg .rpg-recent .rpg-game { flex-direction: row; min-height: 76px; }
 .rpg .rpg-recent .rpg-game-top { display: grid; flex: none; width: 108px; }
 .rpg .rpg-recent .rpg-game-cover { aspect-ratio: auto; }
 .rpg .rpg-recent .rpg-game-body { align-self: center; gap: 4px; }
-@media (min-width: 1100px) {
+.rpg .rpg-recent .rpg-game-open { align-self: auto; }
+@media (min-width: 1120px) {
   .rpg .rpg-recent { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 /* Phones: compact totals, one line per filter, and one game per row with its cover on the left. */

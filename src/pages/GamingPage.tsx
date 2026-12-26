@@ -18,7 +18,6 @@ const DEFAULTS = {
 
 const STATUSES: [Status, string][] = [
   ['completed', 'Completed'],
-  ['playing', 'Playing Now'],
   ['backlog', 'Backlog'],
 ];
 
@@ -104,9 +103,7 @@ function Showcase({ games, onRefresh }: { games: Game[]; onRefresh: () => Promis
       (status === 'all' || game.status === status) &&
       (platform === 'all' || game.platform === platform),
   );
-  const [completed, playing, backlog] = STATUSES.map(([id]) =>
-    shown.filter((game) => game.status === id),
-  );
+  const [completed, backlog] = STATUSES.map(([id]) => shown.filter((game) => game.status === id));
   const awards = completed.filter((game) => game.award).length;
   const showBacklog = backlogOpen || status === 'backlog';
   const village = games.find((game) => game.id === openId)?.village;
@@ -126,7 +123,7 @@ function Showcase({ games, onRefresh }: { games: Game[]; onRefresh: () => Promis
   return (
     <>
       <Tally games={games} />
-      <RecentlyPlayed games={games} />
+      <RecentlyPlayed games={games} onOpen={setOpenId} />
 
       <div className="rpg-filters">
         <Filter
@@ -163,11 +160,6 @@ function Showcase({ games, onRefresh }: { games: Game[]; onRefresh: () => Promis
           }`}
         >
           {cards(completed)}
-        </Panel>
-      )}
-      {playing.length > 0 && (
-        <Panel id="playing-now" title="Playing Now" note={plural(playing.length, 'game')}>
-          {cards(playing, 'rpg-games-wide')}
         </Panel>
       )}
       {backlog.length > 0 && (

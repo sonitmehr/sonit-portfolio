@@ -27,8 +27,13 @@ export function Cover({ src }: { src?: string }) {
   );
 }
 
+/** The platform's icon, or its name when it has none. */
+export function Platform({ id }: { id: string }) {
+  const { label, icon } = PLATFORMS[id] ?? { label: 'Other', icon: undefined };
+  return icon ? <img src={icon} alt={label} title={label} width={16} height={16} /> : <>{label}</>;
+}
+
 export default function GameCard({ game, onOpen }: { game: Game; onOpen?: () => void }) {
-  const { label, icon } = PLATFORMS[game.platform] ?? { label: 'Other', icon: undefined };
   const award = game.award && AWARDS[game.award];
   const trophies = TROPHIES.filter((kind) => game.trophies[kind] > 0);
 
@@ -44,7 +49,7 @@ export default function GameCard({ game, onOpen }: { game: Game; onOpen?: () => 
         <h3>{game.title}</h3>
         {game.note && <p className="text-muted">{game.note}</p>}
         <p className="rpg-game-line">
-          {icon ? <img src={icon} alt={label} title={label} width={16} height={16} /> : label}
+          <Platform id={game.platform} />
           {game.playtime && <span>{game.playtime}</span>}
         </p>
         {/* Clash of Clans stores its levels as trophies, so they mean nothing here. */}

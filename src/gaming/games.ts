@@ -76,7 +76,7 @@ export interface StoredGame {
   cocData?: Village | null;
 }
 
-export type Status = 'completed' | 'playing' | 'backlog';
+export type Status = 'completed' | 'backlog';
 
 export interface Game {
   id: string;
@@ -85,6 +85,8 @@ export interface Game {
   note: string;
   platform: string;
   status: Status;
+  /** Marked as "Playing Now" in the admin. */
+  playing: boolean;
   cover?: string;
   hours: number;
   playtime: string;
@@ -156,7 +158,8 @@ export function toGame(stored: StoredGame): Game {
     title,
     note: note && !isSyncNote(note) ? note : genre.toLowerCase() === raw ? '' : tidyGenre(genre),
     platform,
-    status: finished ? 'completed' : stored.status === 'in_progress' ? 'playing' : 'backlog',
+    status: finished ? 'completed' : 'backlog',
+    playing: stored.status === 'in_progress',
     cover: findCover(stored.coverArtUrl || stored.imageUrl),
     hours,
     playtime: stored.playtimeDisplay || (hours > 0 ? `${hours}h played` : ''),
@@ -203,7 +206,6 @@ export function summarise(games: Game[]) {
     perfect: count((game) => game.award === 'perfect'),
     status: {
       completed: count((game) => game.status === 'completed'),
-      playing: count((game) => game.status === 'playing'),
       backlog: count((game) => game.status === 'backlog'),
     },
     unlocked,
