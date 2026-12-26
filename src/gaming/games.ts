@@ -70,6 +70,7 @@ export interface StoredGame {
   achievementsTotal?: number;
   achievementsUnlocked?: number;
   trophies?: Partial<Game['trophies']>;
+  lastPlayedAt?: string | null;
   order?: number;
   isPublic?: boolean;
   cocData?: Village | null;
@@ -92,6 +93,8 @@ export interface Game {
   trophies: { platinum: number; gold: number; silver: number; bronze: number };
   /** Has the platinum, or everything there is to unlock. */
   award?: 'platinum' | 'perfect';
+  /** ISO time, or '' when the platform doesn't say. */
+  lastPlayed: string;
   order: number;
   /** Clash of Clans village, shown in its own pop-up. */
   village?: Village;
@@ -166,6 +169,7 @@ export function toGame(stored: StoredGame): Game {
         : total > 0 && unlocked >= total
           ? 'perfect'
           : undefined,
+    lastPlayed: stored.lastPlayedAt ?? '',
     order: stored.order ?? 99,
     village: stored.cocData ?? undefined,
   };

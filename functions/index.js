@@ -2,11 +2,13 @@
  * Firebase Cloud Functions — Sonit Portfolio Gaming Sync
  *
  * Functions:
- *   syncSteamGames      — Scheduled monthly cron (1st of month, 02:00 IST)
- *   syncPSNGames        — Scheduled monthly cron (1st of month, 02:30 IST)
+ *   syncSteamGames      — Scheduled, every morning at 06:00 IST
+ *   syncPSNGames        — Scheduled, every morning at 06:15 IST
  *   triggerGamingSync   — HTTPS Callable (admin on-demand from any device)
+ *   savePsnLogin        — HTTPS Callable (admin saves a new PlayStation login)
  */
 
+const { isDeepStrictEqual } = require("node:util");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { initializeApp } = require("firebase-admin/app");
@@ -18,6 +20,7 @@ const fetch = (...args) => import("node-fetch").then(({ default: f }) => f(...ar
 const {
   exchangeNpssoForCode,
   exchangeCodeForAccessToken,
+  exchangeRefreshTokenForAuthTokens,
   getUserTitles,
   getUserPlayedGames,
 } = require("psn-api");
@@ -29,8 +32,13 @@ const db = FIRESTORE_DATABASE_ID ? getFirestore(FIRESTORE_DATABASE_ID) : getFire
 // ── Environment params ─────────────────────────────────────────────────────
 const STEAM_API_KEY = defineString("STEAM_API_KEY");
 const STEAM_ID = defineString("STEAM_ID");
-const PSN_NPSSO = defineString("PSN_NPSSO");
 const ADMIN_UID = defineString("ADMIN_UID");
+
+// ── The sync's own records ─────────────────────────────────────────────────
+// The PlayStation login. firestore.rules let no browser read it, not even the admin's.
+const psnLogin = db.doc("secrets/psn");
+// How the last syncs went and how long the login lasts, for Admin > Gaming.
+const syncStatus = db.doc("userStats/gamingSync");
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 function parsePlayDuration(durationStr) {
@@ -82,11 +90,51 @@ function matchPlayInfo(trophyTitleName, playMap) {
   return null;
 }
 
-function getDifficultyFromHours(hours) {
+const toIso = (time) => (time ? new Date(time).toISOString() : null);
+
+/** By hours. Older PlayStation games have none, so their trophies stand in. */
+function getDifficulty({ playtimeHours, achievementsUnlocked: unlocked }) {
+  const hours = Number(playtimeHours) || (unlocked >= 50 ? 50 : unlocked >= 20 ? 25 : 5);
   if (hours >= 50) return { difficulty: "epic", xpValue: 500 };
   if (hours >= 20) return { difficulty: "challenging", xpValue: 250 };
   if (hours <= 5) return { difficulty: "casual", xpValue: 50 };
   return { difficulty: "moderate", xpValue: 100 };
+}
+
+const isFinished = (game) =>
+  game?.trophies?.platinum > 0 ||
+  (game?.achievementsTotal > 0 && game.achievementsUnlocked === game.achievementsTotal);
+
+/**
+ * Saves the games that changed, so "Recently Updated" in the admin keeps its meaning.
+ * Finishing a game marks it as completed, and its difficulty follows its hours,
+ * but neither overrules what the admin has set since.
+ */
+async function saveGames(games, stored) {
+  const now = FieldValue.serverTimestamp();
+  const changed = [];
+  for (const { id, ...game } of games) {
+    const before = stored.get(id);
+    if (isFinished(game) && !isFinished(before)) game.status = "completed";
+    const { difficulty, xpValue } = before ?? {};
+    if (!before || isDeepStrictEqual({ difficulty, xpValue }, getDifficulty(before))) {
+      Object.assign(game, getDifficulty(game));
+    }
+    if (Object.keys(game).some((key) => !isDeepStrictEqual(game[key], before?.[key]))) {
+      changed.push({
+        ref: db.collection("gamingProgress").doc(id),
+        data: { ...game, lastSyncedAt: now, updatedAt: now, ...(before ? {} : { createdAt: now }) },
+      });
+    }
+  }
+
+  const BATCH_SIZE = 400;
+  for (let i = 0; i < changed.length; i += BATCH_SIZE) {
+    const batch = db.batch();
+    // Merging keeps whatever only the admin knows.
+    changed.slice(i, i + BATCH_SIZE).forEach(({ ref, data }) => batch.set(ref, data, { merge: true }));
+    await batch.commit();
+  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -102,7 +150,9 @@ async function doSteamSync() {
 
   // 1. Fetch owned games
   const ownedUrl = `https://api.steampowered.com/IPlayerService/GetOwnedGames/v0001/?key=${steamKey}&steamid=${steamId}&format=json&include_appinfo=1&include_played_free_games=1`;
-  const ownedRes = await fetch(ownedUrl);
+  const ownedRes = await fetch(ownedUrl).catch(() => {
+    throw new Error("Steam could not be reached."); // The original message contains the key.
+  });
   if (!ownedRes.ok) {
     throw new Error(`Steam API error: HTTP ${ownedRes.status}`);
   }
@@ -117,7 +167,6 @@ async function doSteamSync() {
   // 2. Build game objects
   const games = rawGames.map((g) => {
     const hours = Math.round((g.playtime_forever / 60) * 10) / 10;
-    const { difficulty, xpValue } = getDifficultyFromHours(hours);
     const docId = `steam_${g.appid}`;
     const existing = existingMap.get(docId);
 
@@ -132,11 +181,10 @@ async function doSteamSync() {
       genre: existing?.genre || "",
       playtimeHours: safeHours,
       playtimeMinutes: safeMinutes,
+      lastPlayedAt: toIso(g.rtime_last_played * 1000) ?? existing?.lastPlayedAt ?? null,
       coverArtUrl: existing?.coverArtUrl || `https://steamcdn-a.akamaihd.net/steam/apps/${g.appid}/header.jpg`,
       status: existing?.status || (safeHours > 0 ? "in_progress" : "not_started"),
       priority: existing?.priority || (safeHours >= 20 ? "high" : "medium"),
-      difficulty,
-      xpValue,
       achievementsTotal: Number(existing?.achievementsTotal) || 0,
       achievementsUnlocked: Number(existing?.achievementsUnlocked) || 0,
       trophies: existing?.trophies || { platinum: 0, gold: 0, silver: 0, bronze: 0 },
@@ -144,9 +192,6 @@ async function doSteamSync() {
       personalNotes: existing?.personalNotes || "",
       isPublic: existing ? Boolean(existing.isPublic) : false,
       order: existing?.order ?? 99,
-      lastSyncedAt: FieldValue.serverTimestamp(),
-      updatedAt: FieldValue.serverTimestamp(),
-      ...(existing ? {} : { createdAt: FieldValue.serverTimestamp() }),
     };
   });
 
@@ -165,12 +210,6 @@ async function doSteamSync() {
               game.achievementsUnlocked = stats.achievements.filter(
                 (a) => a.achieved === 1
               ).length;
-              if (
-                game.achievementsTotal > 0 &&
-                game.achievementsUnlocked === game.achievementsTotal
-              ) {
-                game.status = "completed";
-              }
             }
           }
         } catch {
@@ -180,19 +219,8 @@ async function doSteamSync() {
     })
   );
 
-  // 4. Upsert to Firestore in batches of 400
-  const BATCH_SIZE = 400;
-  for (let i = 0; i < games.length; i += BATCH_SIZE) {
-    const batch = db.batch();
-    const chunk = games.slice(i, i + BATCH_SIZE);
-    for (const game of chunk) {
-      const docRef = db.collection("gamingProgress").doc(game.id);
-      // Merge so existing admin edits (notes, rating, isPublic) are preserved
-      const { id, ...data } = game;
-      batch.set(docRef, data, { merge: true });
-    }
-    await batch.commit();
-  }
+  // 4. Save to Firestore
+  await saveGames(games, existingMap);
 
   return { synced: games.length, platform: "steam" };
 }
@@ -200,16 +228,36 @@ async function doSteamSync() {
 // ─────────────────────────────────────────────────────────────────────────────
 // PSN Sync Logic
 // ─────────────────────────────────────────────────────────────────────────────
-async function doPSNSync() {
-  const npsso = PSN_NPSSO.value();
 
-  if (!npsso) {
-    throw new Error("Missing PSN_NPSSO environment variable.");
-  }
-
-  // 1. Authenticate
-  const code = await exchangeNpssoForCode(npsso);
+/** Signs in with the login a browser gets at PlayStation, which Sony calls NPSSO. */
+async function signInToPsn(npsso) {
+  const code = await exchangeNpssoForCode(npsso).catch((err) => {
+    throw /NPSSO/.test(err.message) ? new Error("PlayStation doesn't accept this login.") : err;
+  });
   const auth = await exchangeCodeForAccessToken(code);
+  if (!auth.accessToken) throw new Error("PlayStation gave no access.");
+  return auth;
+}
+
+/**
+ * Each sign-in can be refreshed for ten days before the login is needed again.
+ * Fewer sign-ins are safer: Sony is said to cancel a login that is used too often.
+ */
+async function getPsnAccessToken() {
+  const { npsso, refreshToken } = (await psnLogin.get()).data() ?? {};
+  if (!npsso) throw new Error("No PlayStation login is saved.");
+
+  const refreshed = await exchangeRefreshTokenForAuthTokens(refreshToken);
+  if (refreshed.accessToken) return refreshed.accessToken;
+
+  const auth = await signInToPsn(npsso);
+  await psnLogin.update({ refreshToken: auth.refreshToken ?? null });
+  return auth.accessToken;
+}
+
+async function doPSNSync() {
+  // 1. Authenticate
+  const accessToken = await getPsnAccessToken();
 
   // Pre-fetch existing PSN documents to safeguard against overwriting non-zero playtimes
   const existingSnaps = await db.collection("gamingProgress").where("platform", "==", "psn").get();
@@ -218,11 +266,11 @@ async function doPSNSync() {
 
   // 2. Fetch played games (contains exact playtime & durations) and trophy titles in parallel
   const [playedRes, titlesRes] = await Promise.all([
-    getUserPlayedGames({ accessToken: auth.accessToken }, "me", { limit: 100 }).catch((err) => {
+    getUserPlayedGames({ accessToken }, "me", { limit: 100 }).catch((err) => {
       console.error("[PSN Sync] getUserPlayedGames error:", err?.message || err);
       return { titles: [] };
     }),
-    getUserTitles({ accessToken: auth.accessToken }, "me", { limit: 200 }),
+    getUserTitles({ accessToken }, "me", { limit: 200 }),
   ]);
 
   const playedTitles = playedRes.titles || [];
@@ -242,7 +290,8 @@ async function doPSNSync() {
       playtimeMinutes: parsed.minutes,
       playCount: item.playCount || 0,
       firstPlayed: item.firstPlayedDateTime || null,
-      lastPlayed: item.lastPlayedDateTime || null,
+      // Newest first, so a PS5 game played after its PS4 version counts.
+      lastPlayed: playMap.get(cleaned)?.lastPlayed || item.lastPlayedDateTime || null,
       category: item.category || "",
       imageUrl: item.imageUrl || item.localizedImageUrl || "",
       genres: item.concept?.genres?.join(", ") || "",
@@ -281,14 +330,7 @@ async function doPSNSync() {
     const earnedTrophies = earnedPlatinum + earnedGold + earnedSilver + earnedBronze;
     const completionPct = totalTrophies > 0 ? Math.round((earnedTrophies / totalTrophies) * 100) : 0;
 
-    const isCompleted = earnedPlatinum > 0 || (totalTrophies > 0 && earnedTrophies === totalTrophies);
     const defaultStatus = (earnedTrophies > 0 || hours > 0) ? "in_progress" : "not_started";
-    // Auto-promote to completed if platinum / 100% unlocked; otherwise preserve user's existing status
-    const finalStatus = isCompleted ? "completed" : (existing?.status || defaultStatus);
-
-    const { difficulty, xpValue } = getDifficultyFromHours(
-      hours > 0 ? hours : (earnedTrophies >= 50 ? 50 : earnedTrophies >= 20 ? 25 : 5)
-    );
 
     return {
       id: docId,
@@ -299,11 +341,10 @@ async function doPSNSync() {
       playtimeHours: Math.max(hours, Number(existing?.playtimeHours) || 0),
       playtimeMinutes: Math.max(minutes, Number(existing?.playtimeMinutes) || 0),
       playCount: Math.max(playCount, Number(existing?.playCount) || 0),
+      lastPlayedAt: toIso(playInfo.lastPlayed) ?? existing?.lastPlayedAt ?? null,
       coverArtUrl: existing?.coverArtUrl || title.trophyTitleIconUrl || playInfo.imageUrl || "",
-      status: finalStatus,
+      status: existing?.status || defaultStatus,
       priority: existing?.priority || ((completionPct >= 50 || hours >= 20) ? "high" : "medium"),
-      difficulty,
-      xpValue,
       achievementsTotal: totalTrophies,
       achievementsUnlocked: earnedTrophies,
       trophies: {
@@ -317,24 +358,11 @@ async function doPSNSync() {
       personalNotes: existing?.personalNotes || "",
       isPublic: existing ? Boolean(existing.isPublic) : false,
       order: existing?.order ?? 99,
-      lastSyncedAt: FieldValue.serverTimestamp(),
-      updatedAt: FieldValue.serverTimestamp(),
-      ...(existing ? {} : { createdAt: FieldValue.serverTimestamp() }),
     };
   });
 
-  // 5. Upsert to Firestore in batches of 400
-  const BATCH_SIZE = 400;
-  for (let i = 0; i < games.length; i += BATCH_SIZE) {
-    const batch = db.batch();
-    const chunk = games.slice(i, i + BATCH_SIZE);
-    for (const game of chunk) {
-      const docRef = db.collection("gamingProgress").doc(game.id);
-      const { id, ...data } = game;
-      batch.set(docRef, data, { merge: true });
-    }
-    await batch.commit();
-  }
+  // 5. Save to Firestore
+  await saveGames(games, existingMap);
 
   return { synced: games.length, platform: "psn" };
 }
@@ -343,51 +371,41 @@ async function doPSNSync() {
 // Exported Cloud Functions
 // ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * Scheduled: syncSteamGames
- * Runs on the 1st of every month at 02:00 IST (20:30 UTC previous day).
- */
-exports.syncSteamGames = onSchedule(
-  {
-    schedule: "30 20 1 * *", // 1st of every month at 20:30 UTC (02:00 IST)
-    timeZone: "UTC",
-    timeoutSeconds: 540,
-    memory: "512MiB",
-  },
-  async (event) => {
-    console.log("[syncSteamGames] Starting scheduled Steam sync...");
-    try {
-      const result = await doSteamSync();
-      console.log(`[syncSteamGames] Done — synced ${result.synced} games.`);
-    } catch (err) {
-      console.error("[syncSteamGames] Failed:", err);
-      throw err; // Otherwise the run would count as a success.
-    }
-  }
-);
+const LIMITS = { timeoutSeconds: 540, memory: "512MiB" };
+const CALLABLE = {
+  ...LIMITS,
+  enforceAppCheck: false, // Set to true once App Check is confirmed working
+};
+const SYNCS = { steam: doSteamSync, psn: doPSNSync };
 
-/**
- * Scheduled: syncPSNGames
- * Runs on the 1st of every month at 02:30 IST (21:00 UTC previous day).
- */
-exports.syncPSNGames = onSchedule(
-  {
-    schedule: "0 21 1 * *",
-    timeZone: "UTC",
-    timeoutSeconds: 540,
-    memory: "512MiB",
-  },
-  async (event) => {
-    console.log("[syncPSNGames] Starting scheduled PSN sync...");
-    try {
-      const result = await doPSNSync();
-      console.log(`[syncPSNGames] Done — synced ${result.synced} titles.`);
-    } catch (err) {
-      console.error("[syncPSNGames] Failed:", err);
-      throw err;
-    }
+/** Runs a sync and notes how it went, for Admin > Gaming. */
+async function runSync(platform) {
+  try {
+    const result = await SYNCS[platform]();
+    const outcome = { syncedAt: new Date().toISOString(), error: null };
+    await syncStatus.set({ [platform]: outcome }, { merge: true });
+    return result;
+  } catch (err) {
+    await syncStatus.set({ [platform]: { error: err.message } }, { merge: true });
+    throw err;
   }
-);
+}
+
+const everyMorning = (schedule, platform) =>
+  onSchedule({ ...LIMITS, schedule, timeZone: "Asia/Kolkata" }, async () => {
+    const { synced } = await runSync(platform);
+    console.log(`[${platform}] ${synced} games synced.`);
+  });
+
+// Early enough that last night's games are on the site when the day starts.
+exports.syncSteamGames = everyMorning("0 6 * * *", "steam");
+exports.syncPSNGames = everyMorning("15 6 * * *", "psn");
+
+function requireAdmin(request) {
+  if (!request.auth || request.auth.uid !== ADMIN_UID.value()) {
+    throw new HttpsError("permission-denied", "Only the admin can do this.");
+  }
+}
 
 /**
  * HTTPS Callable: triggerGamingSync
@@ -398,43 +416,44 @@ exports.syncPSNGames = onSchedule(
  *   const fn = httpsCallable(functions, 'triggerGamingSync');
  *   const result = await fn({ platform: 'steam' | 'psn' | 'both' });
  */
-exports.triggerGamingSync = onCall(
-  {
-    timeoutSeconds: 540,
-    memory: "512MiB",
-    enforceAppCheck: false, // Set to true once App Check is confirmed working
-  },
-  async (request) => {
-    // Auth check — only admin
-    const uid = request.auth?.uid;
-    const adminUid = ADMIN_UID.value();
-
-    if (!uid || uid !== adminUid) {
-      throw new HttpsError("permission-denied", "Only the admin can trigger gaming sync.");
-    }
-
-    const platform = request.data?.platform || "both";
-    const results = {};
-
-    if (platform === "steam" || platform === "both") {
-      try {
-        results.steam = await doSteamSync();
-      } catch (err) {
-        results.steam = { error: err.message };
-      }
-    }
-
-    if (platform === "psn" || platform === "both") {
-      try {
-        results.psn = await doPSNSync();
-      } catch (err) {
-        results.psn = { error: err.message };
-      }
-    }
-
-    return { success: true, results };
+exports.triggerGamingSync = onCall(CALLABLE, async (request) => {
+  requireAdmin(request);
+  const platform = request.data?.platform || "both";
+  const results = {};
+  for (const name of Object.keys(SYNCS)) {
+    if (platform !== name && platform !== "both") continue;
+    results[name] = await runSync(name).catch((err) => ({ error: err.message }));
   }
-);
+  return { success: true, results };
+});
+
+/**
+ * HTTPS Callable: savePsnLogin
+ * Saves the PlayStation login pasted in Admin > Gaming and syncs with it.
+ * Sony ends every login after about 60 days, and only signing in again gives a new one.
+ */
+exports.savePsnLogin = onCall(CALLABLE, async (request) => {
+  requireAdmin(request);
+  const page = String(request.data?.page ?? "").slice(0, 5000);
+  const npsso = /(?<![\w-])[\w-]{64}(?![\w-])/.exec(page)?.[0];
+  if (!npsso) {
+    throw new HttpsError(
+      "invalid-argument",
+      "There is no login in this text. Sign in at PlayStation first, then open the login page again and copy all of it."
+    );
+  }
+  const auth = await signInToPsn(npsso).catch((err) => {
+    throw new HttpsError("failed-precondition", `${err.message} Sign in there again and copy the page once more.`);
+  });
+
+  // The page also says how many seconds the login has left.
+  const seconds = Number(/expires_in\D+(\d+)/.exec(page)?.[1]) || 60 * 24 * 60 * 60;
+  const loginUntil = new Date(Date.now() + seconds * 1000).toISOString();
+  await psnLogin.set({ npsso, refreshToken: auth.refreshToken ?? null, savedAt: new Date().toISOString() });
+  await syncStatus.set({ psn: { loginUntil, error: null } }, { merge: true });
+
+  return runSync("psn").catch((err) => ({ error: err.message }));
+});
 
 // Emails the owner about new contact form messages
 exports.onMessageCreated = require("./messages").onMessageCreated;

@@ -27,6 +27,7 @@ import {
 } from "../../../components/Gaming/GamingIcons";
 import { syncAllGamingAssetsToStorage } from "../../../lib/storage";
 import "./GamingTracker.css";
+import PsnLogin from "./PsnLogin";
 
 
 // ─── Constants & Metadata ───────────────────────────────────────────────────
@@ -1182,6 +1183,8 @@ const GamingTracker = () => {
           </button>
         </div>
       </div>
+
+      <PsnLogin />
 
       {/* ── Notice Banner with Sync Options ── */}
       <div className="gt-notice-card">

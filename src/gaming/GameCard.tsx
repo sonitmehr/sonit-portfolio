@@ -9,7 +9,7 @@ const AWARDS = {
   perfect: { icon: '/icons/gaming/ribbons/steam-ribbon.png', label: '100% complete' },
 };
 
-function Cover({ src }: { src?: string }) {
+export function Cover({ src }: { src?: string }) {
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
     return (

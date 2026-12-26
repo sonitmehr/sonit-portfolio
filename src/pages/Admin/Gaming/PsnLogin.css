@@ -1,0 +1,78 @@
+/* PlayStation login: the card in Admin > Gaming and the line on the dashboard */
+
+.psn-login {
+  flex-wrap: wrap;
+}
+
+.psn-login .gt-notice-content {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.psn-login h2,
+.psn-login p {
+  margin: 0;
+}
+
+.psn-login.psn-login-due {
+  border-left-color: #FFD93D;
+}
+
+.psn-login-due .gt-notice-title {
+  color: #FFD93D;
+}
+
+.psn-login form,
+.psn-login .psn-login-result {
+  flex-basis: 100%;
+}
+
+.psn-login ol {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.psn-login a {
+  color: #66c0f4;
+  text-decoration: underline;
+}
+
+.psn-login textarea {
+  display: block;
+  margin-top: 6px;
+  /* iPhones zoom into smaller fields. */
+  font-size: 16px;
+  resize: vertical;
+}
+
+.psn-login form .gt-btn-primary {
+  margin-top: 12px;
+}
+
+.psn-login .psn-login-result {
+  color: #4ECDC4;
+}
+
+.psn-login .psn-login-result.is-failed {
+  color: #FF6B6B;
+}
+
+.psn-login-notice {
+  padding: 12px 18px;
+  background: rgba(255, 217, 61, 0.08);
+  border: 1px solid rgba(255, 217, 61, 0.3);
+  border-left: 3px solid #FFD93D;
+  border-radius: 12px;
+  color: #f0f0f0;
+  font-size: 14px;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.psn-login-notice strong {
+  color: #FFD93D;
+}

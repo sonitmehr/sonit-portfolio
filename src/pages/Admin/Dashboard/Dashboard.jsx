@@ -9,6 +9,7 @@ import {
   evaluateUnlockedBadges,
   LEVEL_TIERS
 } from "../../../lib/gamification";
+import { PsnLoginNotice } from "../Gaming/PsnLogin";
 import "./Dashboard.css";
 
 const Dashboard = () => {
@@ -91,6 +92,8 @@ const Dashboard = () => {
 
   return (
     <div className="dashboard-container">
+      <PsnLoginNotice />
+
       {/* Celebration Floating Notification */}
       {celebrationMsg && (
         <div className="xp-notification-float">

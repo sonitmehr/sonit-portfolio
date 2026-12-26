@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import PageShell from '../components/PageShell';
 import Panel from '../components/Panel';
 import GameCard from '../gaming/GameCard';
+import RecentlyPlayed from '../gaming/RecentlyPlayed';
 import { PLATFORMS, platformName, summarise, type Game, type Status } from '../gaming/games';
 import { useGaming } from '../gaming/useGaming';
 import { plural } from '../utils';
@@ -125,6 +126,7 @@ function Showcase({ games, onRefresh }: { games: Game[]; onRefresh: () => Promis
   return (
     <>
       <Tally games={games} />
+      <RecentlyPlayed games={games} />
 
       <div className="rpg-filters">
         <Filter
