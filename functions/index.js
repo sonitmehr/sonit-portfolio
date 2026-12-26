@@ -455,5 +455,5 @@ exports.savePsnLogin = onCall(CALLABLE, async (request) => {
   return runSync("psn").catch((err) => ({ error: err.message }));
 });
 
-// Emails the owner about new contact form messages
-exports.onMessageCreated = require("./messages").onMessageCreated;
+// messages.js, which emails the owner about contact form messages, is not exported yet: its
+// secrets SMTP_USER and SMTP_PASS don't exist, and without them Firebase deploys nothing here.
