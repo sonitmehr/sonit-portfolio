@@ -14,8 +14,8 @@
   padding-bottom: 40px;
 }
 
-/* ── XP Toast Notification ─────────────────────────────────────────────────── */
-.gt-xp-toast {
+/* ── Message ───────────────────────────────────────────────────────────────── */
+.gt-toast {
   position: fixed;
   bottom: 90px;
   right: 24px;
@@ -32,16 +32,6 @@
   z-index: 9999;
   animation: gtSlideInRight 0.35s ease;
   box-shadow: 0 10px 36px rgba(0, 0, 0, 0.5);
-}
-
-.gt-xp-toast-icon {
-  font-size: 20px;
-}
-
-.gt-xp-toast-xp {
-  color: #FFD93D;
-  font-weight: 700;
-  margin-right: 4px;
 }
 
 @keyframes gtSlideInRight {
@@ -69,7 +59,6 @@
   overflow-y: auto;
 }
 
-.gt-levelup-modal,
 .gt-delete-modal,
 .gt-form-modal {
   background: rgb(38, 38, 38);
@@ -90,42 +79,6 @@
     opacity: 1;
     transform: scale(1);
   }
-}
-
-.gt-levelup-modal {
-  max-width: 380px;
-  text-align: center;
-}
-
-.gt-levelup-glow {
-  font-size: 52px;
-  margin-bottom: 12px;
-  animation: gtPulse 1.5s infinite;
-}
-
-@keyframes gtPulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.1); }
-}
-
-.gt-levelup-modal h2 {
-  font-size: 26px;
-  font-weight: 700;
-  color: #FFD93D;
-  margin: 0 0 6px;
-}
-
-.gt-levelup-modal p {
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.5);
-  margin: 0 0 12px;
-}
-
-.gt-levelup-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #fff;
-  margin-bottom: 22px;
 }
 
 .gt-delete-modal {
@@ -150,12 +103,6 @@
   color: rgba(255, 255, 255, 0.6);
   margin: 0 0 24px;
   line-height: 1.5;
-}
-
-.gt-delete-warning {
-  color: #FF6B6B;
-  display: block;
-  margin-top: 6px;
 }
 
 .gt-delete-actions {
@@ -416,11 +363,6 @@
 .gt-stat-card:hover {
   transform: translateY(-2px);
   border-color: rgba(255, 255, 255, 0.18);
-}
-
-.gt-stat-card-highlight {
-  border-color: rgba(255, 107, 107, 0.35);
-  background: linear-gradient(135deg, rgba(255, 107, 107, 0.08) 0%, rgb(50, 50, 50) 100%);
 }
 
 .gt-stat-icon {
@@ -807,16 +749,6 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-}
-
-.gt-xp-badge {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 8px;
-  background: rgba(255, 217, 61, 0.95);
-  color: #121212;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 
 .gt-card-status-overlay {
@@ -1685,15 +1617,6 @@
 
 .gt-steam-playtime {
   color: rgba(255, 255, 255, 0.65);
-}
-
-.gt-xp-pill {
-  font-size: 10px;
-  font-weight: 600;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: rgba(255, 217, 61, 0.15);
-  color: #FFD93D;
 }
 
 /* ── Bulk Selection & Floating Bar ────────────────────────────────────────── */

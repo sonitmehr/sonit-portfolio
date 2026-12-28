@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { useOutletContext } from "react-router-dom";
 import confetti from "canvas-confetti";
 import {
   collection,
@@ -12,19 +11,20 @@ import {
   updateDoc,
 } from "firebase/firestore";
 import { db } from "../../../lib/firebase";
-import {
-  calculateLevelInfo,
-  evaluateUnlockedBadges,
-  DIFFICULTY_XP,
-} from "../../../lib/gamification";
+import { DIFFICULTY_OPTIONS } from "../../../lib/difficulty";
 import cache from "../../../lib/cache";
-import "./CareerTracker.css";
+import "./GrowthTracker.css";
+// After the styles above, because their own build on them.
+import Routines from "./Routines";
+import NetWorth from "./NetWorth/NetWorth";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const SECTION_TABS = [
-  { id: "skills",     label: "Skills Roadmap",    icon: "🧠" },
-  { id: "goals",      label: "Learning Goals",    icon: "📚" },
-  { id: "milestones", label: "Career Milestones", icon: "🏆" },
+  { id: "routines",   label: "Routines",   icon: "🔁" },
+  { id: "net-worth",  label: "Net worth",  icon: "💰" },
+  { id: "skills",     label: "Skills",     icon: "🧠" },
+  { id: "goals",      label: "Goals",      icon: "📚" },
+  { id: "milestones", label: "Milestones", icon: "🏆" },
 ];
 
 const PROFICIENCY_LEVELS = ["beginner", "intermediate", "advanced", "expert"];
@@ -38,13 +38,6 @@ const MILESTONE_ICONS   = { promotion: "🏆", certification: "📜", company_sw
 const PRIORITY_OPTIONS  = ["low", "medium", "high"];
 const PRIORITY_COLORS   = { low: "rgba(255,255,255,0.3)", medium: "#FFD93D", high: "#FF6B6B" };
 
-const DIFFICULTY_OPTIONS = [
-  { value: "casual",      label: "Casual",      xp: 50  },
-  { value: "moderate",    label: "Moderate",    xp: 100 },
-  { value: "challenging", label: "Challenging", xp: 250 },
-  { value: "epic",        label: "Epic",        xp: 500 },
-];
-
 const DEFAULT_CAREER_CATS = [
   { id: "frontend",      label: "Frontend",       icon: "🖥️" },
   { id: "system_design", label: "System Design",  icon: "🏗️" },
@@ -55,13 +48,13 @@ const DEFAULT_CAREER_CATS = [
 const BLANK_SKILL = {
   type: "skill", title: "", category: "frontend", proficiencyLevel: "beginner",
   status: "not_started", resources: "", notes: "", imageUrl: "",
-  isPublic: false, xpValue: 100, difficulty: "moderate",
+  isPublic: false, difficulty: "moderate",
 };
 
 const BLANK_GOAL = {
   type: "learning_goal", title: "", description: "", category: "frontend",
   priority: "medium", status: "not_started", deadline: "", milestones: [],
-  notes: "", imageUrl: "", isPublic: false, xpValue: 100, difficulty: "moderate",
+  notes: "", imageUrl: "", isPublic: false, difficulty: "moderate",
 };
 
 const BLANK_MILESTONE = {
@@ -75,10 +68,8 @@ const triggerConfetti = () =>
   confetti({ particleCount: 90, spread: 65, origin: { y: 0.6 }, colors: ["#FFD93D", "#fff", "#4ECDC4"] });
 
 // ─── Component ────────────────────────────────────────────────────────────────
-const CareerTracker = () => {
-  const { stats, setStats } = useOutletContext();
-
-  const [activeTab,    setActiveTab]    = useState("skills");
+const GrowthTracker = () => {
+  const [activeTab,    setActiveTab]    = useState("routines");
   const [items,        setItems]        = useState([]);
   const [loading,      setLoading]      = useState(true);
   const [categories,   setCategories]   = useState(DEFAULT_CAREER_CATS);
@@ -87,8 +78,7 @@ const CareerTracker = () => {
   const [formData,     setFormData]     = useState(BLANK_SKILL);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [saving,       setSaving]       = useState(false);
-  const [xpToast,      setXpToast]      = useState(null);
-  const [levelUpModal, setLevelUpModal] = useState(null);
+  const [completed,    setCompleted]    = useState(null); // its title, for the message
   const [expandedId,   setExpandedId]   = useState(null);
   const [newMsText,    setNewMsText]    = useState({});
 
@@ -135,9 +125,6 @@ const CareerTracker = () => {
   const totalGoals      = items.filter((i) => i.type === "learning_goal").length;
   const doneGoals       = items.filter((i) => i.type === "learning_goal" && i.status === "completed").length;
   const totalMilestones = items.filter((i) => i.type === "milestone").length;
-  const totalXpFromCareer = items
-    .filter((i) => i.status === "completed" && i.type !== "milestone")
-    .reduce((s, i) => s + (i.xpValue || 100), 0);
 
   // ── Modal helpers ─────────────────────────────────────────────────────────
   const openAdd = () => {
@@ -164,11 +151,7 @@ const CareerTracker = () => {
 
   const handleField = (e) => {
     const { name, value, type, checked } = e.target;
-    setFormData((prev) => {
-      const updated = { ...prev, [name]: type === "checkbox" ? checked : value };
-      if (name === "difficulty") updated.xpValue = DIFFICULTY_XP[value] || 100;
-      return updated;
-    });
+    setFormData((prev) => ({ ...prev, [name]: type === "checkbox" ? checked : value }));
   };
 
   const parseResources = (str) => {
@@ -203,7 +186,6 @@ const CareerTracker = () => {
         status:           formData.status || "not_started",
         resources:        parseResources(formData.resources),
         imageUrl:         formData.imageUrl?.trim() || "",
-        xpValue:          Number(formData.xpValue) || 100,
         difficulty:       formData.difficulty,
       }),
       ...(formData.type === "learning_goal" && {
@@ -215,7 +197,6 @@ const CareerTracker = () => {
         milestones:  formData.milestones || [],
         resources:   parseResources(formData.resources),
         imageUrl:    formData.imageUrl?.trim() || "",
-        xpValue:     Number(formData.xpValue) || 100,
         difficulty:  formData.difficulty,
       }),
       ...(formData.type === "milestone" && {
@@ -236,68 +217,18 @@ const CareerTracker = () => {
     closeModal();
   };
 
-  // ── Complete item (awards XP) ─────────────────────────────────────────────
+  // ── Complete item ─────────────────────────────────────────────────────────
   const completeItem = async (item) => {
     if (item.status === "completed" || item.type === "milestone") return;
     try {
       await updateDoc(doc(db, "careerGoals", item.id), {
         status: "completed", completedAt: serverTimestamp(), updatedAt: serverTimestamp(),
       });
-      await awardXp(item);
+      triggerConfetti();
+      setCompleted(item.title);
+      setTimeout(() => setCompleted(null), 3500);
     } catch (err) {
       console.warn("Complete item error:", err);
-    }
-  };
-
-  // ── Award XP ──────────────────────────────────────────────────────────────
-  const awardXp = async (item) => {
-    try {
-      const xpGained   = item.xpValue || DIFFICULTY_XP[item.difficulty] || 100;
-      const oldStats   = stats || {};
-      const newTotalXp = (oldStats.totalXp || 0) + xpGained;
-      const oldLevel   = calculateLevelInfo(oldStats.totalXp || 0).level;
-      const newLevel   = calculateLevelInfo(newTotalXp).level;
-      const leveled    = newLevel > oldLevel;
-
-      const pgBreak = oldStats.categoryBreakdown?.personal_growth || { completed: 0, total: 0 };
-      const newPgBreak = {
-        ...pgBreak,
-        completed: (pgBreak.completed || 0) + 1,
-        total: Math.max((pgBreak.total || 0), (pgBreak.completed || 0) + 1),
-        label: "Personal Growth", icon: "🌱", color: "#95E1D3",
-      };
-
-      const actEntry = {
-        id: `act_${Date.now()}`, itemId: item.id, title: item.title,
-        xpGained, date: new Date().toISOString(), category: "personal_growth", icon: "🌱",
-      };
-
-      const updatedStats = {
-        ...oldStats,
-        totalXp:        newTotalXp,
-        currentLevel:   newLevel,
-        levelTitle:     calculateLevelInfo(newTotalXp).title,
-        totalCompleted: (oldStats.totalCompleted || 0) + 1,
-        categoryBreakdown: { ...(oldStats.categoryBreakdown || {}), personal_growth: newPgBreak },
-        recentActivity: [actEntry, ...(oldStats.recentActivity || [])].slice(0, 20),
-        updatedAt:      serverTimestamp(),
-      };
-
-      updatedStats.unlockedBadges = evaluateUnlockedBadges(updatedStats, oldStats.unlockedBadges || []);
-      await setDoc(doc(db, "userStats", "gamification"), updatedStats, { merge: true });
-      setStats(updatedStats);
-
-      setXpToast({ xp: xpGained, title: item.title });
-      setTimeout(() => setXpToast(null), 3500);
-
-      if (leveled) {
-        triggerConfetti();
-        setLevelUpModal({ level: newLevel, title: calculateLevelInfo(newTotalXp).title });
-      } else {
-        triggerConfetti();
-      }
-    } catch (err) {
-      console.warn("XP award error:", err);
     }
   };
 
@@ -340,26 +271,17 @@ const CareerTracker = () => {
     try { await updateDoc(doc(db, "careerGoals", item.id), { milestones: updated, updatedAt: serverTimestamp() }); } catch (err) { console.warn(err); }
   };
 
+  // These tabs bring their own page. The others list the entries from above.
+  const ownPage = { routines: <Routines />, "net-worth": <NetWorth /> }[activeTab];
+
   // ─── Render ───────────────────────────────────────────────────────────────
   return (
     <div className="ct-container">
 
-      {xpToast && (
-        <div className="ct-xp-toast">
+      {completed && (
+        <div className="ct-toast">
           <span>🌱</span>
-          <span><strong>{xpToast.title}</strong> completed! <span className="ct-xp-val">+{xpToast.xp} XP ⚡</span></span>
-        </div>
-      )}
-
-      {levelUpModal && (
-        <div className="ct-overlay" onClick={() => setLevelUpModal(null)}>
-          <div className="ct-levelup-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="ct-levelup-icon">🎉</div>
-            <h2>Level Up!</h2>
-            <p>You reached</p>
-            <div className="ct-levelup-title">Level {levelUpModal.level} — {levelUpModal.title}</div>
-            <button className="ct-btn-primary" onClick={() => setLevelUpModal(null)}>Awesome! 🚀</button>
-          </div>
+          <span><strong>{completed}</strong> completed!</span>
         </div>
       )}
 
@@ -419,7 +341,7 @@ const CareerTracker = () => {
                   <div className="ct-field">
                     <label>Difficulty</label>
                     <select name="difficulty" value={formData.difficulty} onChange={handleField}>
-                      {DIFFICULTY_OPTIONS.map((d) => <option key={d.value} value={d.value}>{d.label} ({d.xp} XP)</option>)}
+                      {DIFFICULTY_OPTIONS.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
                     </select>
                   </div>
                 </div>
@@ -460,17 +382,11 @@ const CareerTracker = () => {
                     <input type="date" name="deadline" value={formData.deadline || ""} onChange={handleField} />
                   </div>
                 </div>
-                <div className="ct-form-row">
-                  <div className="ct-field">
-                    <label>Difficulty</label>
-                    <select name="difficulty" value={formData.difficulty} onChange={handleField}>
-                      {DIFFICULTY_OPTIONS.map((d) => <option key={d.value} value={d.value}>{d.label} ({d.xp} XP)</option>)}
-                    </select>
-                  </div>
-                  <div className="ct-field">
-                    <label>XP Value</label>
-                    <input type="number" name="xpValue" value={formData.xpValue} onChange={handleField} min="0" />
-                  </div>
+                <div className="ct-field ct-field-full">
+                  <label>Difficulty</label>
+                  <select name="difficulty" value={formData.difficulty} onChange={handleField}>
+                    {DIFFICULTY_OPTIONS.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
+                  </select>
                 </div>
                 <div className="ct-field ct-field-full">
                   <label>Resources <span className="ct-label-hint">(Name|URL, comma-separated)</span></label>
@@ -522,14 +438,23 @@ const CareerTracker = () => {
       {/* Page Header */}
       <div className="ct-header-row">
         <div className="ct-header-left">
-          <h2>🚀 Career Growth Tracker</h2>
-          <p>Skills, learning goals, and career wins — all in one place</p>
+          <h2>🌱 Personal Growth</h2>
+          <p>Routines, net worth, skills, goals and milestones in one place</p>
         </div>
-        <button className="ct-add-btn" onClick={openAdd}>+ Add Entry</button>
+        {!ownPage && <button className="ct-add-btn" onClick={openAdd}>+ Add Entry</button>}
+      </div>
+
+      {/* Section Tabs */}
+      <div className="ct-tab-bar">
+        {SECTION_TABS.map((tab) => (
+          <button key={tab.id} className={`ct-tab ${activeTab === tab.id ? "active" : ""}`} onClick={() => setActiveTab(tab.id)}>
+            {tab.icon} {tab.label}
+          </button>
+        ))}
       </div>
 
       {/* Summary Stats */}
-      <div className="ct-stats-grid">
+      {!ownPage && <div className="ct-stats-grid">
         <div className="ct-stat-card">
           <div className="ct-stat-icon">🧠</div>
           <div className="ct-stat-body">
@@ -548,30 +473,14 @@ const CareerTracker = () => {
           <div className="ct-stat-icon">🏆</div>
           <div className="ct-stat-body">
             <div className="ct-stat-value">{totalMilestones}</div>
-            <div className="ct-stat-label">Career Milestones</div>
+            <div className="ct-stat-label">Milestones</div>
           </div>
         </div>
-        <div className="ct-stat-card">
-          <div className="ct-stat-icon">⚡</div>
-          <div className="ct-stat-body">
-            <div className="ct-stat-value">{totalXpFromCareer.toLocaleString()}</div>
-            <div className="ct-stat-label">XP from Career</div>
-          </div>
-        </div>
-      </div>
-
-      {/* Section Tabs */}
-      <div className="ct-tab-bar">
-        {SECTION_TABS.map((tab) => (
-          <button key={tab.id} className={`ct-tab ${activeTab === tab.id ? "active" : ""}`} onClick={() => setActiveTab(tab.id)}>
-            {tab.icon} {tab.label}
-          </button>
-        ))}
-      </div>
+      </div>}
 
       {/* Content */}
-      {loading ? (
-        <div className="ct-loading">Loading your career data...</div>
+      {ownPage ? ownPage : loading ? (
+        <div className="ct-loading">Loading your entries...</div>
       ) : visibleItems.length === 0 ? (
         <div className="ct-empty">
           <div className="ct-empty-icon">{SECTION_TABS.find(t => t.id === activeTab)?.icon}</div>
@@ -623,7 +532,7 @@ const CareerTracker = () => {
                   <div className="ct-item-title-row">
                     <div className={`ct-item-title ${isDone ? "ct-title-done" : ""}`}>{item.title}</div>
                     <div className="ct-item-tags">
-                      {item.xpValue && !isDone && <span className="ct-xp-pill">+{item.xpValue} XP</span>}
+                      {!isDone && <span className="ct-difficulty-pill">{item.difficulty || "moderate"}</span>}
                       {isDone && <span className="ct-done-pill">✓ Done</span>}
                     </div>
                   </div>
@@ -717,4 +626,4 @@ const CareerTracker = () => {
   );
 };
 
-export default CareerTracker;
+export default GrowthTracker;

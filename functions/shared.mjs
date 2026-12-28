@@ -1,0 +1,137 @@
+// @ts-check
+/**
+ * When routines happen, and what became of them. The website and the cloud functions both
+ * use this file, so the page, the reminders and the calendar always agree.
+ *
+ * Days are written as "2026-12-28" and moments as "2026-12-28T16:00", on a clock in India.
+ * Written like that, they compare as text.
+ */
+
+/**
+ * @typedef {object} Plan What a routine looks like from a certain day on. A change adds a
+ *   plan instead of replacing the last one, so earlier days keep what was true then.
+ * @property {string} from The first day it applies.
+ * @property {number} savedAt Tells the calendar whether an event is still up to date.
+ * @property {string} title
+ * @property {number[]} days Weekdays, where 0 is Sunday.
+ * @property {string} start Such as "06:00".
+ * @property {string} end Earlier than `start` when it ends on the next day.
+ * @property {boolean} [paused]
+ */
+
+/**
+ * @typedef {object} Routine
+ * @property {string} id
+ * @property {Plan[]} plans Oldest first.
+ * @property {string[]} missed The days it didn't happen. All others count as done.
+ */
+
+/**
+ * @typedef {object} Slot One time a routine is planned.
+ * @property {string} day
+ * @property {Plan} plan
+ * @property {string} ends
+ * @property {boolean} missed
+ */
+
+export const ZONE = "Asia/Kolkata";
+
+/** How far back a day can be corrected, on the page and in the calendar. */
+export const HISTORY_DAYS = 84;
+
+/** Until the admin picks something else: 4 pm, Monday to Friday. */
+export const DEFAULT_REMINDER = { time: "16:00", days: [1, 2, 3, 4, 5] };
+
+/** Browsers accept notifications signed with the private half, VAPID_PRIVATE_KEY in functions/.env. */
+export const PUSH_KEY = "BEMA6h3WDCSNh4JZLsaK1LgGX2HisMxq4GXMr6fuOUNk8rDMrUAgwbqJU7TwMReW-CBvJZn76bcd7ciuFP8iP0Y";
+
+const MINUTE = 60_000;
+const DAY = 24 * 60 * MINUTE;
+
+/** India has one time zone and no summer time, so adding 5½ hours is exact. */
+export const clock = (date = new Date()) =>
+  new Date(date.getTime() + 330 * MINUTE).toISOString().slice(0, 16);
+
+/** @param {string} moment */
+export const dayOf = (moment) => moment.slice(0, 10);
+
+/** @param {string} moment */
+export const timeOf = (moment) => moment.slice(11);
+
+/** @param {string} day @param {number} count */
+export const addDays = (day, count) =>
+  new Date(Date.parse(day) + count * DAY).toISOString().slice(0, 10);
+
+/** @param {string} day */
+export const weekdayOf = (day) => new Date(day).getUTCDay();
+
+/**
+ * Every time a routine is planned from one day to another, oldest first.
+ * @param {Pick<Routine, "plans" | "missed">} routine
+ * @param {string} first
+ * @param {string} last
+ */
+export function slots({ plans, missed }, first, last) {
+  /** @type {Slot[]} */
+  const found = [];
+  const begin = plans[0]?.from ?? last;
+  for (let day = first > begin ? first : begin; day <= last; day = addDays(day, 1)) {
+    const plan = plans.filter(({ from }) => from <= day).at(-1);
+    if (!plan || plan.paused || !plan.days.includes(weekdayOf(day))) continue;
+    const ends = `${plan.end > plan.start ? day : addDays(day, 1)}T${plan.end}`;
+    found.push({ day, plan, ends, missed: missed.includes(day) });
+  }
+  return found;
+}
+
+/**
+ * What ended since the last check and counts as done only because nobody unticked it.
+ * @param {Routine[]} routines
+ * @param {string} checkedAt Empty when nothing was ever checked.
+ * @param {string} now
+ */
+export function findUnchecked(routines, checkedAt, now) {
+  // From the day before, because of routines that go past midnight.
+  const first = checkedAt && addDays(dayOf(checkedAt), -1);
+  return routines
+    .flatMap((routine) => slots(routine, first, dayOf(now)).map((slot) => ({ ...slot, routine })))
+    .filter(({ ends, missed }) => !missed && ends > checkedAt && ends <= now)
+    .sort((a, b) => a.ends.localeCompare(b.ends));
+}
+
+/**
+ * How well a routine goes. Only counts what is over.
+ * @param {Routine} routine
+ * @param {string} now
+ */
+export function sumUp(routine, now) {
+  const over = slots(routine, "", dayOf(now)).filter(({ ends }) => ends <= now);
+  const recent = over.filter(({ day }) => day > addDays(dayOf(now), -30));
+  let streak = 0;
+  let best = 0;
+  for (const { missed } of over) {
+    streak = missed ? 0 : streak + 1;
+    best = Math.max(best, streak);
+  }
+  return {
+    streak,
+    best,
+    planned: recent.length,
+    done: recent.filter(({ missed }) => !missed).length,
+  };
+}
+
+/**
+ * The plans after a change. It applies from today while today's time is still ahead, and
+ * from tomorrow after that, so what already happened stays as it was.
+ * @param {Plan[]} plans
+ * @param {Omit<Plan, "from" | "savedAt">} change
+ * @param {string} now
+ */
+export function addPlan(plans, change, now) {
+  const today = dayOf(now);
+  const current = slots({ plans, missed: [] }, today, today)[0]?.plan;
+  const started = [current, change].some((plan) => plan && plan.start <= timeOf(now));
+  const from = started ? addDays(today, 1) : today;
+  return [...plans.filter((plan) => plan.from < from), { ...change, from, savedAt: Date.now() }];
+}

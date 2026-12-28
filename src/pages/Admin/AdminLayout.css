@@ -76,11 +76,6 @@
   letter-spacing: -0.2px;
 }
 
-.brand-role {
-  font-size: 11px;
-  color: var(--admin-accent);
-}
-
 .sidebar-toggle-btn {
   background: var(--admin-input-bg);
   border: 1px solid var(--admin-border);
@@ -229,33 +224,6 @@
   gap: 12px;
 }
 
-/* Badges in Top Bar */
-.topbar-badge-pill {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  background: var(--admin-input-bg);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--admin-accent);
-}
-
-.topbar-xp-pill {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 12px;
-  background: var(--admin-input-bg);
-  border: 1px solid var(--admin-border);
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 500;
-  color: #ffffff;
-}
-
 .topbar-site-link {
   display: flex;
   align-items: center;
@@ -320,9 +288,9 @@
   font-size: 17px;
 }
 
-/* Pop-ups and messages of the Dashboard, Bucket List and Blog. They are here because
+/* Pop-ups and messages of the Bucket List and Blog. They are here because
    a page's own css file loads only once that page has been opened. */
-.gamification-modal-backdrop {
+.admin-modal-backdrop {
   position: fixed;
   top: 0;
   left: 0;
@@ -337,7 +305,7 @@
   padding: 20px;
 }
 
-.gamification-modal-card {
+.admin-modal-card {
   background: rgb(50, 50, 50);
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 0.75rem;
@@ -351,7 +319,7 @@
   font-family: 'Outfit', sans-serif;
 }
 
-.xp-notification-float {
+.admin-toast {
   position: fixed;
   top: 80px;
   right: 24px;
@@ -390,20 +358,9 @@
   }
 }
 
-/* Phones: "View Site" needs the room. The Dashboard shows the level and XP in full. */
+/* Phones: an easier target for a finger. */
 @media (max-width: 600px) {
-  .topbar-level-name,
-  .topbar-xp-pill {
-    display: none;
-  }
-
   .topbar-site-link {
     padding: 9px 14px;
-  }
-}
-
-@media (max-width: 359px) {
-  .topbar-badge-pill {
-    display: none;
   }
 }

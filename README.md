@@ -46,6 +46,29 @@ The bucket list is a private tracker at `/admin/bucket-list` and is not shown on
 2. Write the organised list to `.data/bucket-import.json` (`{ categories, items }`, items shaped like `BucketItem` in `src/types.ts`).
 3. `npx tsx scripts/bucket-import.ts --dry-run`, then run it without `--dry-run`. It uses your Firebase CLI login, never overwrites existing items, and `--apply-suggestions` makes items with `suggestedPublic` public.
 
+## Routines (private)
+
+`/admin/growth` tracks things done regularly, such as the gym from 6 to 7 am. Every planned time counts as done until it is unticked, so only the plans and the misses are stored. The site and the functions share the rules for this in `functions/shared.mjs`.
+
+- **Reminder.** `routineClock` runs every 5 minutes and sends a push notification at the time chosen on the page, if something isn't checked yet. iPhones only allow this for a site on the Home Screen: open `/admin/growth` in Safari, tap Share, then Add to Home Screen, and turn the reminder on in there. The keys come from `npx web-push generate-vapid-keys`: the public one is `PUSH_KEY` in `functions/shared.mjs`, the private one is `VAPID_PRIVATE_KEY` in `functions/.env`. After changing them, the reminder has to be turned on again on every phone.
+- **Google Calendar.** Every night the same function adds the next day's events and renames the missed ones. The page lists the steps to connect a calendar. The functions use their own service account, so there is no key to store.
+
+`npm --prefix functions test` checks all of this against a pretend calendar, database and phone.
+
+## Net worth (private)
+
+The Net worth tab of `/admin/growth` adds up investments and belongings, and takes off loans. Every amount is typed in by hand. The code is in `src/pages/Admin/Growth/NetWorth`.
+
+- **Access.** Only the owner's account can open the `netWorth` collection, not the other accounts in `admins`. See `isOwner` in `firestore.rules`.
+- **Encryption.** `vault.ts` encrypts every entry in the browser with a key made from a passphrase, so the database never holds anything readable. The passphrase is not stored anywhere. Nobody can reset it, and without it the entries are lost.
+
+## Stocks (private)
+
+`/admin/stocks` lists stocks from the NSE and BSE with the price range to buy them at. While the market is open, `routineClock` checks the prices every 15 minutes and sends an email when one comes into its range, at most once a day per stock. It never buys anything. The server side is in `functions/stocks`, and the rules it shares with the page are in `functions/stocks/rules.mjs`.
+
+- **Prices** come from Yahoo Finance, which is free and needs no account, but isn't an official service. `functions/stocks/yahoo.js` is the only file that knows about it. If prices stay away for about an hour, an email says so.
+- **Email** goes from your Gmail address to itself, with an app password entered on the page. It is saved in `secrets/mail`, which no browser can read.
+
 ## Contact form
 
 Messages go to the Firestore `messages` collection. The `onMessageCreated` function emails them through Gmail, using an app password. It needs the Blaze plan.

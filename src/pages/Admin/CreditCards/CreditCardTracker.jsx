@@ -1,6 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { useOutletContext } from "react-router-dom";
-import confetti from "canvas-confetti";
 import {
   collection,
   doc,
@@ -11,23 +9,13 @@ import {
   updateDoc,
 } from "firebase/firestore";
 import { db } from "../../../lib/firebase";
-import {
-  calculateLevelInfo,
-  evaluateUnlockedBadges,
-  DIFFICULTY_XP,
-} from "../../../lib/gamification";
+import { DIFFICULTY_OPTIONS } from "../../../lib/difficulty";
 import cache from "../../../lib/cache";
 import "./CreditCardTracker.css";
 
 const NETWORK_OPTIONS = ["visa", "mastercard", "amex", "rupay", "diners"];
 const CARD_TYPE_OPTIONS = ["rewards", "travel", "cashback", "premium", "secured", "business"];
 const STATUS_OPTIONS = ["applied", "approved", "active", "closed"];
-const DIFFICULTY_OPTIONS = [
-  { value: "casual",      label: "Casual",      xp: 50 },
-  { value: "moderate",    label: "Moderate",    xp: 100 },
-  { value: "challenging", label: "Challenging", xp: 250 },
-  { value: "epic",        label: "Epic",        xp: 500 },
-];
 
 const STATUS_LABELS = {
   applied:  { label: "Applied",  color: "#FFD93D" },
@@ -58,20 +46,13 @@ const BLANK_FORM = {
   cashbackEarned: "",
   cardImageUrl:   "",
   difficulty:     "moderate",
-  xpValue:        100,
   isPublic:       false,
   notes:          "",
 };
 
 const generateId = () => `card_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
-const triggerConfetti = () => {
-  confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 }, colors: ["#FFD93D", "#ffffff", "#4ECDC4"] });
-};
-
 const CreditCardTracker = () => {
-  const { stats, setStats } = useOutletContext();
-
   const [cards, setCards]               = useState([]);
   const [loading, setLoading]           = useState(true);
   const [modalOpen, setModalOpen]       = useState(false);
@@ -81,8 +62,7 @@ const CreditCardTracker = () => {
   const [expandedId, setExpandedId]     = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [saving, setSaving]             = useState(false);
-  const [xpToast, setXpToast]           = useState(null);
-  const [levelUpModal, setLevelUpModal] = useState(null);
+  const [addedCard, setAddedCard]       = useState(null); // its name, for the message
   const [imagePreviewError, setImagePreviewError] = useState(false);
 
   useEffect(() => {
@@ -132,7 +112,6 @@ const CreditCardTracker = () => {
       cashbackEarned: card.cashbackEarned ?? "",
       cardImageUrl:   card.cardImageUrl || "",
       difficulty:     card.difficulty || "moderate",
-      xpValue:        card.xpValue ?? 100,
       isPublic:       card.isPublic || false,
       notes:          card.notes || "",
     });
@@ -148,73 +127,7 @@ const CreditCardTracker = () => {
 
   const handleField = (e) => {
     const { name, value, type, checked } = e.target;
-    setFormData((prev) => {
-      const updated = { ...prev, [name]: type === "checkbox" ? checked : value };
-      if (name === "difficulty") {
-        updated.xpValue = DIFFICULTY_XP[value] || 100;
-      }
-      return updated;
-    });
-  };
-
-  const awardXp = async (card) => {
-    try {
-      const xpGained  = card.xpValue || DIFFICULTY_XP[card.difficulty] || 100;
-      const oldStats  = stats || {};
-      const newTotalXp = (oldStats.totalXp || 0) + xpGained;
-      const oldLevel  = calculateLevelInfo(oldStats.totalXp || 0).level;
-      const newLevel  = calculateLevelInfo(newTotalXp).level;
-      const leveled   = newLevel > oldLevel;
-
-      const ccBreakdown = oldStats.categoryBreakdown?.credit_cards || { completed: 0, total: 0 };
-      const newCcBreakdown = {
-        ...ccBreakdown,
-        completed: (ccBreakdown.completed || 0) + 1,
-        total:     Math.max((ccBreakdown.total || 0), (ccBreakdown.completed || 0) + 1),
-        label:     "Card Collection",
-        icon:      "💳",
-        color:     "#FFD93D",
-      };
-
-      const activityEntry = {
-        id:       `act_${Date.now()}`,
-        itemId:   card.cardName,
-        title:    card.cardName,
-        xpGained,
-        date:     new Date().toISOString(),
-        category: "credit_cards",
-        icon:     "💳",
-      };
-
-      const updatedStats = {
-        ...oldStats,
-        totalXp:      newTotalXp,
-        currentLevel: newLevel,
-        levelTitle:   calculateLevelInfo(newTotalXp).title,
-        totalCompleted: (oldStats.totalCompleted || 0) + 1,
-        categoryBreakdown: {
-          ...(oldStats.categoryBreakdown || {}),
-          credit_cards: newCcBreakdown,
-        },
-        recentActivity: [activityEntry, ...(oldStats.recentActivity || [])].slice(0, 20),
-        updatedAt:      serverTimestamp(),
-      };
-
-      updatedStats.unlockedBadges = evaluateUnlockedBadges(updatedStats, oldStats.unlockedBadges || []);
-
-      await setDoc(doc(db, "userStats", "gamification"), updatedStats, { merge: true });
-      setStats(updatedStats);
-
-      setXpToast({ xp: xpGained, cardName: card.cardName });
-      setTimeout(() => setXpToast(null), 3500);
-
-      if (leveled) {
-        triggerConfetti();
-        setLevelUpModal({ level: newLevel, title: calculateLevelInfo(newTotalXp).title });
-      }
-    } catch (err) {
-      console.warn("XP award error:", err);
-    }
+    setFormData((prev) => ({ ...prev, [name]: type === "checkbox" ? checked : value }));
   };
 
   const handleSave = async (e) => {
@@ -243,7 +156,6 @@ const CreditCardTracker = () => {
       imageUrl:       formData.cardImageUrl.trim(),
       cardImageUrl:   formData.cardImageUrl.trim(),
       difficulty:     formData.difficulty,
-      xpValue:        Number(formData.xpValue) || DIFFICULTY_XP[formData.difficulty] || 100,
       isPublic:       formData.isPublic,
       notes:          formData.notes.trim(),
       updatedAt:      serverTimestamp(),
@@ -253,8 +165,9 @@ const CreditCardTracker = () => {
     try {
       await setDoc(doc(db, "creditCards", cardId), payload, { merge: true });
       cache.clear("topic-credit-cards");
-      if (isNew && ["active", "approved"].includes(formData.status)) {
-        await awardXp(payload);
+      if (isNew) {
+        setAddedCard(payload.cardName);
+        setTimeout(() => setAddedCard(null), 3500);
       }
       setSaving(false);
       closeModal();
@@ -290,9 +203,6 @@ const CreditCardTracker = () => {
     const next  = order[(order.indexOf(card.status) + 1) % order.length];
     try {
       await updateDoc(doc(db, "creditCards", card.id), { status: next, updatedAt: serverTimestamp() });
-      if ((next === "active" || next === "approved") && card.status === "applied") {
-        await awardXp({ ...card, status: next });
-      }
     } catch (err) {
       console.warn("Status cycle error:", err);
     }
@@ -301,24 +211,10 @@ const CreditCardTracker = () => {
   return (
     <div className="cc-container">
 
-      {xpToast && (
-        <div className="cc-xp-toast">
+      {addedCard && (
+        <div className="cc-toast">
           <span>💳</span>
-          <span>
-            <strong>{xpToast.cardName}</strong> added! <span className="cc-xp-toast-xp">+{xpToast.xp} XP ⚡</span>
-          </span>
-        </div>
-      )}
-
-      {levelUpModal && (
-        <div className="cc-overlay" onClick={() => setLevelUpModal(null)}>
-          <div className="cc-levelup-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="cc-levelup-glow">🎉</div>
-            <h2>Level Up!</h2>
-            <p>You reached</p>
-            <div className="cc-levelup-title">Level {levelUpModal.level} — {levelUpModal.title}</div>
-            <button className="cc-btn-primary" onClick={() => setLevelUpModal(null)}>Awesome! 🚀</button>
-          </div>
+          <span><strong>{addedCard}</strong> added!</span>
         </div>
       )}
 
@@ -400,17 +296,11 @@ const CreditCardTracker = () => {
                   <input type="number" name="cashbackEarned" value={formData.cashbackEarned} onChange={handleField} placeholder="0" min="0" />
                 </div>
               </div>
-              <div className="cc-form-row">
-                <div className="cc-field">
-                  <label>Difficulty</label>
-                  <select name="difficulty" value={formData.difficulty} onChange={handleField}>
-                    {DIFFICULTY_OPTIONS.map((d) => <option key={d.value} value={d.value}>{d.label} ({d.xp} XP)</option>)}
-                  </select>
-                </div>
-                <div className="cc-field">
-                  <label>XP Value</label>
-                  <input type="number" name="xpValue" value={formData.xpValue} onChange={handleField} min="0" />
-                </div>
+              <div className="cc-field cc-field-full">
+                <label>Difficulty</label>
+                <select name="difficulty" value={formData.difficulty} onChange={handleField}>
+                  {DIFFICULTY_OPTIONS.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
+                </select>
               </div>
               <div className="cc-field cc-field-full">
                 <label>Benefits <span className="cc-label-hint">(comma-separated)</span></label>
@@ -525,7 +415,6 @@ const CreditCardTracker = () => {
                       <div className="cc-card-name">{card.cardName}</div>
                       <div className="cc-card-issuer">{card.issuer} · {(card.network || "").toUpperCase()} · {card.cardType}</div>
                     </div>
-                    <div className="cc-card-xp-tag">+{card.xpValue || 100} XP</div>
                   </div>
 
                   <div className="cc-card-metrics">

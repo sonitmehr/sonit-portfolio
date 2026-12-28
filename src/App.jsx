@@ -22,13 +22,13 @@ const AuthProvider = page(() =>
 const Login = page(() => import("./pages/Login/Login"));
 const TopicPage = page(() => import("./pages/Public/TopicPage/TopicPage"));
 const AdminLayout = page(() => import("./pages/Admin/AdminLayout"));
-const Dashboard = page(() => import("./pages/Admin/Dashboard/Dashboard"));
 const BucketList = page(() => import("./pages/Admin/BucketList/BucketList"));
 const BlogAdmin = page(() => import("./pages/Admin/Blog/BlogAdmin"));
 const SiteSettings = page(() => import("./pages/Admin/Settings/SiteSettings"));
 const PublicPageBuilder = page(() => import("./pages/Admin/PublicPages/PublicPageBuilder"));
 const CreditCardTracker = page(() => import("./pages/Admin/CreditCards/CreditCardTracker"));
-const CareerTracker = page(() => import("./pages/Admin/Career/CareerTracker"));
+const GrowthTracker = page(() => import("./pages/Admin/Growth/GrowthTracker"));
+const Stocks = page(() => import("./pages/Admin/Stocks/Stocks"));
 const GamingTracker = page(() => import("./pages/Admin/Gaming/GamingTracker"));
 const ExpenseTracker = page(() => import("./pages/ExpenseTracker/ExpenseTracker"));
 const ProtectedRoute = page(() => import("./components/ProtectedRoute/ProtectedRoute"));
@@ -82,11 +82,13 @@ function App() {
               </ProtectedRoute>
             }
           >
-            <Route index element={<Dashboard />} />
+            <Route index element={<Navigate to="/admin/growth" replace />} />
             <Route path="bucket-list" element={<BucketList />} />
             <Route path="blog" element={<BlogAdmin />} />
             <Route path="gaming" element={<GamingTracker />} />
-            <Route path="career" element={<CareerTracker />} />
+            <Route path="growth" element={<GrowthTracker />} />
+            <Route path="stocks" element={<Stocks />} />
+            <Route path="career" element={<Navigate to="/admin/growth" replace />} />
             <Route path="credit-cards" element={<CreditCardTracker />} />
             <Route path="public-pages" element={<PublicPageBuilder />} />
             <Route path="settings" element={<SiteSettings />} />

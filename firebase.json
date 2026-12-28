@@ -6,6 +6,7 @@
       "ignore": [
         "node_modules",
         ".git",
+        "*.test.js",
         "firebase-debug.log",
         "firebase-debug.*.log"
       ]

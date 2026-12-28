@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { useOutletContext } from "react-router-dom";
 import confetti from "canvas-confetti";
 import {
   collection,
@@ -13,11 +12,7 @@ import {
 import { getFunctions, httpsCallable } from "firebase/functions";
 import { db } from "../../../lib/firebase";
 import app from "../../../lib/firebase";
-import {
-  calculateLevelInfo,
-  evaluateUnlockedBadges,
-  DIFFICULTY_XP,
-} from "../../../lib/gamification";
+import { DIFFICULTY_OPTIONS, hardestFirst } from "../../../lib/difficulty";
 import cache from "../../../lib/cache";
 import {
   TrophyIcon,
@@ -63,13 +58,6 @@ const STATUS_LABELS = {
   shelved:     { label: "Backlog",     color: "#a29bfe",               bg: "rgba(162,155,254,0.15)",  icon: "📦" },
 };
 
-const DIFFICULTY_OPTIONS = [
-  { value: "casual",      label: "Casual",      xp: 50 },
-  { value: "moderate",    label: "Moderate",    xp: 100 },
-  { value: "challenging", label: "Challenging", xp: 250 },
-  { value: "epic",        label: "Epic",        xp: 500 },
-];
-
 const PRIORITY_OPTIONS = [
   { value: "low",    label: "Low Priority",  color: "rgba(255,255,255,0.4)" },
   { value: "medium", label: "Med Priority",  color: "#FFD93D" },
@@ -81,7 +69,7 @@ const SORT_OPTIONS = [
   { value: "title_asc",       label: "Title (A to Z)" },
   { value: "playtime_desc",   label: "Playtime (Highest First)" },
   { value: "completion_desc", label: "Achievements % (Highest First)" },
-  { value: "xp_desc",         label: "XP Value (Highest First)" },
+  { value: "difficulty_desc", label: "Difficulty (Hardest First)" },
   { value: "rating_desc",     label: "Rating (Highest First)" },
   { value: "updated_desc",    label: "Recently Updated" },
 ];
@@ -95,7 +83,6 @@ const BLANK_GAME = {
   status: "in_progress",
   priority: "medium",
   difficulty: "moderate",
-  xpValue: 100,
   achievementsTotal: "",
   achievementsUnlocked: "",
   trophies: {
@@ -119,7 +106,6 @@ const SAMPLE_GAMES = [
     status: "completed",
     priority: "high",
     difficulty: "epic",
-    xpValue: 500,
     achievementsTotal: 42,
     achievementsUnlocked: 42,
     trophies: { platinum: 1, gold: 3, silver: 14, bronze: 24 },
@@ -136,7 +122,6 @@ const SAMPLE_GAMES = [
     status: "in_progress",
     priority: "high",
     difficulty: "challenging",
-    xpValue: 250,
     achievementsTotal: 36,
     achievementsUnlocked: 28,
     trophies: { platinum: 0, gold: 4, silver: 12, bronze: 18 },
@@ -153,7 +138,6 @@ const SAMPLE_GAMES = [
     status: "completed",
     priority: "medium",
     difficulty: "challenging",
-    xpValue: 250,
     achievementsTotal: 63,
     achievementsUnlocked: 58,
     trophies: { platinum: 0, gold: 0, silver: 0, bronze: 0 },
@@ -170,7 +154,6 @@ const SAMPLE_GAMES = [
     status: "in_progress",
     priority: "high",
     difficulty: "epic",
-    xpValue: 500,
     achievementsTotal: 0,
     achievementsUnlocked: 0,
     trophies: { platinum: 0, gold: 0, silver: 0, bronze: 0 },
@@ -194,8 +177,6 @@ const triggerConfetti = () => {
 // ─── Main Component ──────────────────────────────────────────────────────────
 
 const GamingTracker = () => {
-  const { stats, setStats } = useOutletContext();
-
   const [games, setGames]                         = useState([]);
   const [loading, setLoading]                     = useState(true);
   const [modalOpen, setModalOpen]                 = useState(false);
@@ -208,8 +189,7 @@ const GamingTracker = () => {
   const [sortBy, setSortBy]                       = useState("recent");
   const [deleteTarget, setDeleteTarget]           = useState(null);
   const [saving, setSaving]                       = useState(false);
-  const [xpToast, setXpToast]                     = useState(null);
-  const [levelUpModal, setLevelUpModal]           = useState(null);
+  const [toast, setToast]                         = useState(null);
   const [imagePreviewError, setImagePreviewError] = useState(false);
   const [seeding, setSeeding]                     = useState(false);
   const [steamModalOpen, setSteamModalOpen]       = useState(false);
@@ -250,109 +230,16 @@ const GamingTracker = () => {
     return () => unsubscribe();
   }, []);
 
-  // ─── Gamification Handlers ─────────────────────────────────────────────────
+  // ─── Messages ──────────────────────────────────────────────────────────────
 
-  const awardGamingXp = async (game) => {
-    try {
-      const xpGained = Number(game.xpValue) || DIFFICULTY_XP[game.difficulty] || 100;
-      const oldStats = stats || {};
-      const newTotalXp = (oldStats.totalXp || 0) + xpGained;
-      const oldLevel = calculateLevelInfo(oldStats.totalXp || 0).level;
-      const newLevel = calculateLevelInfo(newTotalXp).level;
-      const leveled = newLevel > oldLevel;
-
-      const gamingBreakdown = oldStats.categoryBreakdown?.gaming || { completed: 0, total: 0 };
-      const newGamingBreakdown = {
-        ...gamingBreakdown,
-        completed: (gamingBreakdown.completed || 0) + 1,
-        total: Math.max(gamingBreakdown.total || 0, (gamingBreakdown.completed || 0) + 1),
-        label: "Gaming Backlog",
-        icon: "🎮",
-        color: "#FF6B6B",
-      };
-
-      const activityEntry = {
-        id: `act_${Date.now()}`,
-        itemId: game.id || game.title,
-        title: `Platinum: ${game.title}`,
-        xpGained,
-        date: new Date().toISOString(),
-        category: "gaming",
-        icon: "🎮",
-      };
-
-      const updatedStats = {
-        ...oldStats,
-        totalXp: newTotalXp,
-        currentLevel: newLevel,
-        levelTitle: calculateLevelInfo(newTotalXp).title,
-        totalCompleted: (oldStats.totalCompleted || 0) + 1,
-        categoryBreakdown: {
-          ...(oldStats.categoryBreakdown || {}),
-          gaming: newGamingBreakdown,
-        },
-        recentActivity: [activityEntry, ...(oldStats.recentActivity || [])].slice(0, 20),
-        updatedAt: serverTimestamp(),
-      };
-
-      updatedStats.unlockedBadges = evaluateUnlockedBadges(updatedStats, oldStats.unlockedBadges || []);
-
-      await setDoc(doc(db, "userStats", "gamification"), updatedStats, { merge: true });
-      setStats(updatedStats);
-
-      setXpToast({ xp: xpGained, title: game.title });
-      setTimeout(() => setXpToast(null), 3500);
-
-      triggerConfetti();
-
-      if (leveled) {
-        setLevelUpModal({
-          level: newLevel,
-          title: calculateLevelInfo(newTotalXp).title,
-        });
-      }
-    } catch (err) {
-      console.warn("XP award error:", err);
-    }
+  const showToast = (text) => {
+    setToast(text);
+    setTimeout(() => setToast(null), 3500);
   };
 
-  const rollbackGamingXp = async (game) => {
-    try {
-      const xpLost = Number(game.xpValue) || DIFFICULTY_XP[game.difficulty] || 100;
-      const oldStats = stats || {};
-      const newTotalXp = Math.max(0, (oldStats.totalXp || 0) - xpLost);
-      const newLevelInfo = calculateLevelInfo(newTotalXp);
-
-      const gamingBreakdown = oldStats.categoryBreakdown?.gaming || { completed: 1, total: 1 };
-      const newGamingBreakdown = {
-        ...gamingBreakdown,
-        completed: Math.max(0, (gamingBreakdown.completed || 0) - 1),
-        label: "Gaming Backlog",
-        icon: "🎮",
-        color: "#FF6B6B",
-      };
-
-      const updatedStats = {
-        ...oldStats,
-        totalXp: newTotalXp,
-        currentLevel: newLevelInfo.level,
-        levelTitle: newLevelInfo.title,
-        totalCompleted: Math.max(0, (oldStats.totalCompleted || 0) - 1),
-        categoryBreakdown: {
-          ...(oldStats.categoryBreakdown || {}),
-          gaming: newGamingBreakdown,
-        },
-        recentActivity: (oldStats.recentActivity || []).filter(
-          (a) => a.title !== `Platinum: ${game.title}` && a.title !== `Conquered: ${game.title}`
-        ),
-        updatedAt: serverTimestamp(),
-      };
-
-      await setDoc(doc(db, "userStats", "gamification"), updatedStats, { merge: true });
-      setStats(updatedStats);
-    } catch (err) {
-      console.warn("XP rollback error:", err);
-    }
+  const celebrate = (game) => {
+    triggerConfetti();
+    showToast(`${game.title} completed`);
   };
 
   // ─── Quick Actions ─────────────────────────────────────────────────────────
@@ -380,11 +267,7 @@ const GamingTracker = () => {
 
       await setDoc(gameRef, updates, { merge: true });
 
-      if (newStatus === "completed") {
-        await awardGamingXp({ ...game, ...updates });
-      } else {
-        await rollbackGamingXp(game);
-      }
+      if (newStatus === "completed") celebrate(game);
     } catch (err) {
       console.error("Toggle complete error:", err);
     }
@@ -491,33 +374,17 @@ const GamingTracker = () => {
       }
       cache.clear("topic-gaming");
 
-      // 3. XP & Notifications
+      // 3. Say what changed
+      const changed = `${targetGames.length} Game${targetGames.length > 1 ? "s" : ""}`;
       if (field === "status" && value === "completed") {
-        let newlyCompletedXp = 0;
-        for (const g of targetGames) {
-          if (g.status !== "completed") {
-            newlyCompletedXp += Number(g.xpValue) || DIFFICULTY_XP[g.difficulty] || 100;
-            await awardGamingXp({ ...g, ...updateFields });
-          }
-        }
         triggerConfetti();
-        setXpToast({
-          xp: newlyCompletedXp || 100,
-          title: `${targetGames.length} Game${targetGames.length > 1 ? "s" : ""} Marked Completed`,
-        });
+        showToast(`${changed} Marked Completed`);
       } else if (field === "visibility") {
-        setXpToast({
-          xp: 0,
-          title: `${targetGames.length} Game${targetGames.length > 1 ? "s" : ""} Made ${value ? "Public 🌐" : "Private 🔒"}`,
-        });
+        showToast(`${changed} Made ${value ? "Public 🌐" : "Private 🔒"}`);
       } else if (field === "status") {
-        setXpToast({
-          xp: 0,
-          title: `${targetGames.length} Game${targetGames.length > 1 ? "s" : ""} set to ${STATUS_LABELS[value]?.label || value}`,
-        });
+        showToast(`${changed} set to ${STATUS_LABELS[value]?.label || value}`);
       }
 
-      setTimeout(() => setXpToast(null), 3500);
       setSelectedGameIds(new Set());
     } catch (err) {
       console.error("Bulk apply error:", err);
@@ -547,7 +414,6 @@ const GamingTracker = () => {
       status: game.status || "in_progress",
       priority: game.priority || "medium",
       difficulty: game.difficulty || "moderate",
-      xpValue: game.xpValue ?? 100,
       achievementsTotal: game.achievementsTotal ?? "",
       achievementsUnlocked: game.achievementsUnlocked ?? "",
       trophies: {
@@ -575,13 +441,7 @@ const GamingTracker = () => {
 
   const handleField = (e) => {
     const { name, value, type, checked } = e.target;
-    setFormData((prev) => {
-      const updated = { ...prev, [name]: type === "checkbox" ? checked : value };
-      if (name === "difficulty") {
-        updated.xpValue = DIFFICULTY_XP[value] || 100;
-      }
-      return updated;
-    });
+    setFormData((prev) => ({ ...prev, [name]: type === "checkbox" ? checked : value }));
   };
 
   const handleTrophyField = (trophyType, value) => {
@@ -611,7 +471,6 @@ const GamingTracker = () => {
         status: formData.status,
         priority: formData.priority,
         difficulty: formData.difficulty,
-        xpValue: Number(formData.xpValue) || DIFFICULTY_XP[formData.difficulty] || 100,
         achievementsTotal: formData.achievementsTotal !== "" ? Number(formData.achievementsTotal) : 0,
         achievementsUnlocked: formData.achievementsUnlocked !== "" ? Number(formData.achievementsUnlocked) : 0,
         trophies: {
@@ -640,16 +499,7 @@ const GamingTracker = () => {
       await setDoc(doc(db, "gamingProgress", id), payload, { merge: true });
       cache.clear("topic-gaming");
 
-      // Handle XP award / rollback if status changed
-      if (!editingGame && formData.status === "completed") {
-        await awardGamingXp({ id, ...payload });
-      } else if (editingGame) {
-        if (formData.status === "completed" && editingGame.status !== "completed") {
-          await awardGamingXp({ id, ...payload });
-        } else if (formData.status !== "completed" && editingGame.status === "completed") {
-          await rollbackGamingXp(editingGame);
-        }
-      }
+      if (formData.status === "completed" && editingGame?.status !== "completed") celebrate(payload);
 
       closeModal();
     } catch (err) {
@@ -666,9 +516,6 @@ const GamingTracker = () => {
     try {
       await deleteDoc(doc(db, "gamingProgress", deleteTarget.id));
       cache.clear("topic-gaming");
-      if (deleteTarget.status === "completed") {
-        await rollbackGamingXp(deleteTarget);
-      }
       setDeleteTarget(null);
     } catch (err) {
       console.error("Delete error:", err);
@@ -689,9 +536,6 @@ const GamingTracker = () => {
           completedAt: sample.status === "completed" ? new Date().toISOString() : null,
         };
         await setDoc(doc(db, "gamingProgress", id), payload);
-        if (sample.status === "completed") {
-          await awardGamingXp({ id, ...payload });
-        }
       }
       triggerConfetti();
     } catch (err) {
@@ -717,8 +561,7 @@ const GamingTracker = () => {
       const steamCount = result.data?.results?.steam?.synced || 0;
       const psnCount   = result.data?.results?.psn?.synced   || 0;
       const total = steamCount + psnCount;
-      setXpToast({ xp: total * 50, title: `${total} Games Synced via Cloud ☁️` });
-      setTimeout(() => setXpToast(null), 4000);
+      showToast(`${total} Games Synced via Cloud ☁️`);
     } catch (err) {
       console.error("Cloud sync error:", err);
       setSteamError(
@@ -834,8 +677,7 @@ const GamingTracker = () => {
 
       triggerConfetti();
       cache.clear("topic-gaming");
-      setXpToast({ xp: toImport.length * 50, title: `${toImport.length} Steam Games Synced` });
-      setTimeout(() => setXpToast(null), 3500);
+      showToast(`${toImport.length} Steam Games Synced`);
       setSteamModalOpen(false);
     } catch (err) {
       console.error("Error importing Steam games:", err);
@@ -935,8 +777,7 @@ const GamingTracker = () => {
 
       triggerConfetti();
       cache.clear("topic-gaming");
-      setXpToast({ xp: toImport.length * 50, title: `${toImport.length} PlayStation Games Synced` });
-      setTimeout(() => setXpToast(null), 3500);
+      showToast(`${toImport.length} PlayStation Games Synced`);
       setPsnModalOpen(false);
     } catch (err) {
       console.error("Error importing PSN games:", err);
@@ -1003,8 +844,7 @@ const GamingTracker = () => {
       await setDoc(doc(db, "gamingProgress", docId), payload, { merge: true });
       triggerConfetti();
       cache.clear("topic-gaming");
-      setXpToast({ xp: 500, title: "Clash of Clans Synced (Town Hall 16) 👑" });
-      setTimeout(() => setXpToast(null), 3500);
+      showToast("Clash of Clans Synced (Town Hall 16) 👑");
     } catch (err) {
       console.error("CoC sync error:", err);
       alert(`Clash of Clans Sync Failed: ${err.message}`);
@@ -1023,11 +863,7 @@ const GamingTracker = () => {
     const backlog = games.filter((g) => g.status === "not_started").length;
     const totalHours = games.reduce((sum, g) => sum + (Number(g.playtimeHours) || 0), 0);
     const completionRate = total > 0 ? Math.round((completed / total) * 100) : 0;
-    const totalGamingXp = games
-      .filter((g) => g.status === "completed")
-      .reduce((sum, g) => sum + (Number(g.xpValue) || DIFFICULTY_XP[g.difficulty] || 100), 0);
-
-    return { total, inProgress, completed, backlog, totalHours, completionRate, totalGamingXp };
+    return { total, inProgress, completed, backlog, totalHours, completionRate };
   }, [games]);
 
   // ─── Filtered & Sorted Games ───────────────────────────────────────────────
@@ -1066,8 +902,8 @@ const GamingTracker = () => {
           const bRate = b.achievementsTotal > 0 ? b.achievementsUnlocked / b.achievementsTotal : 0;
           return bRate - aRate;
         }
-        if (sortBy === "xp_desc") {
-          return (Number(b.xpValue) || 0) - (Number(a.xpValue) || 0);
+        if (sortBy === "difficulty_desc") {
+          return hardestFirst(a, b);
         }
         if (sortBy === "updated_desc") {
           const aTime = a.updatedAt?.seconds || (typeof a.updatedAt === "string" ? new Date(a.updatedAt).getTime() / 1000 : 0) || 0;
@@ -1090,31 +926,10 @@ const GamingTracker = () => {
 
   return (
     <div className="gt-container">
-      {/* ── XP Toast Notification ── */}
-      {xpToast && (
-        <div className="gt-xp-toast">
-          <span className="gt-xp-toast-icon">⚡</span>
-          <div>
-            <span className="gt-xp-toast-xp">+{xpToast.xp} XP!</span> Platinum{" "}
-            <strong>{xpToast.title}</strong>
-          </div>
-        </div>
-      )}
-
-      {/* ── Level-Up Modal ── */}
-      {levelUpModal && (
-        <div className="gt-overlay" onClick={() => setLevelUpModal(null)}>
-          <div className="gt-levelup-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="gt-levelup-glow">🌟</div>
-            <h2>Level Up!</h2>
-            <p>You have reached</p>
-            <div className="gt-levelup-title">
-              Level {levelUpModal.level} • {levelUpModal.title}
-            </div>
-            <button className="gt-btn-primary" onClick={() => setLevelUpModal(null)}>
-              Claim Glory
-            </button>
-          </div>
+      {/* ── Message ── */}
+      {toast && (
+        <div className="gt-toast">
+          <strong>{toast}</strong>
         </div>
       )}
 
@@ -1126,12 +941,6 @@ const GamingTracker = () => {
             <h3>Remove Game?</h3>
             <p>
               Are you sure you want to remove <strong>"{deleteTarget.title}"</strong>?
-              {deleteTarget.status === "completed" && (
-                <span className="gt-delete-warning">
-                  <br />
-                  This will also roll back {deleteTarget.xpValue || 100} XP earned.
-                </span>
-              )}
             </p>
             <div className="gt-delete-actions">
               <button className="gt-btn-secondary" onClick={() => setDeleteTarget(null)}>
@@ -1153,7 +962,7 @@ const GamingTracker = () => {
             <span className="gt-phase-pill">Phase 6</span>
           </div>
           <p className="gt-subtitle">
-            Conquer your gaming backlog, record trophy achievements, log playtime, and level up your portfolio.
+            Conquer your gaming backlog, record trophy achievements and log playtime.
           </p>
         </div>
         <div className="gt-header-actions">
@@ -1321,16 +1130,6 @@ const GamingTracker = () => {
             <span className="gt-stat-label">Total Playtime</span>
           </div>
         </div>
-
-        <div className="gt-stat-card gt-stat-card-highlight">
-          <div className="gt-stat-icon" style={{ color: "#FF6B6B" }}>⚡</div>
-          <div className="gt-stat-content">
-            <span className="gt-stat-value">+{statsSummary.totalGamingXp.toLocaleString()} XP</span>
-            <span className="gt-stat-label">
-              {Math.min(5, statsSummary.completed)}/5 Backlog Slayer 🎮
-            </span>
-          </div>
-        </div>
       </div>
 
       {/* ── Controls Bar: Filters, Search, Sort ── */}
@@ -1463,7 +1262,7 @@ const GamingTracker = () => {
             <>
               <h3>No Games in Your Library Yet</h3>
               <p>
-                Add your favorite games to track your completion, trophies, achievements, and earn XP.
+                Add your favorite games to track your completion, trophies and achievements.
               </p>
               <div className="gt-empty-actions">
                 <button className="gt-btn-primary" onClick={openAddModal}>
@@ -1567,10 +1366,6 @@ const GamingTracker = () => {
                         <PlatformIcon platform={game.platform} size={14} variant={game.platform === "psn" ? "white" : "default"} />
                       </span>
                     </div>
-
-                    <span className="gt-xp-badge">
-                      +{game.xpValue || 100} XP
-                    </span>
                   </div>
 
                   {/* Status Indicator over Bottom of Cover */}
@@ -1709,7 +1504,7 @@ const GamingTracker = () => {
                         type="button"
                         className={`gt-complete-btn ${isCompleted ? "is-completed" : ""}`}
                         onClick={(e) => handleToggleComplete(game, e)}
-                        title={isCompleted ? "Completed! Click to unmark" : "Mark as completed (+XP)"}
+                        title={isCompleted ? "Completed! Click to unmark" : "Mark as completed"}
                       >
                         {isCompleted ? "🏆 Platinum" : "Complete ✓"}
                       </button>
@@ -1812,7 +1607,7 @@ const GamingTracker = () => {
                   className="gt-bulk-action-btn gt-bulk-completed"
                   onClick={() => handleBulkApply("status", "completed")}
                   disabled={bulkApplying}
-                  title="Mark selected games as Completed (+XP)"
+                  title="Mark selected games as Completed"
                 >
                   🏆 Completed
                 </button>
@@ -1981,7 +1776,7 @@ const GamingTracker = () => {
                   />
                 </div>
 
-                {/* Difficulty & XP Tier */}
+                {/* Difficulty */}
                 <div className="gt-form-group">
                   <label>Difficulty Tier</label>
                   <select
@@ -1992,24 +1787,10 @@ const GamingTracker = () => {
                   >
                     {DIFFICULTY_OPTIONS.map((d) => (
                       <option key={d.value} value={d.value}>
-                        {d.label} (+{d.xp} XP)
+                        {d.label}
                       </option>
                     ))}
                   </select>
-                </div>
-
-                {/* Custom XP override */}
-                <div className="gt-form-group">
-                  <label>XP Reward Value</label>
-                  <input
-                    type="number"
-                    min="10"
-                    step="10"
-                    name="xpValue"
-                    value={formData.xpValue}
-                    onChange={handleField}
-                    className="gt-input"
-                  />
                 </div>
 
                 {/* Achievements Unlocked vs Total */}
@@ -2275,7 +2056,6 @@ const GamingTracker = () => {
                               </span>
                             )}
                             <span className="gt-difficulty-pill">{game.difficulty}</span>
-                            <span className="gt-xp-pill">+{game.xpValue} XP</span>
                           </div>
                         </div>
                       </div>
@@ -2442,7 +2222,6 @@ const GamingTracker = () => {
                               <span style={{ display: "inline-flex", alignItems: "center", gap: "2px" }}><TrophyIcon type="bronze" size={12} /> {game.trophies?.bronze || 0}</span>
                             </span>
                             <span className="gt-difficulty-pill">{game.difficulty}</span>
-                            <span className="gt-xp-pill">+{game.xpValue} XP</span>
                           </div>
                         </div>
                       </div>

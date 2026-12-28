@@ -1,12 +1,13 @@
 {
   "name": "sonit-portfolio-functions",
-  "description": "Firebase Cloud Functions for Sonit Portfolio — Gaming Sync (Steam + PSN)",
+  "description": "Firebase Cloud Functions for Sonit Portfolio — Gaming Sync (Steam + PSN), routines and stock alerts",
   "scripts": {
     "serve": "firebase emulators:start --only functions",
     "shell": "firebase functions:shell",
     "start": "npm run shell",
     "deploy": "firebase deploy --only functions",
-    "logs": "firebase functions:log"
+    "logs": "firebase functions:log",
+    "test": "node --test"
   },
   "engines": {
     "node": "24"
@@ -15,9 +16,11 @@
   "dependencies": {
     "firebase-admin": "^13.4.0",
     "firebase-functions": "^6.6.0",
+    "google-auth-library": "^10.9.1",
     "node-fetch": "^3.3.2",
     "nodemailer": "^7.0.13",
-    "psn-api": "^2.10.0"
+    "psn-api": "^2.10.0",
+    "web-push": "^4.0.0"
   },
   "private": true
 }

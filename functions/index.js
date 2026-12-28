@@ -6,14 +6,15 @@
  *   syncPSNGames        — Scheduled, every morning at 06:15 IST
  *   triggerGamingSync   — HTTPS Callable (admin on-demand from any device)
  *   savePsnLogin        — HTTPS Callable (admin saves a new PlayStation login)
+ *   and those in routines.js and stocks/
  */
 
 const { isDeepStrictEqual } = require("node:util");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
-const { initializeApp } = require("firebase-admin/app");
-const { getFirestore, FieldValue } = require("firebase-admin/firestore");
+const { FieldValue } = require("firebase-admin/firestore");
 const { defineString } = require("firebase-functions/params");
+const { db, requireAdmin } = require("./admin");
 const fetch = (...args) => import("node-fetch").then(({ default: f }) => f(...args));
 
 // PSN API imports
@@ -25,14 +26,9 @@ const {
   getUserPlayedGames,
 } = require("psn-api");
 
-initializeApp();
-const FIRESTORE_DATABASE_ID = process.env.FIRESTORE_DATABASE_ID;
-const db = FIRESTORE_DATABASE_ID ? getFirestore(FIRESTORE_DATABASE_ID) : getFirestore();
-
 // ── Environment params ─────────────────────────────────────────────────────
 const STEAM_API_KEY = defineString("STEAM_API_KEY");
 const STEAM_ID = defineString("STEAM_ID");
-const ADMIN_UID = defineString("ADMIN_UID");
 
 // ── The sync's own records ─────────────────────────────────────────────────
 // The PlayStation login. firestore.rules let no browser read it, not even the admin's.
@@ -95,10 +91,10 @@ const toIso = (time) => (time ? new Date(time).toISOString() : null);
 /** By hours. Older PlayStation games have none, so their trophies stand in. */
 function getDifficulty({ playtimeHours, achievementsUnlocked: unlocked }) {
   const hours = Number(playtimeHours) || (unlocked >= 50 ? 50 : unlocked >= 20 ? 25 : 5);
-  if (hours >= 50) return { difficulty: "epic", xpValue: 500 };
-  if (hours >= 20) return { difficulty: "challenging", xpValue: 250 };
-  if (hours <= 5) return { difficulty: "casual", xpValue: 50 };
-  return { difficulty: "moderate", xpValue: 100 };
+  if (hours >= 50) return "epic";
+  if (hours >= 20) return "challenging";
+  if (hours <= 5) return "casual";
+  return "moderate";
 }
 
 const isFinished = (game) =>
@@ -116,9 +112,8 @@ async function saveGames(games, stored) {
   for (const { id, ...game } of games) {
     const before = stored.get(id);
     if (isFinished(game) && !isFinished(before)) game.status = "completed";
-    const { difficulty, xpValue } = before ?? {};
-    if (!before || isDeepStrictEqual({ difficulty, xpValue }, getDifficulty(before))) {
-      Object.assign(game, getDifficulty(game));
+    if (!before || before.difficulty === getDifficulty(before)) {
+      game.difficulty = getDifficulty(game);
     }
     if (Object.keys(game).some((key) => !isDeepStrictEqual(game[key], before?.[key]))) {
       changed.push({
@@ -401,12 +396,6 @@ const everyMorning = (schedule, platform) =>
 exports.syncSteamGames = everyMorning("0 6 * * *", "steam");
 exports.syncPSNGames = everyMorning("15 6 * * *", "psn");
 
-function requireAdmin(request) {
-  if (!request.auth || request.auth.uid !== ADMIN_UID.value()) {
-    throw new HttpsError("permission-denied", "Only the admin can do this.");
-  }
-}
-
 /**
  * HTTPS Callable: triggerGamingSync
  * On-demand trigger — callable from the Admin UI on any device.
@@ -454,6 +443,8 @@ exports.savePsnLogin = onCall(CALLABLE, async (request) => {
 
   return runSync("psn").catch((err) => ({ error: err.message }));
 });
+
+Object.assign(exports, require("./routines"), require("./stocks"));
 
 // messages.js, which emails the owner about contact form messages, is not exported yet: its
 // secrets SMTP_USER and SMTP_PASS don't exist, and without them Firebase deploys nothing here.

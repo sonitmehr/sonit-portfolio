@@ -1,17 +1,16 @@
 import React, { useState, useEffect } from "react";
 import { Outlet, NavLink, useNavigate, useLocation } from "react-router-dom";
-import { doc, getDoc, onSnapshot } from "firebase/firestore";
-import { db } from "../../lib/firebase";
 import { useAuth } from "../../contexts/AuthContext";
-import { calculateLevelInfo, DEFAULT_USER_STATS } from "../../lib/gamification";
+import { PsnLoginNotice } from "./Gaming/PsnLogin";
+import { forgetKeys } from "./Growth/NetWorth/vault";
 import "./AdminLayout.css";
 
 const navItems = [
-  { path: "/admin", label: "Dashboard", icon: "📊", exact: true },
+  { path: "/admin/growth", label: "Growth", icon: "🌱" },
   { path: "/admin/bucket-list", label: "Bucket List", icon: "🗺️" },
   { path: "/admin/blog", label: "Blog", icon: "📝" },
   { path: "/admin/gaming", label: "Gaming", icon: "🎮" },
-  { path: "/admin/career", label: "Career", icon: "🚀" },
+  { path: "/admin/stocks", label: "Stocks", icon: "📈" },
   { path: "/admin/credit-cards", label: "Cards", icon: "💳" },
   { path: "/expense-tracker", label: "Expenses", icon: "💸" },
   { path: "/admin/public-pages", label: "Page Builder", icon: "🌐" },
@@ -20,31 +19,23 @@ const navItems = [
 
 const AdminLayout = () => {
   const [collapsed, setCollapsed] = useState(false);
-  const [stats, setStats] = useState(DEFAULT_USER_STATS);
   const { logout, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Listen to live gamification user stats from Firestore with local fallback
+  // Lets "Add to Home Screen" make an app that opens on Growth and can get reminders. The
+  // link is only on admin pages, so the public site never offers visitors the admin as an app.
   useEffect(() => {
-    try {
-      const statsRef = doc(db, "userStats", "gamification");
-      const unsubscribe = onSnapshot(statsRef, (docSnap) => {
-        if (docSnap.exists()) {
-          setStats(docSnap.data());
-        }
-      }, (err) => {
-        console.warn("Firestore stats listener fallback:", err.message);
-      });
-      return () => unsubscribe();
-    } catch (e) {
-      console.warn("Using default gamification stats fallback:", e);
-    }
+    const link = document.createElement("link");
+    link.rel = "manifest";
+    link.href = "/admin.webmanifest";
+    document.head.append(link);
+    return () => link.remove();
   }, []);
 
-  const levelInfo = calculateLevelInfo(stats.totalXp || 0);
-
   const handleLogout = async () => {
+    // After signing in again, Net worth asks for its passphrase.
+    forgetKeys().catch((err) => console.warn("Could not lock net worth:", err));
     try {
       await logout();
       navigate("/login");
@@ -54,9 +45,7 @@ const AdminLayout = () => {
   };
 
   // Find active item title for top bar
-  const activeNavItem = navItems.find(item => 
-    item.exact ? location.pathname === item.path : location.pathname.startsWith(item.path)
-  );
+  const activeNavItem = navItems.find(item => location.pathname.startsWith(item.path));
 
   return (
     <div className={`admin-wrapper ${collapsed ? "sidebar-collapsed" : ""}`}>
@@ -68,7 +57,6 @@ const AdminLayout = () => {
             {!collapsed && (
               <div className="brand-text">
                 <span className="brand-name">Sonit Admin</span>
-                <span className="brand-role">Level {levelInfo.level} {levelInfo.title}</span>
               </div>
             )}
           </div>
@@ -86,7 +74,6 @@ const AdminLayout = () => {
             <NavLink
               key={item.path}
               to={item.path}
-              end={item.exact}
               className={({ isActive }) => 
                 `sidebar-nav-item ${isActive ? "active" : ""}`
               }
@@ -121,17 +108,6 @@ const AdminLayout = () => {
           </div>
 
           <div className="topbar-right">
-            {/* Gamification Level & XP display */}
-            <div className="topbar-badge-pill" title={`Level ${levelInfo.level}: ${levelInfo.title}`}>
-              <span>{levelInfo.badge}</span>
-              <span>Lv. {levelInfo.level} <span className="topbar-level-name">{levelInfo.title}</span></span>
-            </div>
-
-            <div className="topbar-xp-pill" title={`${levelInfo.totalXp} XP accumulated`}>
-              <span>⚡</span>
-              <span>{levelInfo.totalXp.toLocaleString()} XP</span>
-            </div>
-
             <a href="/" target="_blank" rel="noopener noreferrer" className="topbar-site-link">
               <span>View Site ↗</span>
             </a>
@@ -140,7 +116,9 @@ const AdminLayout = () => {
 
         {/* Page Content Outlet */}
         <main className="admin-page-content">
-          <Outlet context={{ stats, setStats, levelInfo }} />
+          {/* The Gaming page has its own box about the PlayStation login. */}
+          {activeNavItem?.path !== "/admin/gaming" && <PsnLoginNotice />}
+          <Outlet />
         </main>
       </div>
 
@@ -150,7 +128,6 @@ const AdminLayout = () => {
           <NavLink
             key={item.path}
             to={item.path}
-            end={item.exact}
             className={({ isActive }) => 
               `mobile-nav-item ${isActive ? "active" : ""}`
             }

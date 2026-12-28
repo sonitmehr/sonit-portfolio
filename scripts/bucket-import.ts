@@ -18,7 +18,6 @@ const BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
 const applySuggestions = args.includes('--apply-suggestions');
-const XP_TIERS = [0, 201, 501, 1001, 2001, 3501];
 
 interface Category {
   id: string;
@@ -30,7 +29,6 @@ interface Item {
   id: string;
   category: string;
   status: string;
-  xpValue: number;
   suggestedPublic?: boolean;
   [key: string]: unknown;
 }
@@ -68,29 +66,11 @@ const docs = data.items.map(({ suggestedPublic, ...item }) => ({
   isPublic: applySuggestions ? Boolean(suggestedPublic) : false,
 }));
 
-// The admin dashboard reads these totals, so they must match the imported items.
-const breakdown = Object.fromEntries(
-  data.categories.map((cat) => {
-    const inCat = docs.filter((item) => item.category === cat.id);
-    return [
-      cat.id,
-      {
-        label: cat.label,
-        icon: cat.icon,
-        color: cat.color,
-        total: inCat.length,
-        completed: inCat.filter((item) => item.status === 'completed').length,
-      },
-    ];
-  }),
-);
 const completed = docs.filter((item) => item.status === 'completed');
-const totalXp = completed.reduce((sum, item) => sum + item.xpValue, 0);
-const currentLevel = XP_TIERS.filter((min) => totalXp >= min).length;
 
 console.log(
   `${docs.length} items, ${docs.filter((d) => d.isPublic).length} public, ` +
-    `${completed.length} completed (${totalXp} XP, level ${currentLevel}), ${data.categories.length} categories`,
+    `${completed.length} completed, ${data.categories.length} categories`,
 );
 if (dryRun) process.exit(0);
 
@@ -109,18 +89,6 @@ const writes = [
       fields: fields({ bucketList: data.categories }),
     },
     updateMask: { fieldPaths: ['bucketList'] },
-  },
-  {
-    update: {
-      name: `projects/${PROJECT}/databases/(default)/documents/userStats/gamification`,
-      fields: fields({
-        categoryBreakdown: breakdown,
-        totalXp,
-        totalCompleted: completed.length,
-        currentLevel,
-      }),
-    },
-    updateMask: { fieldPaths: ['categoryBreakdown', 'totalXp', 'totalCompleted', 'currentLevel'] },
   },
 ];
 

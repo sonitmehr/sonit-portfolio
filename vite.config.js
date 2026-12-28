@@ -153,16 +153,12 @@ function psnSyncPlugin(env) {
             }
 
             let difficulty = "moderate";
-            let xpValue = 100;
             if (hours >= 50 || earnedTrophies >= 50) {
               difficulty = "epic";
-              xpValue = 500;
             } else if (hours >= 20 || earnedTrophies >= 20) {
               difficulty = "challenging";
-              xpValue = 250;
             } else if (hours <= 5 && earnedTrophies <= 5) {
               difficulty = "casual";
-              xpValue = 50;
             }
 
             games.push({
@@ -178,7 +174,6 @@ function psnSyncPlugin(env) {
               status,
               priority: (hours >= 20 || earnedTrophies >= 20) ? "high" : "medium",
               difficulty,
-              xpValue,
               achievementsTotal: totalTrophies,
               achievementsUnlocked: earnedTrophies,
               trophies: {
@@ -214,7 +209,6 @@ function psnSyncPlugin(env) {
                   status: "in_progress",
                   priority: parsed.hours >= 20 ? "high" : "medium",
                   difficulty: parsed.hours >= 50 ? "epic" : parsed.hours >= 20 ? "challenging" : "casual",
-                  xpValue: parsed.hours >= 50 ? 500 : parsed.hours >= 20 ? 250 : 50,
                   achievementsTotal: 0,
                   achievementsUnlocked: 0,
                   trophies: { platinum: 0, gold: 0, silver: 0, bronze: 0 },
@@ -294,16 +288,12 @@ function steamSyncPlugin(env) {
           const games = rawGames.map((g) => {
             const hours = Math.round((g.playtime_forever / 60) * 10) / 10;
             let difficulty = "moderate";
-            let xpValue = 100;
             if (hours >= 50) {
               difficulty = "epic";
-              xpValue = 500;
             } else if (hours >= 20) {
               difficulty = "challenging";
-              xpValue = 250;
             } else if (hours <= 5) {
               difficulty = "casual";
-              xpValue = 50;
             }
 
             return {
@@ -318,7 +308,6 @@ function steamSyncPlugin(env) {
               status: hours > 0 ? "in_progress" : "not_started",
               priority: hours >= 20 ? "high" : "medium",
               difficulty,
-              xpValue,
               achievementsTotal: 0,
               achievementsUnlocked: 0,
               trophies: { platinum: 0, gold: 0, silver: 0, bronze: 0 },
@@ -453,7 +442,6 @@ function cocSyncPlugin(env) {
             status: "in_progress",
             priority: "high",
             difficulty: "epic",
-            xpValue: 500,
             playtimeHours: 0,
             playtimeMinutes: 0,
             playtimeDisplay: "Playing since 2015. Countless hours... lol",

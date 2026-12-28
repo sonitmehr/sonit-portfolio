@@ -43,10 +43,13 @@ function findIssue({ psn }: SyncStatus) {
   return `The PlayStation login runs out ${days > 0 ? `in ${plural(days, 'day')}` : 'any time now'}.`;
 }
 
-/** One line for the dashboard, only while the PlayStation login needs attention. */
+/**
+ * One line above every admin page, only while the PlayStation login needs attention. Every sync
+ * leaves a record, so without one the status couldn't be read (offline, or the test database).
+ */
 export function PsnLoginNotice() {
   const status = useSyncStatus();
-  const issue = status && findIssue(status);
+  const issue = status?.psn && findIssue(status);
   if (!issue) return null;
   return (
     <Link to="/admin/gaming" className="psn-login-notice">

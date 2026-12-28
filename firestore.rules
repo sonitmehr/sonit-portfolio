@@ -2,9 +2,14 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // The owner of this site and nobody else
+    function isOwner() {
+      return request.auth != null && request.auth.uid == 'R4yb7LzRJfhLQ31AQF6G6px2Eg73';
+    }
+
     function isAdmin() {
-      return request.auth != null && (
-        request.auth.uid == 'R4yb7LzRJfhLQ31AQF6G6px2Eg73' ||
+      return isOwner() || (
+        request.auth != null &&
         exists(/databases/$(database)/documents/admins/$(request.auth.uid))
       );
     }
@@ -21,7 +26,7 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // User stats & gamification — admin only (private)
+    // How the last game syncs went (gamingSync) — admin only (private)
     match /userStats/{doc} {
       allow read, write: if isAdmin();
     }
@@ -42,6 +47,31 @@ service cloud.firestore {
     match /careerGoals/{item} {
       allow read: if isAdmin() || resource.data.isPublic == true;
       allow write: if isAdmin();
+    }
+
+    // Routines, their settings and the phones that get reminders — admin only (private)
+    match /routines/{routine} {
+      allow read, write: if isAdmin();
+    }
+    match /growth/{doc} {
+      allow read, write: if isAdmin();
+    }
+    match /pushDevices/{device} {
+      allow read, write: if isAdmin();
+    }
+
+    // Net worth, encrypted with a passphrase — owner only (private), not even other admins
+    match /netWorth/{document=**} {
+      allow read, write: if isOwner();
+    }
+
+    // Stocks to buy, and what the price check found — admin only (private)
+    match /stocks/{stock} {
+      allow read, write: if isAdmin();
+    }
+    match /stockWatch/{doc} {
+      allow read: if isAdmin();
+      allow write: if false; // Cloud Functions only
     }
 
     // Credit cards — public read if isPublic == true, admin full access

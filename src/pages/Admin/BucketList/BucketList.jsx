@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { useOutletContext } from "react-router-dom";
 import confetti from "canvas-confetti";
 import { 
   collection, 
@@ -11,11 +10,7 @@ import {
   onSnapshot 
 } from "firebase/firestore";
 import { db } from "../../../lib/firebase";
-import { 
-  calculateLevelInfo, 
-  evaluateUnlockedBadges, 
-  DIFFICULTY_XP 
-} from "../../../lib/gamification";
+import { DIFFICULTY_OPTIONS, hardestFirst } from "../../../lib/difficulty";
 import cache from "../../../lib/cache";
 import "./BucketList.css";
 
@@ -31,7 +26,6 @@ const INITIAL_ITEM_FORM = {
   description: "",
   category: "places",
   difficulty: "moderate",
-  xpValue: 100,
   priority: "medium",
   targetDate: "",
   imageUrl: "",
@@ -43,20 +37,17 @@ const INITIAL_ITEM_FORM = {
 };
 
 const BucketList = () => {
-  const { stats, setStats } = useOutletContext();
-
   const [categories, setCategories] = useState(DEFAULT_CATEGORIES);
   const [activeTab, setActiveTab] = useState("places");
   const [statusFilter, setStatusFilter] = useState("all"); // all | todo | completed
   const [visibilityFilter, setVisibilityFilter] = useState("all"); // all | public | private
-  const [sortBy, setSortBy] = useState("createdAt"); // priority | xpValue | createdAt | targetDate
+  const [sortBy, setSortBy] = useState("createdAt"); // priority | difficulty | createdAt | targetDate
 
   const [items, setItems] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [formData, setFormData] = useState(INITIAL_ITEM_FORM);
   const [deleteTarget, setDeleteTarget] = useState(null);
-  const [levelUpData, setLevelUpData] = useState(null);
   const [toastMsg, setToastMsg] = useState("");
 
   // 1. Fetch dynamic categories from config/categories
@@ -106,9 +97,7 @@ const BucketList = () => {
     setEditingItem(null);
     setFormData({
       ...INITIAL_ITEM_FORM,
-      category: activeTab,
-      difficulty: "moderate",
-      xpValue: DIFFICULTY_XP.moderate
+      category: activeTab
     });
     setModalOpen(true);
   };
@@ -121,7 +110,6 @@ const BucketList = () => {
       description: item.description || "",
       category: item.category || activeTab,
       difficulty: item.difficulty || "moderate",
-      xpValue: item.xpValue || 100,
       priority: item.priority || "medium",
       targetDate: item.targetDate || "",
       imageUrl: item.imageUrl || "",
@@ -160,27 +148,6 @@ const BucketList = () => {
     } else {
       setItems(prev => [{ id: itemId, ...itemPayload }, ...prev]);
       showToast("New goal added to your quest log!");
-    }
-
-    // Update category total count in user stats if this is a new item
-    if (!editingItem) {
-      const cat = itemPayload.category;
-      const currentCatStats = stats.categoryBreakdown?.[cat] || { completed: 0, total: 0, label: cat };
-      const updatedCatStats = {
-        ...stats.categoryBreakdown,
-        [cat]: {
-          ...currentCatStats,
-          total: (currentCatStats.total || 0) + 1
-        }
-      };
-      const updatedStats = { ...stats, categoryBreakdown: updatedCatStats };
-      setStats(updatedStats);
-
-      try {
-        await setDoc(doc(db, "userStats", "gamification"), updatedStats, { merge: true });
-      } catch (err) {
-        console.warn("Could not sync category total:", err);
-      }
     }
 
     // Persist to Firestore
@@ -235,36 +202,7 @@ const BucketList = () => {
     if (!deleteTarget) return;
     cache.clearByPrefix("topic-");
 
-    const { id, isCompleted, xpValue, category, isPublic } = deleteTarget;
-
-    // If item was completed, roll back its stats cleanly!
-    if (isCompleted) {
-      const newTotalXp = Math.max(0, (stats.totalXp || 0) - (xpValue || 0));
-      const newTotalCompleted = Math.max(0, (stats.totalCompleted || 0) - 1);
-      const curCat = stats.categoryBreakdown?.[category] || { completed: 1, total: 1 };
-      const updatedCatStats = {
-        ...stats.categoryBreakdown,
-        [category]: {
-          ...curCat,
-          completed: Math.max(0, (curCat.completed || 1) - 1),
-          total: Math.max(0, (curCat.total || 1) - 1)
-        }
-      };
-
-      const updatedStats = {
-        ...stats,
-        totalXp: newTotalXp,
-        totalCompleted: newTotalCompleted,
-        categoryBreakdown: updatedCatStats
-      };
-      setStats(updatedStats);
-
-      try {
-        await setDoc(doc(db, "userStats", "gamification"), updatedStats, { merge: true });
-      } catch (e) {
-        console.warn("Could not sync delete rollback:", e);
-      }
-    }
+    const { id, isPublic } = deleteTarget;
 
     setItems(prev => prev.filter(it => it.id !== id));
     showToast("Goal removed.");
@@ -281,100 +219,20 @@ const BucketList = () => {
     setDeleteTarget(null);
   };
 
-  // Gamified Completion Checkbox Handler
+  // Completion checkbox
   const handleToggleCompletion = async (item) => {
     const isNowCompleted = item.status !== "completed";
     const nowIso = new Date().toISOString();
-    const xp = item.xpValue || 100;
-    const cat = item.category || activeTab;
 
     if (isNowCompleted) {
-      // 1. Confetti Burst!
       confetti({
         particleCount: 90,
         spread: 80,
         origin: { y: 0.6 }
       });
-
-      showToast(`🎉 Goal Accomplished! +${xp} XP Earned`);
-
-      // 2. XP & Level Check
-      const prevXp = stats.totalXp || 0;
-      const prevLevel = calculateLevelInfo(prevXp).level;
-      const newTotalXp = prevXp + xp;
-      const newLevelInfo = calculateLevelInfo(newTotalXp);
-
-      // Check for Level Up!
-      if (newLevelInfo.level > prevLevel) {
-        setLevelUpData(newLevelInfo);
-        confetti({ particleCount: 150, spread: 100, origin: { y: 0.5 } });
-      }
-
-      // Update category completed counts
-      const curCat = stats.categoryBreakdown?.[cat] || { completed: 0, total: 1 };
-      const updatedCatStats = {
-        ...stats.categoryBreakdown,
-        [cat]: {
-          ...curCat,
-          completed: (curCat.completed || 0) + 1,
-          total: Math.max((curCat.total || 0), (curCat.completed || 0) + 1)
-        }
-      };
-
-      // Activity log entry
-      const newActivity = {
-        id: `act_${Date.now()}`,
-        title: `Accomplished: ${item.title}`,
-        xpGained: xp,
-        date: nowIso,
-        icon: categories.find(c => c.id === cat)?.icon || "🌟"
-      };
-
-      const updatedDraft = {
-        ...stats,
-        totalXp: newTotalXp,
-        totalCompleted: (stats.totalCompleted || 0) + 1,
-        categoryBreakdown: updatedCatStats,
-        recentActivity: [newActivity, ...(stats.recentActivity || [])].slice(0, 8)
-      };
-
-      // Evaluate any newly unlocked badges
-      const newUnlocked = evaluateUnlockedBadges(updatedDraft, stats.unlockedBadges || []);
-      const finalStats = { ...updatedDraft, unlockedBadges: newUnlocked };
-
-      setStats(finalStats);
-
-      try {
-        await setDoc(doc(db, "userStats", "gamification"), finalStats, { merge: true });
-      } catch (err) {
-        console.warn("Could not sync stats to Firestore:", err);
-      }
+      showToast("🎉 Goal accomplished!");
     } else {
-      // Un-completing -> Rollback XP
-      showToast(`Goal marked in-progress (-${xp} XP rolled back)`);
-      const newTotalXp = Math.max(0, (stats.totalXp || 0) - xp);
-      const curCat = stats.categoryBreakdown?.[cat] || { completed: 1, total: 1 };
-      const updatedCatStats = {
-        ...stats.categoryBreakdown,
-        [cat]: {
-          ...curCat,
-          completed: Math.max(0, (curCat.completed || 1) - 1)
-        }
-      };
-
-      const updatedStats = {
-        ...stats,
-        totalXp: newTotalXp,
-        totalCompleted: Math.max(0, (stats.totalCompleted || 1) - 1),
-        categoryBreakdown: updatedCatStats
-      };
-      setStats(updatedStats);
-
-      try {
-        await setDoc(doc(db, "userStats", "gamification"), updatedStats, { merge: true });
-      } catch (err) {
-        console.warn("Could not sync rollback to Firestore:", err);
-      }
+      showToast("Goal marked as not done yet");
     }
 
     // Update item status
@@ -444,8 +302,8 @@ const BucketList = () => {
         const pMap = { epic: 4, high: 3, medium: 2, low: 1 };
         return (pMap[b.priority] || 1) - (pMap[a.priority] || 1);
       }
-      if (sortBy === "xpValue") {
-        return (b.xpValue || 0) - (a.xpValue || 0);
+      if (sortBy === "difficulty") {
+        return hardestFirst(a, b);
       }
       if (sortBy === "targetDate") {
         if (!a.targetDate) return 1;
@@ -460,7 +318,7 @@ const BucketList = () => {
     <div className="bucket-list-container">
       {/* Toast Notification */}
       {toastMsg && (
-        <div className="xp-notification-float">
+        <div className="admin-toast">
           <span>{toastMsg}</span>
         </div>
       )}
@@ -547,7 +405,7 @@ const BucketList = () => {
             onChange={(e) => setSortBy(e.target.value)}
           >
             <option value="createdAt">Date Created</option>
-            <option value="xpValue">XP Value (High to Low)</option>
+            <option value="difficulty">Difficulty (Hardest First)</option>
             <option value="priority">Priority Tier</option>
             <option value="targetDate">Target Date</option>
           </select>
@@ -603,7 +461,7 @@ const BucketList = () => {
                         className="goal-checkbox"
                         checked={isCompleted}
                         onChange={() => handleToggleCompletion(item)}
-                        title={isCompleted ? "Mark in-progress" : "Mark completed and earn XP"}
+                        title={isCompleted ? "Mark in-progress" : "Mark completed"}
                       />
                       <h4 className="card-title">{item.title}</h4>
                     </div>
@@ -615,7 +473,6 @@ const BucketList = () => {
 
                   <div className="card-tags-row">
                     <span className="diff-badge">{item.difficulty || "moderate"}</span>
-                    <span className="xp-tag">+{item.xpValue || 100} XP</span>
                     {item.priority && (
                       <span className="priority-tag">{item.priority}</span>
                     )}
@@ -672,9 +529,6 @@ const BucketList = () => {
                         onClick={() => setDeleteTarget({
                           id: item.id,
                           title: item.title,
-                          isCompleted,
-                          xpValue: item.xpValue,
-                          category: item.category,
                           isPublic: item.isPublic
                         })}
                         title="Delete Goal"
@@ -692,8 +546,8 @@ const BucketList = () => {
 
       {/* CRUD Modal */}
       {modalOpen && (
-        <div className="gamification-modal-backdrop" onClick={() => setModalOpen(false)}>
-          <div className="gamification-modal-card" onClick={(e) => e.stopPropagation()}>
+        <div className="admin-modal-backdrop" onClick={() => setModalOpen(false)}>
+          <div className="admin-modal-card" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "18px" }}>
               <h3 style={{ margin: 0, fontSize: "18px", color: "#fff" }}>
                 {editingItem ? "Edit Goal" : "Add New Goal"}
@@ -756,33 +610,12 @@ const BucketList = () => {
                     id="goal-diff"
                     className="form-select"
                     value={formData.difficulty}
-                    onChange={(e) => {
-                      const diff = e.target.value;
-                      setFormData({
-                        ...formData,
-                        difficulty: diff,
-                        xpValue: DIFFICULTY_XP[diff] || 100
-                      });
-                    }}
+                    onChange={(e) => setFormData({ ...formData, difficulty: e.target.value })}
                   >
-                    <option value="casual">Casual (50 XP)</option>
-                    <option value="moderate">Moderate (100 XP)</option>
-                    <option value="challenging">Challenging (250 XP)</option>
-                    <option value="epic">Epic (500 XP)</option>
+                    {DIFFICULTY_OPTIONS.map((d) => (
+                      <option key={d.value} value={d.value}>{d.label}</option>
+                    ))}
                   </select>
-                </div>
-
-                {/* XP Value (Auto with custom override) */}
-                <div className="form-group-half">
-                  <label className="form-label" htmlFor="goal-xp">XP Reward Value</label>
-                  <input
-                    id="goal-xp"
-                    type="number"
-                    min="1"
-                    className="form-input"
-                    value={formData.xpValue}
-                    onChange={(e) => setFormData({ ...formData, xpValue: parseInt(e.target.value) || 0 })}
-                  />
                 </div>
 
                 {/* Priority */}
@@ -799,6 +632,18 @@ const BucketList = () => {
                     <option value="high">High</option>
                     <option value="epic">Epic</option>
                   </select>
+                </div>
+
+                {/* Target Date */}
+                <div className="form-group-half">
+                  <label className="form-label" htmlFor="goal-date">Target Date (shows on the blog timeline)</label>
+                  <input
+                    id="goal-date"
+                    type="date"
+                    className="form-input"
+                    value={formData.targetDate}
+                    onChange={(e) => setFormData({ ...formData, targetDate: e.target.value })}
+                  />
                 </div>
 
                 {/* Direct Image URL with instant preview */}
@@ -837,20 +682,8 @@ const BucketList = () => {
                   />
                 </div>
 
-                {/* Target Date */}
-                <div className="form-group-half">
-                  <label className="form-label" htmlFor="goal-date">Target Date (shows on the blog timeline)</label>
-                  <input
-                    id="goal-date"
-                    type="date"
-                    className="form-input"
-                    value={formData.targetDate}
-                    onChange={(e) => setFormData({ ...formData, targetDate: e.target.value })}
-                  />
-                </div>
-
                 {/* Public Toggle */}
-                <div className="form-group-half" style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "24px" }}>
+                <div className="form-group-half" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                   <label className="switch-label">
                     <input
                       type="checkbox"
@@ -930,18 +763,13 @@ const BucketList = () => {
 
       {/* Delete Confirmation Modal */}
       {deleteTarget && (
-        <div className="gamification-modal-backdrop" onClick={() => setDeleteTarget(null)}>
-          <div className="gamification-modal-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "420px" }}>
+        <div className="admin-modal-backdrop" onClick={() => setDeleteTarget(null)}>
+          <div className="admin-modal-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "420px" }}>
             <h3 style={{ margin: "0 0 10px 0", fontSize: "18px", color: "#ff6b6b" }}>
               Delete Goal?
             </h3>
             <p style={{ color: "rgba(255, 255, 255, 0.7)", fontSize: "13px", lineHeight: "1.4", margin: "0 0 20px 0" }}>
               Are you sure you want to delete <strong>"{deleteTarget.title}"</strong>?
-              {deleteTarget.isCompleted && (
-                <span style={{ display: "block", marginTop: "6px", color: "yellow" }}>
-                  ⚠️ Note: Since this goal was accomplished, its awarded {deleteTarget.xpValue} XP will be safely deducted from your total.
-                </span>
-              )}
             </p>
             <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
               <button
@@ -974,39 +802,6 @@ const BucketList = () => {
                 Confirm Delete
               </button>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* Level Up Celebration Modal */}
-      {levelUpData && (
-        <div className="gamification-modal-backdrop" onClick={() => setLevelUpData(null)}>
-          <div className="gamification-modal-card level-up-modal-content" onClick={(e) => e.stopPropagation()}>
-            <div className="level-up-badge-icon">{levelUpData.badge}</div>
-            <h2 style={{ fontSize: "24px", margin: "0 0 6px 0", color: "yellow" }}>
-              LEVEL UP!
-            </h2>
-            <h3 style={{ fontSize: "18px", margin: "0 0 12px 0", color: "#fff" }}>
-              Level {levelUpData.level} • {levelUpData.title}
-            </h3>
-            <p style={{ color: "rgba(255, 255, 255, 0.7)", fontSize: "13px", margin: "0 0 20px 0" }}>
-              Outstanding work! Your perseverance has unlocked a new rank title.
-            </p>
-            <button
-              onClick={() => setLevelUpData(null)}
-              style={{
-                background: "white",
-                color: "#000",
-                border: "none",
-                padding: "10px 24px",
-                borderRadius: "2rem",
-                fontSize: "14px",
-                fontWeight: 600,
-                cursor: "pointer"
-              }}
-            >
-              Continue Adventure ⚔️
-            </button>
           </div>
         </div>
       )}

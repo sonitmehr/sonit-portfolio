@@ -136,7 +136,6 @@ export interface BucketItem {
   description?: string;
   category: string;
   difficulty?: BucketDifficulty;
-  xpValue?: number;
   status?: BucketStatus;
   completedAt?: string | null;
   targetDate?: string;

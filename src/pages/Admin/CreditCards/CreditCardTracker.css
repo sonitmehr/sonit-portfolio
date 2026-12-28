@@ -11,8 +11,8 @@
   position: relative;
 }
 
-/* ── XP Toast ─────────────────────────────────────────────────────────────── */
-.cc-xp-toast {
+/* ── Message ──────────────────────────────────────────────────────────────── */
+.cc-toast {
   position: fixed;
   bottom: 90px;
   right: 24px;
@@ -29,11 +29,6 @@
   z-index: 9999;
   animation: slideInRight 0.35s ease;
   box-shadow: 0 8px 32px rgba(0,0,0,0.4);
-}
-
-.cc-xp-toast-xp {
-  color: yellow;
-  font-weight: 600;
 }
 
 @keyframes slideInRight {
@@ -53,7 +48,6 @@
   padding: 16px;
 }
 
-.cc-levelup-modal,
 .cc-delete-modal,
 .cc-form-modal {
   background: rgb(40,40,40);
@@ -63,36 +57,6 @@
   box-shadow: 0 24px 80px rgba(0,0,0,0.6);
   animation: fadeScaleIn 0.25s ease;
   width: 100%;
-}
-
-.cc-levelup-modal {
-  max-width: 380px;
-  text-align: center;
-}
-
-.cc-levelup-glow {
-  font-size: 52px;
-  margin-bottom: 12px;
-}
-
-.cc-levelup-modal h2 {
-  font-size: 24px;
-  font-weight: 700;
-  color: yellow;
-  margin: 0 0 6px;
-}
-
-.cc-levelup-modal p {
-  font-size: 13px;
-  color: rgba(255,255,255,0.5);
-  margin: 0 0 12px;
-}
-
-.cc-levelup-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #fff;
-  margin-bottom: 20px;
 }
 
 .cc-delete-modal {
@@ -542,17 +506,6 @@
   color: rgba(255,255,255,0.4);
   text-transform: uppercase;
   letter-spacing: 0.04em;
-}
-
-.cc-card-xp-tag {
-  font-size: 11px;
-  font-weight: 600;
-  color: yellow;
-  background: rgba(255,255,0,0.1);
-  border: 1px solid rgba(255,255,0,0.2);
-  border-radius: 99px;
-  padding: 2px 9px;
-  white-space: nowrap;
 }
 
 /* Metrics row */

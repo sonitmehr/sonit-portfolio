@@ -302,7 +302,7 @@ const BlogAdmin = () => {
   return (
     <div className="bucket-list-container">
       {toast && (
-        <div className="xp-notification-float">
+        <div className="admin-toast">
           <span>{toast}</span>
         </div>
       )}
@@ -342,7 +342,7 @@ const BlogAdmin = () => {
                   <span className={post.isPublic ? "public-tag" : "priority-tag"}>
                     {post.isPublic ? "Published 🌐" : "Draft 🔒"}
                   </span>
-                  {post.photos?.length > 0 && <span className="xp-tag">{post.photos.length} photos</span>}
+                  {post.photos?.length > 0 && <span className="count-tag">{post.photos.length} photos</span>}
                 </div>
                 <div className="card-bottom-bar">
                   <button className="card-action-btn" onClick={() => togglePublic(post)}>
@@ -367,8 +367,8 @@ const BlogAdmin = () => {
       )}
 
       {editing && (
-        <div className="gamification-modal-backdrop">
-          <div className="gamification-modal-card blog-editor" onClick={(e) => e.stopPropagation()}>
+        <div className="admin-modal-backdrop">
+          <div className="admin-modal-card blog-editor" onClick={(e) => e.stopPropagation()}>
             <div className="blog-editor-head">
               <h3>{editing === "new" ? "New Post" : "Edit Post"}</h3>
               <button type="button" onClick={closeEditor} disabled={saving} aria-label="Close">✕</button>
@@ -479,8 +479,8 @@ const BlogAdmin = () => {
       )}
 
       {deleteTarget && (
-        <div className="gamification-modal-backdrop" onClick={() => setDeleteTarget(null)}>
-          <div className="gamification-modal-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "420px" }}>
+        <div className="admin-modal-backdrop" onClick={() => setDeleteTarget(null)}>
+          <div className="admin-modal-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "420px" }}>
             <h3 style={{ margin: "0 0 10px", fontSize: "18px", color: "#ff6b6b" }}>Delete post?</h3>
             <p style={{ color: "rgba(255,255,255,0.7)", fontSize: "13px", lineHeight: 1.4, margin: "0 0 20px" }}>
               <strong>&ldquo;{deleteTarget.title}&rdquo;</strong> and its {deleteTarget.photos?.length || 0} photos will be deleted for good.
