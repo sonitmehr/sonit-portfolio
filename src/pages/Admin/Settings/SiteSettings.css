@@ -1,6 +1,6 @@
 /* Admin > Settings. Everything else comes from ../material.css. */
 
-/* The X lines up with the switches of the other cards. */
+/* The X itself, not the round area around it, ends at the edge of the card’s text. */
 .set-remove {
   margin: -4px -12px -4px 0;
 }

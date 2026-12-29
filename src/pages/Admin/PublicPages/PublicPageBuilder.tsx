@@ -24,35 +24,33 @@ export default function PublicPageBuilder() {
   return (
     <div className="md md-stack md-narrow">
       <div className="md-head">
-        <p className="md-note">
-          Everyone can open the pages that are on, and the home page links to them.
-        </p>
+        <p className="md-note">Everyone can open the pages that are on.</p>
         <button type="button" className="md-btn pb-add" onClick={() => setAdding(true)}>
           <Icon name="add" />
           Add page
         </button>
       </div>
       <ul className="md-card pb-pages">
-        {pages.map(({ id, label, icon, enabled }) => (
-          <li key={id}>
+        {pages.map((page) => (
+          <li key={page.id}>
             <Switch
-              checked={enabled}
+              checked={page.enabled}
               onChange={(isOn) =>
                 save(
-                  savePage(pages, id, { enabled: isOn }),
-                  isOn ? `${label} is on now.` : `${label} is off now.`,
+                  savePage(page, { enabled: isOn }),
+                  isOn ? `${page.label} is on now.` : `${page.label} is off now.`,
                 )
               }
-              note={`/${id}`}
+              note={`/${page.id}`}
             >
-              {icon} {label}
+              {page.icon} {page.label}
             </Switch>
             <button
               type="button"
               className="md-icon-btn"
-              onClick={() => setEditingId(id)}
+              onClick={() => setEditingId(page.id)}
               aria-haspopup="dialog"
-              aria-label={`Edit ${label}`}
+              aria-label={`Edit ${page.label}`}
             >
               <Icon name="edit" />
             </button>
@@ -67,10 +65,7 @@ export default function PublicPageBuilder() {
             .sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''))}
           onSave={(texts, hidden) =>
             save(
-              Promise.all([
-                savePage(pages, edited.id, texts),
-                ...hidden.map(({ id }) => hideGoal(id)),
-              ]),
+              Promise.all([savePage(edited, texts), ...hidden.map(({ id }) => hideGoal(id))]),
               'Page saved.',
             )
           }

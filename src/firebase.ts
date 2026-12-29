@@ -108,26 +108,21 @@ export interface PublicPage {
   order: number;
 }
 
-/** Enabled topic pages, read from the same places the admin dashboard writes. */
+/** The topic pages that are on in Admin > Page builder. */
 export async function fetchPublicPages(): Promise<PublicPage[]> {
   type Raw = Partial<PublicPage> & { enabled?: boolean; title?: string };
-  const toPages = (entries: [string, Raw][]) =>
-    entries
-      .filter(([, page]) => page.enabled)
-      .map(([slug, page]) => ({
-        slug,
-        label: page.label || page.title || slug,
-        icon: page.icon || '🔗',
-        description: page.description || '',
-        order: page.order ?? 99,
-      }))
-      .sort((a, b) => a.order - b.order);
-
   const snapshot = await getDocs(collection(db, 'publicPages'));
-  const pages = toPages(snapshot.docs.map((d) => [d.id, d.data() as Raw]));
-  if (pages.length) return pages;
-  const site = await getDoc(doc(db, 'config', 'site'));
-  return toPages(Object.entries((site.data()?.publicRoutes ?? {}) as Record<string, Raw>));
+  return snapshot.docs
+    .map((d) => ({ ...(d.data() as Raw), slug: d.id }))
+    .filter((page) => page.enabled)
+    .map(({ slug, ...page }) => ({
+      slug,
+      label: page.label || page.title || slug,
+      icon: page.icon || '🔗',
+      description: page.description || '',
+      order: page.order ?? 99,
+    }))
+    .sort((a, b) => a.order - b.order);
 }
 
 export async function logAnalytics(name: string, params?: Record<string, string>) {
