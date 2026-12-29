@@ -10,7 +10,6 @@ import {
 } from "firebase/firestore";
 import { db } from "../../../lib/firebase";
 import * as cache from "../../../lib/cache";
-import CreditCardShowcase from "./CreditCardShowcase";
 import { SteamRibbonIcon } from "../../../components/Gaming/GamingIcons";
 import "./TopicPage.css";
 
@@ -69,12 +68,6 @@ const DEFAULT_PAGE_CONFIGS = {
     title: "Career & Learning Roadmap",
     description: "Technical skills, certifications, learning goals, and career milestones.",
     seoDescription: "Professional growth, skills development roadmap, and tech achievements by Sonit Mehrotra.",
-    enabled: true,
-  },
-  "credit-cards": {
-    title: "Credit Card & Rewards Portfolio",
-    description: "My curated card collection, reward strategies, and benefits breakdown.",
-    seoDescription: "Curated credit card collection, reward point optimizations, and wallet showcase by Sonit Mehrotra.",
     enabled: true,
   },
 };
@@ -286,8 +279,6 @@ export default function TopicPage({ slug: propSlug }) {
     );
   }
 
-  const isCreditCards = slug === "credit-cards";
-
   return (
     <div className="topic-page">
       {/* ── Hero ── */}
@@ -310,10 +301,7 @@ export default function TopicPage({ slug: propSlug }) {
 
       {/* ── Body ── */}
       <main className="topic-body">
-        {/* Credit Cards: use specialized showcase component */}
-        {isCreditCards ? (
-          <CreditCardShowcase />
-        ) : items.length === 0 ? (
+        {items.length === 0 ? (
           <div className="topic-empty">
             <span className="topic-empty-icon">📭</span>
             <h2>Nothing published here yet</h2>

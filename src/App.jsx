@@ -15,6 +15,7 @@ const page = (load) =>
 const BlogPage = lazy(() => import("./pages/BlogPage"));
 const BlogPostPage = lazy(() => import("./pages/BlogPostPage"));
 const GamingPage = lazy(() => import("./pages/GamingPage"));
+const CreditCardsPage = lazy(() => import("./pages/CreditCardsPage"));
 
 const AuthProvider = page(() =>
   import("./contexts/AuthContext").then((m) => ({ default: m.AuthProvider }))
@@ -50,6 +51,7 @@ function App() {
           <Route path="/blog" element={<BlogPage />} />
           <Route path="/blog/:postId" element={<BlogPostPage />} />
           <Route path="/gaming" element={<GamingPage />} />
+          <Route path="/credit-cards" element={<CreditCardsPage />} />
           <Route path="/bucket-list" element={<Navigate to="/blog" replace />} />
 
           <Route element={<WithAuth />}>
@@ -71,7 +73,6 @@ function App() {
           {/* Public Topic Routes */}
           <Route path="/travel" element={<TopicPage slug="travel" />} />
           <Route path="/career" element={<TopicPage slug="career" />} />
-          <Route path="/credit-cards" element={<TopicPage slug="credit-cards" />} />
           <Route path="/:slug" element={<TopicPage />} />
 
           {/* Protected Admin Routes */}

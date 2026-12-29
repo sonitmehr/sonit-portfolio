@@ -13,6 +13,7 @@ import {
   where,
   type QueryConstraint,
 } from 'firebase/firestore/lite';
+import type { StoredCard } from './cards/cards';
 import app, { databaseId } from './lib/firebaseApp';
 import type { PageSettings, StoredGame } from './gaming/games';
 import type { BlogPost, Portfolio, Profile } from './types';
@@ -23,6 +24,9 @@ async function list<T>(name: string): Promise<T[]> {
   const snapshot = await getDocs(collection(db, name));
   return snapshot.docs.map((d) => ({ ...d.data(), id: d.id }) as T);
 }
+
+const pageSettings = async (slug: string) =>
+  (await getDoc(doc(db, 'publicPages', slug))).data() as PageSettings | undefined;
 
 const byOrder = (a: { order?: number }, b: { order?: number }) => (a.order ?? 99) - (b.order ?? 99);
 
@@ -68,8 +72,6 @@ export async function fetchBlog() {
 
 const publicGames = (...filters: QueryConstraint[]) =>
   query(collection(db, 'gamingProgress'), where('isPublic', '==', true), ...filters);
-const gamingSettings = async () =>
-  (await getDoc(doc(db, 'publicPages', 'gaming'))).data() as PageSettings | undefined;
 
 /** Everything the admin has published to /gaming, plus the page's own settings. */
 export async function fetchGaming() {
@@ -78,7 +80,7 @@ export async function fetchGaming() {
     (await getDocs(from)).docs.map((d) => ({ ...d.data(), id: d.id }) as StoredGame);
   // The page works without its settings and the bucket list goals, but not without games.
   const [settings, showcase, games] = await Promise.all([
-    gamingSettings().catch(() => undefined),
+    pageSettings('gaming').catch(() => undefined),
     read(goals).catch(() => []),
     read(publicGames()),
   ]);
@@ -90,11 +92,23 @@ export async function fetchGamingSummary() {
   const count = async (...filters: QueryConstraint[]) =>
     (await getCount(publicGames(...filters))).data().count;
   const [settings, platinums, finished] = await Promise.all([
-    gamingSettings(),
+    pageSettings('gaming'),
     count(where('platform', '==', 'psn'), where('trophies.platinum', '==', 1)),
     count(where('status', '==', 'completed')),
   ]);
   return { enabled: settings?.enabled !== false, platinums, finished };
+}
+
+/** The credit cards the admin has published, plus the page's own settings. */
+export async function fetchCards() {
+  const published = query(collection(db, 'creditCards'), where('isPublic', '==', true));
+  // The page works without its settings, but not without cards.
+  const [settings, snapshot] = await Promise.all([
+    pageSettings('credit-cards').catch(() => undefined),
+    getDocs(published),
+  ]);
+  const cards = snapshot.docs.map((d) => ({ ...d.data(), id: d.id }) as StoredCard);
+  return { settings, cards: cards.sort(byOrder) };
 }
 
 export interface RecruitMessage {

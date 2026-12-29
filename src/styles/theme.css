@@ -505,6 +505,47 @@
   .rpg .rpg-game-progress .rpg-bar { flex: 1; }
 }
 
+/* Credit cards. Each lies in a slot and turns over in it. */
+.rpg .rpg-ccs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+@media (min-width: 640px) { .rpg .rpg-ccs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1180px) { .rpg .rpg-ccs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.rpg .rpg-cc { --pad: 16px; position: relative; display: flex; flex-direction: column; background: var(--slot); border: 1px solid var(--line); transition: border-color 0.15s, transform 0.18s; }
+.rpg .rpg-cc:hover { border-color: var(--accent); transform: translateY(-3px); }
+.rpg .rpg-cc :is(h3, p, span, li) { overflow-wrap: anywhere; }
+.rpg .rpg-cc-text { flex: 1; display: grid; align-content: start; gap: 6px; padding: 14px var(--pad) 16px; font-size: 0.875rem; line-height: 1.4; }
+.rpg .rpg-cc-meta { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); }
+.rpg .rpg-cc-meta span + span { flex: none; }
+/* Stretched over the slot, so all of it can be clicked. */
+.rpg .rpg-cc-open { justify-self: start; color: var(--accent); }
+.rpg .rpg-cc-open::after { content: ''; position: absolute; z-index: 1; inset: 0; }
+/* The card is shown above its text, but for screen readers the details follow the button. */
+.rpg .rpg-cc-slot { order: -1; padding: var(--pad); perspective: 1100px; background: radial-gradient(circle at 50% 35%, #223154, var(--slot) 75%); border-bottom: 1px solid var(--line); }
+.rpg .rpg-cc-turn { position: relative; aspect-ratio: 85.6 / 54; transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+.rpg .is-turned .rpg-cc-turn { transform: rotateY(180deg); }
+.rpg .rpg-cc-face { position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 85.6 / 54; object-fit: cover; border-radius: 16px; box-shadow: 0 0 0 1px #ffffff1a, 0 10px 22px #0007; backface-visibility: hidden; }
+/* The back starts with the magnetic stripe. */
+.rpg .rpg-cc-back { padding: 46px 16px 14px; font-size: 0.82rem; line-height: 1.35; background: linear-gradient(#04070e, #04070e) 0 12px / 100% 22px no-repeat, linear-gradient(160deg, #1c2744, #0a0f1e 70%); box-shadow: 0 0 0 1px var(--accent), 0 10px 22px #0007; transform: rotateY(180deg); }
+/* Turned over, it sets the height: a card with a lot of text grows instead of cutting it off. */
+.rpg .is-turned .rpg-cc-back { position: relative; }
+.rpg .rpg-cc-back dl { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.rpg .rpg-cc-back dt { font-size: 0.75rem; color: var(--accent); }
+.rpg .rpg-cc-back dd { font-size: 0.9rem; font-weight: 600; }
+.rpg .rpg-cc-back ul { display: grid; gap: 3px; margin-top: 8px; }
+.rpg .rpg-cc-back li { position: relative; padding-left: 15px; text-wrap: pretty; }
+.rpg .rpg-cc-back li::before { content: ''; position: absolute; top: 0.45em; left: 1px; width: 6px; height: 6px; background: var(--accent); transform: rotate(45deg); }
+.rpg .rpg-cc-back p { margin-top: 8px; color: var(--muted); }
+/* Shown when a card has no picture, or it can't load. */
+.rpg .rpg-cc-drawn { display: flex; flex-direction: column; justify-content: space-between; padding: 16px 18px; background: linear-gradient(135deg, #2b3d6b, #131c34 75%); }
+.rpg .rpg-cc-drawn p { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.rpg .rpg-cc-drawn p:first-child { display: flex; justify-content: space-between; gap: 12px; font-size: 0.9rem; font-weight: 600; }
+.rpg .rpg-cc-drawn i { width: 38px; height: 28px; background: linear-gradient(135deg, #f0d492, #a98a48); border-radius: 5px; }
+@media (max-width: 899px) {
+  .rpg .rpg-wallet { padding-top: 12px; }
+  .rpg .rpg-wallet .rpg-panel { padding: 20px 12px 12px; }
+  .rpg .rpg-ccs { gap: 12px; }
+  .rpg .rpg-cc { --pad: 12px; }
+}
+
 /* Footer, modal, form */
 .rpg .rpg-footer { display: flex; flex-direction: column; align-items: center; gap: 26px; padding: 34px 16px 40px; text-align: center; border-top: 1px solid var(--line); background: #080c18; }
 .rpg .rpg-backdrop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: #04070ee0; }
