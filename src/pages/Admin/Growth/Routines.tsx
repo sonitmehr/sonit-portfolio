@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { DEFAULT_REMINDER, type Routine } from '../../../../functions/shared.mjs';
 import Icon from '../Icon';
-import CalendarCard from './CalendarCard';
 import Checklist from './Checklist';
 import Consistency from './Consistency';
 import ReminderCard from './ReminderCard';
@@ -81,7 +80,6 @@ export default function Routines() {
           error={status.reminder?.error}
           save={save}
         />
-        <CalendarCard calendarId={settings.calendarId} status={status} />
       </div>
       {open && <Consistency routine={open} now={now} onClose={() => setOpenId(undefined)} />}
       {editing && (

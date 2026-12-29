@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * When routines happen, and what became of them. The website and the cloud functions both
- * use this file, so the page, the reminders and the calendar always agree.
+ * use this file, so the page and the reminders always agree.
  *
  * Days are written as "2026-12-28" and moments as "2026-12-28T16:00", on a clock in India.
  * Written like that, they compare as text.
@@ -11,7 +11,6 @@
  * @typedef {object} Plan What a routine looks like from a certain day on. A change adds a
  *   plan instead of replacing the last one, so earlier days keep what was true then.
  * @property {string} from The first day it applies.
- * @property {number} savedAt Tells the calendar whether an event is still up to date.
  * @property {string} title
  * @property {number[]} days Weekdays, where 0 is Sunday.
  * @property {string} start Such as "06:00".
@@ -46,7 +45,7 @@
 
 export const ZONE = "Asia/Kolkata";
 
-/** How far back a day can be corrected, on the page and in the calendar. */
+/** How far back a day can be corrected. */
 export const HISTORY_DAYS = 84;
 
 /** Until the admin picks something else: 4 pm, Monday to Friday. */
@@ -165,7 +164,7 @@ export function countDays(routine, now) {
  * from tomorrow after that, so what already happened stays as it was. If today was moved to
  * another time, it keeps that.
  * @param {Plan[]} plans
- * @param {Omit<Plan, "from" | "savedAt">} change
+ * @param {Omit<Plan, "from">} change
  * @param {string} now
  * @param {Routine["moved"]} [moved]
  */
@@ -174,5 +173,5 @@ export function addPlan(plans, change, now, moved) {
   const [current] = slots({ plans, missed: [], moved }, today, today);
   const started = current?.moved || [current, change].some((time) => time && time.start <= timeOf(now));
   const from = started ? addDays(today, 1) : today;
-  return [...plans.filter((plan) => plan.from < from), { ...change, from, savedAt: Date.now() }];
+  return [...plans.filter((plan) => plan.from < from), { ...change, from }];
 }

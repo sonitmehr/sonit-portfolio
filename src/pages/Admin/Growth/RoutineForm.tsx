@@ -69,8 +69,8 @@ export default function RoutineForm({ routine, now, save, onClose }: Props) {
                 close();
               }}
             >
-              Delete {title} with its whole history? This can’t be undone. Past events stay in your
-              calendar. To take a break, pause it instead.
+              Delete {title} with its whole history? This can’t be undone. To take a break, pause it
+              instead.
             </DeleteQuestion>
           ) : (
             <>

@@ -8,7 +8,7 @@ const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
 const gym = (extra = {}, missed = []) => ({
   id: "gym",
   missed,
-  plans: [{ from: "2026-12-21", savedAt: 1, title: "Gym", days: EVERY_DAY, start: "06:00", end: "07:00", ...extra }],
+  plans: [{ from: "2026-12-21", title: "Gym", days: EVERY_DAY, start: "06:00", end: "07:00", ...extra }],
 });
 const daysOf = (found) => found.map(({ day }) => day.slice(-2)).join(" ");
 

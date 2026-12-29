@@ -25,14 +25,10 @@ export interface Settings {
   reminder?: Reminder;
   /** Everything that ended before this moment has been checked. */
   checkedAt?: string;
-  calendarId?: string;
 }
 
 /** What the cloud functions say about themselves, in growth/status. */
 export interface Status {
-  /** The address to share the calendar with. */
-  account?: string;
-  calendar?: { syncedAt?: string; error?: string | null };
   reminder?: { error?: string | null };
 }
 

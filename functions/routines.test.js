@@ -1,12 +1,11 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-// Stands in for the database, Google and the phones' notification service.
+// Stands in for the database, the phones' notification service and the check of the stocks.
 const stored = new Map();
 let pushes = [];
-let calendarRequests = [];
+let stockChecks = [];
 let pushAnswer;
-let calendarAnswer;
 
 const merge = (old = {}, change) => {
   const next = { ...old };
@@ -52,32 +51,22 @@ replace("web-push", {
     if (statusCode !== 201) throw Object.assign(new Error("refused"), { statusCode });
   },
 });
-replace("google-auth-library", {
-  GoogleAuth: class {
-    getCredentials = async () => ({ client_email: "site@example.com" });
-    request = async (options) => {
-      calendarRequests.push(options.method ?? "GET");
-      return calendarAnswer(options);
-    };
-  },
-});
+replace("./stocks/watch", { watchStocks: async (now) => stockChecks.push(now) });
 process.env.VAPID_PRIVATE_KEY = "private";
-const { routineClock, updateRoutineCalendar, testRoutineReminder } = require("./routines");
+const { routineClock, testRoutineReminder } = require("./routines");
 
-const GYM = { title: "Gym", days: [0, 1, 2, 3, 4, 5, 6], start: "06:00", end: "07:00", from: "2026-12-26", savedAt: 1 };
+const GYM = { title: "Gym", days: [0, 1, 2, 3, 4, 5, 6], start: "06:00", end: "07:00", from: "2026-12-26" };
 const asAdmin = (data) => ({ auth: { uid: "admin" }, data });
 
 function setUp(t, settings = {}) {
   stored.clear();
   pushes = [];
-  calendarRequests = [];
+  stockChecks = [];
   pushAnswer = () => 201;
-  calendarAnswer = () => ({ data: {} });
   t.mock.method(console, "error", () => {});
   t.mock.timers.enable({ apis: ["Date"] });
   stored.set("routines/gym", { plans: [GYM] });
   stored.set("growth/settings", settings);
-  stored.set("growth/status", { account: "site@example.com" });
   stored.set("pushDevices/phone", { endpoint: "https://web.push.apple.com/1", keys: {}, page: "https://sonitmehrotra.com/admin/growth" });
   /** Lets the clock strike at a time in India. */
   return (moment) => {
@@ -170,61 +159,18 @@ test("one phone that fails doesn't make the other ring twice", async (t) => {
   assert.equal(pushes.length, 2);
 });
 
-test("updates the calendar once a night, and retries a failure after an hour", async (t) => {
-  const strike = setUp(t, { calendarId: "routines@group.calendar.google.com", checkedAt: "2027-01-01T00:00" });
-  const syncs = () => calendarRequests.filter((method) => method === "GET").length;
-  await strike("2026-12-28T00:25");
-  assert.equal(syncs(), 0);
-  await strike("2026-12-28T00:30");
-  await strike("2026-12-28T00:35");
-  await strike("2026-12-28T16:00");
-  assert.equal(syncs(), 1);
-  assert.deepEqual(stored.get("growth/status").calendar, { syncedAt: "2026-12-28T00:30", failedAt: null, error: null });
-
-  calendarAnswer = () => { throw Object.assign(new Error("Not Found"), { status: 404 }); };
-  await strike("2026-12-29T00:30");
-  await strike("2026-12-29T00:35");
-  await strike("2026-12-29T01:25");
-  assert.equal(syncs(), 2);
-  assert.match(stored.get("growth/status").calendar.error, /can't find this calendar/);
-  assert.equal(stored.get("growth/status").calendar.syncedAt, "2026-12-28T00:30");
-  calendarAnswer = () => ({ data: {} });
-  await strike("2026-12-29T01:30");
-  await strike("2026-12-29T01:35");
-  assert.equal(syncs(), 3);
-  assert.equal(stored.get("growth/status").calendar.error, null);
-});
-
-test("does nothing in the calendar until one is connected", async (t) => {
+test("a failing reminder doesn't hold up the stocks", async (t) => {
   const strike = setUp(t);
-  await strike("2026-12-28T00:30");
-  assert.equal(calendarRequests.length, 0);
-  assert.match((await updateRoutineCalendar.run(asAdmin())).error, /No calendar/);
-});
-
-test("a failing reminder doesn't hold up the calendar", async (t) => {
-  const strike = setUp(t, { calendarId: "c", reminder: { time: "00:30", days: [1] } });
   stored.set("pushDevices fails", true);
-  await assert.rejects(strike("2026-12-28T00:30"), /database down/);
-  assert.equal(stored.get("growth/status").calendar.syncedAt, "2026-12-28T00:30");
+  await assert.rejects(strike("2026-12-28T16:00"), /database down/);
+  assert.deepEqual(stockChecks, ["2026-12-28T16:00"]);
 });
 
-test("notes the address to share the calendar with", async (t) => {
-  const strike = setUp(t);
-  stored.delete("growth/status");
-  await strike("2026-12-28T03:00");
-  assert.equal(stored.get("growth/status").account, "site@example.com");
-});
-
-test("the buttons work for the admin only", async (t) => {
-  const strike = setUp(t, { calendarId: "routines@group.calendar.google.com" });
-  await strike("2026-12-28T03:00");
-  for (const button of [updateRoutineCalendar, testRoutineReminder]) {
-    await assert.rejects(async () => button.run({ data: {} }), /permission-denied/);
-    await assert.rejects(async () => button.run({ auth: { uid: "visitor" }, data: {} }), /permission-denied/);
-  }
+test("the test button works for the admin only", async (t) => {
+  setUp(t);
+  await assert.rejects(async () => testRoutineReminder.run({ data: {} }), /permission-denied/);
+  await assert.rejects(async () => testRoutineReminder.run({ auth: { uid: "visitor" }, data: {} }), /permission-denied/);
   assert.equal(pushes.length, 0);
-  assert.deepEqual(await updateRoutineCalendar.run(asAdmin()), { added: 2, changed: 0, removed: 0 });
   stored.set("growth/status", { reminder: { handledAt: "2026-12-25T16:00", error: "An old problem." } });
   assert.deepEqual(await testRoutineReminder.run(asAdmin({ device: "phone" })), { error: null });
   assert.equal(pushes[0].notification.title, "Reminders work");
