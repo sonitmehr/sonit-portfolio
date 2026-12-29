@@ -142,6 +142,38 @@ test("respects what the user does in the calendar", async () => {
   assert.deepEqual(calendar.shown(), ["28T18:00 ❌ Missed: Gym [8]", "30T06:00 Gym"]);
 });
 
+test("a day at another time moves its event, and back", async () => {
+  const calendar = pretendCalendar();
+  const gym = newRoutine("gym", GYM);
+  await sync(calendar, [gym], "2026-12-28T00:30");
+  // Made by the first version, which didn't store the time. The user had dragged Tuesday's.
+  const [monday, tuesday] = [...calendar.events.values()];
+  for (const event of [monday, tuesday]) delete event.extendedProperties.private.time;
+  tuesday.start.dateTime = "2026-12-29T10:00:00";
+  tuesday.end.dateTime = "2026-12-29T11:00:00";
+  assert.deepEqual(await sync(calendar, [gym], "2026-12-28T00:35"), { added: 0, changed: 0, removed: 0 });
+
+  gym.moved = { "2026-12-28": { start: "17:00", end: "18:00" } };
+  assert.deepEqual(await sync(calendar, [gym], "2026-12-28T09:00"), { added: 0, changed: 1, removed: 0 });
+  assert.deepEqual(await sync(calendar, [gym], "2026-12-28T09:05"), { added: 0, changed: 0, removed: 0 });
+  assert.deepEqual(calendar.shown(), ["28T17:00 Gym", "29T10:00 Gym"]);
+  assert.equal(calendar.events.get(monday.id).end.dateTime, "2026-12-28T18:00:00");
+
+  // Missed after all, then back to the planned time.
+  gym.missed = ["2026-12-28"];
+  await sync(calendar, [gym], "2026-12-28T20:00");
+  assert.deepEqual(calendar.shown(), ["28T17:00 ❌ Missed: Gym [8]", "29T10:00 Gym"]);
+  gym.missed = [];
+  gym.moved = {};
+  await sync(calendar, [gym], "2026-12-28T21:00");
+  assert.deepEqual(calendar.shown(), ["28T06:00 Gym", "29T10:00 Gym"]);
+
+  // Connected at noon: this morning's gym is only made because it moved to the evening.
+  const later = pretendCalendar();
+  await sync(later, [{ ...gym, moved: { "2026-12-28": { start: "17:00", end: "18:00" } } }], "2026-12-28T12:00");
+  assert.deepEqual(later.shown(), ["28T17:00 Gym", "29T06:00 Gym"]);
+});
+
 test("a change of plan in the morning also corrects that day", async () => {
   const calendar = pretendCalendar();
   const gym = newRoutine("gym", GYM);

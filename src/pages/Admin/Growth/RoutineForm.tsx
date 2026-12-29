@@ -3,6 +3,7 @@ import { addPlan, dayOf, type Routine } from '../../../../functions/shared.mjs';
 import DayPicker from './DayPicker';
 import DeleteQuestion from './DeleteQuestion';
 import FormDialog from './FormDialog';
+import TimeFields from './TimeFields';
 import { deleteRoutine, savePlans } from './useGrowth';
 
 interface Props {
@@ -35,10 +36,10 @@ export default function RoutineForm({ routine, now, save, onClose }: Props) {
 
   const store = (paused: boolean) => {
     const next = { ...change, title: change.title.trim(), paused };
-    save(savePlans(routine?.id, addPlan(plans, next, now)));
+    save(savePlans(routine?.id, addPlan(plans, next, now, routine?.moved)));
   };
 
-  const [plan] = addPlan(plans, { ...change, paused }, now).slice(-1);
+  const [plan] = addPlan(plans, { ...change, paused }, now, routine?.moved).slice(-1);
   const startDay = plan.from === dayOf(now) ? 'today' : 'tomorrow';
   const isChanged =
     change.title.trim() !== title ||
@@ -91,30 +92,7 @@ export default function RoutineForm({ routine, now, save, onClose }: Props) {
                 <span className="rt-label">Days</span>
                 <DayPicker label="Days" days={change.days} onChange={(d) => set({ days: d })} />
               </div>
-              <div className="rt-times">
-                <div className="ct-field">
-                  <label htmlFor="rt-start">From</label>
-                  <input
-                    id="rt-start"
-                    type="time"
-                    value={change.start}
-                    onChange={(event) => set({ start: event.target.value })}
-                    required
-                  />
-                </div>
-                <div className="ct-field">
-                  <label htmlFor="rt-end">
-                    To{change.end && change.end < change.start && ' (next day)'}
-                  </label>
-                  <input
-                    id="rt-end"
-                    type="time"
-                    value={change.end}
-                    onChange={(event) => set({ end: event.target.value })}
-                    required
-                  />
-                </div>
-              </div>
+              <TimeFields start={change.start} end={change.end} onChange={set} />
               {mistake ? (
                 <p className="rt-message is-failed" role="alert">
                   {mistake}

@@ -5,7 +5,7 @@ import Checklist from './Checklist';
 import ReminderCard from './ReminderCard';
 import RoutineCard from './RoutineCard';
 import RoutineForm from './RoutineForm';
-import { saveSettings, setMissed, useClock, useGrowth } from './useGrowth';
+import { saveSettings, setMissed, setTime, useClock, useGrowth } from './useGrowth';
 import './Routines.css';
 
 /** The Routines tab of Admin > Growth. */
@@ -33,6 +33,7 @@ export default function Routines() {
             now={now}
             saving={saving}
             onMiss={(id, day, missed) => save(setMissed(id, day, missed))}
+            onMove={(id, day, time) => save(setTime(id, day, time))}
             onConfirm={() => save(saveSettings({ checkedAt: now }))}
           />
           <section aria-labelledby="rt-routines-title">

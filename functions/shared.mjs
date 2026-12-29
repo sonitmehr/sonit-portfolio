@@ -20,17 +20,27 @@
  */
 
 /**
+ * @typedef {object} Time
+ * @property {string} start Such as "06:00".
+ * @property {string} end Earlier than `start` when it ends on the next day.
+ */
+
+/**
  * @typedef {object} Routine
  * @property {string} id
  * @property {Plan[]} plans Oldest first.
  * @property {string[]} missed The days it didn't happen. All others count as done.
+ * @property {Record<string, Time>} [moved] The days it happened at another time than planned.
  */
 
 /**
  * @typedef {object} Slot One time a routine is planned.
  * @property {string} day
  * @property {Plan} plan
- * @property {string} ends
+ * @property {string} start The plan's, unless it was moved.
+ * @property {string} end
+ * @property {string} ends The moment it is over.
+ * @property {boolean} moved
  * @property {boolean} missed
  */
 
@@ -67,19 +77,20 @@ export const weekdayOf = (day) => new Date(day).getUTCDay();
 
 /**
  * Every time a routine is planned from one day to another, oldest first.
- * @param {Pick<Routine, "plans" | "missed">} routine
+ * @param {Pick<Routine, "plans" | "missed" | "moved">} routine
  * @param {string} first
  * @param {string} last
  */
-export function slots({ plans, missed }, first, last) {
+export function slots({ plans, missed, moved = {} }, first, last) {
   /** @type {Slot[]} */
   const found = [];
   const begin = plans[0]?.from ?? last;
   for (let day = first > begin ? first : begin; day <= last; day = addDays(day, 1)) {
     const plan = plans.filter(({ from }) => from <= day).at(-1);
     if (!plan || plan.paused || !plan.days.includes(weekdayOf(day))) continue;
-    const ends = `${plan.end > plan.start ? day : addDays(day, 1)}T${plan.end}`;
-    found.push({ day, plan, ends, missed: missed.includes(day) });
+    const { start, end } = moved[day] ?? plan;
+    const ends = `${end > start ? day : addDays(day, 1)}T${end}`;
+    found.push({ day, plan, start, end, ends, moved: day in moved, missed: missed.includes(day) });
   }
   return found;
 }
@@ -123,15 +134,17 @@ export function sumUp(routine, now) {
 
 /**
  * The plans after a change. It applies from today while today's time is still ahead, and
- * from tomorrow after that, so what already happened stays as it was.
+ * from tomorrow after that, so what already happened stays as it was. If today was moved to
+ * another time, it keeps that.
  * @param {Plan[]} plans
  * @param {Omit<Plan, "from" | "savedAt">} change
  * @param {string} now
+ * @param {Routine["moved"]} [moved]
  */
-export function addPlan(plans, change, now) {
+export function addPlan(plans, change, now, moved) {
   const today = dayOf(now);
-  const current = slots({ plans, missed: [] }, today, today)[0]?.plan;
-  const started = [current, change].some((plan) => plan && plan.start <= timeOf(now));
+  const [current] = slots({ plans, missed: [], moved }, today, today);
+  const started = current?.moved || [current, change].some((time) => time && time.start <= timeOf(now));
   const from = started ? addDays(today, 1) : today;
   return [...plans.filter((plan) => plan.from < from), { ...change, from, savedAt: Date.now() }];
 }

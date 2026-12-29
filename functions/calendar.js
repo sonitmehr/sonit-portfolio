@@ -11,6 +11,7 @@ const { ZONE, HISTORY_DAYS, addDays, dayOf, slots } = require("./shared.mjs");
 const PAGE = "https://sonitmehrotra.com/admin/growth";
 const SOURCE = "routines"; // Marks the events that are ours.
 const GREY = "8"; // Google's number for the colour "Graphite".
+const AS_PLANNED = "planned";
 
 /**
  * Always the same for the same plan. If the user deletes an event in the calendar, Google
@@ -19,13 +20,13 @@ const GREY = "8"; // Google's number for the colour "Graphite".
 const idOf = (routine, { day, plan }) =>
   createHash("sha256").update(`${routine.id} ${day} ${plan.savedAt}`).digest("hex");
 
-function toEvent(routine, { day, plan, ends, missed }) {
+function toEvent(routine, { day, plan, start, end, ends, moved, missed }) {
   const at = (moment) => ({ dateTime: `${moment}:00`, timeZone: ZONE });
   return {
     summary: missed ? `❌ Missed: ${plan.title}` : plan.title,
     description: `Didn't happen? Untick it: ${PAGE}`,
     ...(missed && { colorId: GREY }),
-    start: at(`${day}T${plan.start}`),
+    start: at(`${day}T${start}`),
     end: at(ends),
     extendedProperties: {
       private: {
@@ -33,6 +34,7 @@ function toEvent(routine, { day, plan, ends, missed }) {
         routine: routine.id,
         day,
         plan: String(plan.savedAt),
+        time: moved ? `${start}-${end}` : AS_PLANNED,
         missed: String(missed),
         ends,
       },
@@ -58,7 +60,8 @@ function findChanges(routines, events, now) {
     // null goes back to the calendar's own colour.
     const { start, end, ...rest } = { colorId: null, ...toEvent(routine, slot) };
     const wanted = rest.extendedProperties.private;
-    if (wanted.plan !== ours.plan) {
+    // The first events were made without a `time`.
+    if (wanted.plan !== ours.plan || wanted.time !== (ours.time ?? AS_PLANNED)) {
       changes.push({ method: "PATCH", id: event.id, data: { ...rest, start, end } });
     } else if (wanted.missed !== ours.missed) {
       // Without the times, in case the user has moved it in the calendar.

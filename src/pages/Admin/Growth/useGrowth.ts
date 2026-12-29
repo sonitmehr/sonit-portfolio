@@ -4,6 +4,7 @@ import {
   arrayUnion,
   collection,
   deleteDoc,
+  deleteField,
   doc,
   onSnapshot,
   serverTimestamp,
@@ -12,7 +13,7 @@ import {
 } from 'firebase/firestore';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import app, { db } from '../../../lib/firebase';
-import { clock, type Plan, type Routine } from '../../../../functions/shared.mjs';
+import { clock, type Plan, type Routine, type Time } from '../../../../functions/shared.mjs';
 
 export interface Reminder {
   time: string;
@@ -44,6 +45,13 @@ export const saveSettings = (change: Settings) =>
 
 export const setMissed = (id: string, day: string, missed: boolean) =>
   updateDoc(routineDoc(id), { missed: missed ? arrayUnion(day) : arrayRemove(day) });
+
+/** Gives one day another time, or the planned one again. It then counts as done until unticked. */
+export const setTime = (id: string, day: string, time?: Time) =>
+  updateDoc(routineDoc(id), {
+    [`moved.${day}`]: time ?? deleteField(),
+    missed: arrayRemove(day),
+  });
 
 export const savePlans = (id: string | undefined, plans: Plan[]) =>
   id

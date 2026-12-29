@@ -6,8 +6,11 @@ import {
   findUnchecked,
   slots,
   type Routine,
+  type Slot,
+  type Time,
 } from '../../../../functions/shared.mjs';
 import { formatDate, formatSpan, nameOfDay } from './format';
+import SlotForm from './SlotForm';
 
 interface Props {
   routines: Routine[];
@@ -15,12 +18,23 @@ interface Props {
   now: string;
   saving: boolean;
   onMiss: (id: string, day: string, missed: boolean) => void;
+  /** Without a time, it goes back to the planned one. */
+  onMove: (id: string, day: string, time?: Time) => void;
   onConfirm: () => void;
 }
 
 /** Today's routines and those since the last check, ticked until the user unticks them. */
-export default function Checklist({ routines, checkedAt, now, saving, onMiss, onConfirm }: Props) {
+export default function Checklist({
+  routines,
+  checkedAt,
+  now,
+  saving,
+  onMiss,
+  onMove,
+  onConfirm,
+}: Props) {
   const [weeks, setWeeks] = useState(0);
+  const [editing, setEditing] = useState<Slot & { routine: Routine }>();
   const today = dayOf(now);
   const waiting = findUnchecked(routines, checkedAt, now).length > 0;
 
@@ -29,7 +43,7 @@ export default function Checklist({ routines, checkedAt, now, saving, onMiss, on
     const day = addDays(today, -back);
     const planned = routines
       .flatMap((routine) => slots(routine, day, day).map((slot) => ({ ...slot, routine })))
-      .sort((a, b) => a.plan.start.localeCompare(b.plan.start));
+      .sort((a, b) => a.start.localeCompare(b.start));
     // Far enough back for a Monday to show the weekend and Friday evening.
     const isNew = back <= 3 && planned.some(({ ends }) => ends > checkedAt);
     if (back === 0 || (planned.length > 0 && (isNew || back <= weeks * 7))) {
@@ -62,17 +76,28 @@ export default function Checklist({ routines, checkedAt, now, saving, onMiss, on
               {planned.map((slot) => {
                 const state = stateOf(slot);
                 return (
-                  <li key={slot.routine.id}>
-                    <label className={`rt-slot is-${state.name}`}>
+                  <li key={slot.routine.id} className={`rt-slot is-${state.name}`}>
+                    <label>
                       <input
                         type="checkbox"
                         checked={!slot.missed}
                         onChange={() => onMiss(slot.routine.id, day, !slot.missed)}
                       />
                       <span className="rt-slot-title">{slot.plan.title}</span>
-                      <span className="rt-slot-time">{formatSpan(slot.plan)}</span>
+                      <span className="rt-slot-time">
+                        {formatSpan(slot)}
+                        {slot.moved && ` instead of ${formatSpan(slot.plan)}`}
+                      </span>
                       <span className="rt-slot-state">{state.text}</span>
                     </label>
+                    <button
+                      type="button"
+                      className="ct-btn-ghost"
+                      onClick={() => setEditing(slot)}
+                      aria-label={`Edit ${slot.plan.title} on ${formatDate(day)}`}
+                    >
+                      Edit
+                    </button>
                   </li>
                 );
               })}
@@ -104,6 +129,13 @@ export default function Checklist({ routines, checkedAt, now, saving, onMiss, on
           Everything counts as done. Untick what you missed, then tap “Looks right” to skip the
           reminder.
         </p>
+      )}
+      {editing && (
+        <SlotForm
+          slot={editing}
+          onSave={(time) => onMove(editing.routine.id, editing.day, time)}
+          onClose={() => setEditing(undefined)}
+        />
       )}
     </section>
   );

@@ -49,6 +49,29 @@ test("a change never rewrites what already happened", () => {
   assert.equal(addPlan([], { ...later, start: "06:00" }, "2026-12-28T16:00")[0].from, "2026-12-29");
 });
 
+test("one day at another time, with the planned time still on record", () => {
+  const moved = { "2026-12-28": { start: "17:00", end: "18:00" } };
+  const routine = { ...gym(), moved };
+  const [sunday, monday] = slots(routine, "2026-12-27", "2026-12-28");
+  assert.deepEqual([sunday.start, sunday.ends, sunday.moved], ["06:00", "2026-12-27T07:00", false]);
+  assert.deepEqual([monday.start, monday.end, monday.ends, monday.moved], ["17:00", "18:00", "2026-12-28T18:00", true]);
+  assert.deepEqual([monday.plan.start, monday.plan.end], ["06:00", "07:00"]);
+  const late = { ...gym(), moved: { "2026-12-28": { start: "23:30", end: "00:30" } } };
+  assert.equal(slots(late, "2026-12-28", "2026-12-28")[0].ends, "2026-12-29T00:30");
+
+  // The 4 pm reminder doesn't ask about 5 pm. The next one does, also when the morning was checked.
+  assert.equal(findUnchecked([routine], "2026-12-28T08:00", "2026-12-28T16:00").length, 0);
+  assert.equal(daysOf(findUnchecked([routine], "2026-12-28T08:00", "2026-12-29T05:00")), "28");
+  assert.equal(sumUp(routine, "2026-12-28T16:00").planned, 7);
+  assert.equal(sumUp(routine, "2026-12-28T18:00").planned, 8);
+
+  // A change of the routine leaves the moved day alone, also when both times are still ahead.
+  const change = { title: "Gym", days: EVERY_DAY, start: "08:00", end: "09:00" };
+  const plans = addPlan(routine.plans, change, "2026-12-28T05:00", moved);
+  assert.equal(plans.at(-1).from, "2026-12-29");
+  assert.equal(slots({ plans, missed: [], moved }, "2026-12-28", "2026-12-28")[0].plan.start, "06:00");
+});
+
 test("only what is over and not unticked needs a check", () => {
   const read = { ...gym({ title: "Read", start: "21:00", end: "21:30" }), id: "read" };
   const names = (routines, checkedAt, now) =>
