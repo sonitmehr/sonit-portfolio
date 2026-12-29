@@ -354,10 +354,10 @@
 
 /* Blog */
 .rpg-blog { max-width: 1272px; margin: 0 auto; padding: 22px 16px 48px; }
-/* Horizontal timeline of posts, with the calendar button to its right. */
+/* Horizontal timeline of posts, with the buttons for the calendar and the credit cards to its right. */
 .rpg .rpg-htl-wrap { display: flex; align-items: center; gap: 8px; padding-right: max(16px, calc((100% - 1240px) / 2)); padding-left: max(0px, calc((100% - 1272px) / 2)); background: #0a0f1ecc; border-bottom: 1px solid var(--line); }
 .rpg .rpg-htl-wrap nav { flex: 1; min-width: 0; }
-.rpg .rpg-htl-wrap .rpg-btn { flex: none; }
+.rpg .rpg-htl-side { flex: none; display: grid; gap: 6px; padding: 5px 0; }
 /* The fade shows there is more to swipe to; the padding lets the last post clear it. */
 .rpg .rpg-htl { display: flex; padding: 14px 32px 10px 16px; mask-image: linear-gradient(to left, transparent, #000 32px); overflow-x: auto; scrollbar-width: thin; scrollbar-color: #5b6a94 transparent; scroll-snap-type: x proximity; scroll-padding: 0 16px; }
 .rpg .rpg-htl > li { position: relative; flex: 0 0 auto; scroll-snap-align: start; }
@@ -399,7 +399,9 @@
   .rpg .rpg-daytip-read { display: none; }
 }
 @media (max-width: 639px) {
-  .rpg .rpg-htl-wrap .rpg-btn { width: min-content; padding: 8px 10px; font-size: 0.8rem; line-height: 1.3; text-align: center; }
+  /* Room for two lines each, so the buttons are no higher than the timeline. */
+  .rpg .rpg-htl-side { width: 7rem; }
+  .rpg .rpg-htl-side .rpg-btn { padding: 5px 8px; font-size: 0.75rem; line-height: 1.3; text-align: center; }
   .rpg .rpg-months { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 13px; }
   .rpg .rpg-days { gap: 1px; }
 }

@@ -51,11 +51,19 @@ export async function fetchPortfolio(): Promise<Portfolio | null> {
   };
 }
 
-/** Published posts, newest first. */
+/** Published posts, newest first, and whether the credit cards page is on. */
 export async function fetchBlog() {
-  const snapshot = await getDocs(query(collection(db, 'blogPosts'), where('isPublic', '==', true)));
+  const [snapshot, cardsPage] = await Promise.all([
+    getDocs(query(collection(db, 'blogPosts'), where('isPublic', '==', true))),
+    // The blog works without it.
+    getDoc(doc(db, 'publicPages', 'credit-cards')).catch(() => undefined),
+  ]);
   const posts = snapshot.docs.map((d) => ({ ...d.data(), id: d.id }) as BlogPost);
-  return { posts: posts.sort((a, b) => b.date.localeCompare(a.date)) };
+  return {
+    posts: posts.sort((a, b) => b.date.localeCompare(a.date)),
+    // Like every page, it is on until the admin switches it off.
+    cardsOpen: cardsPage?.data()?.enabled !== false,
+  };
 }
 
 const publicGames = (...filters: QueryConstraint[]) =>

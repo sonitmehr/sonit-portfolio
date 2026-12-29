@@ -64,9 +64,21 @@ export default function BlogPage() {
         {posts.length > 0 && (
           <div className="rpg-htl-wrap">
             <Timeline posts={posts} />
-            <button type="button" className="rpg-btn" aria-haspopup="dialog" onClick={openCalendar}>
-              Calendar View
-            </button>
+            <div className="rpg-htl-side">
+              <button
+                type="button"
+                className="rpg-btn"
+                aria-haspopup="dialog"
+                onClick={openCalendar}
+              >
+                Calendar View
+              </button>
+              {data?.cardsOpen && (
+                <Link to="/credit-cards" className="rpg-btn">
+                  My Credit Card Collection
+                </Link>
+              )}
+            </div>
           </div>
         )}
 
