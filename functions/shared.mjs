@@ -111,12 +111,19 @@ export function findUnchecked(routines, checkedAt, now) {
 }
 
 /**
+ * Every time of a routine that is over, oldest first.
+ * @param {Routine} routine
+ * @param {string} now
+ */
+const listOver = (routine, now) => slots(routine, "", dayOf(now)).filter(({ ends }) => ends <= now);
+
+/**
  * How well a routine goes. Only counts what is over.
  * @param {Routine} routine
  * @param {string} now
  */
 export function sumUp(routine, now) {
-  const over = slots(routine, "", dayOf(now)).filter(({ ends }) => ends <= now);
+  const over = listOver(routine, now);
   const recent = over.filter(({ day }) => day > addDays(dayOf(now), -30));
   let streak = 0;
   let best = 0;
@@ -129,6 +136,27 @@ export function sumUp(routine, now) {
     best,
     planned: recent.length,
     done: recent.filter(({ missed }) => !missed).length,
+  };
+}
+
+/**
+ * How often a routine happened since its first day: in total, and in each month, newest first.
+ * Only counts what is over.
+ * @param {Routine} routine
+ * @param {string} now
+ */
+export function countDays(routine, now) {
+  const over = listOver(routine, now);
+  /** @param {string} period Such as "2026-12", or "" for all days. */
+  const count = (period) => {
+    const found = over.filter(({ day }) => day.startsWith(period));
+    return { planned: found.length, done: found.filter(({ missed }) => !missed).length };
+  };
+  const months = [...new Set(over.map(({ day }) => day.slice(0, 7)))].reverse();
+  return {
+    since: over[0]?.day,
+    ...count(""),
+    months: months.map((month) => ({ month, ...count(month) })),
   };
 }
 

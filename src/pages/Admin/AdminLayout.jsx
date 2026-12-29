@@ -1,27 +1,19 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Outlet, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import { PsnLoginNotice } from "./Gaming/PsnLogin";
 import { forgetKeys } from "./Growth/NetWorth/vault";
+import Icon from "./Icon";
+import { barItems, more, navItems } from "./navItems";
+import { useThemeColor } from "./useThemeColor";
+import "./material.css";
 import "./AdminLayout.css";
-
-const navItems = [
-  { path: "/admin/growth", label: "Growth", icon: "🌱" },
-  { path: "/admin/bucket-list", label: "Bucket List", icon: "🗺️" },
-  { path: "/admin/blog", label: "Blog", icon: "📝" },
-  { path: "/admin/gaming", label: "Gaming", icon: "🎮" },
-  { path: "/admin/stocks", label: "Stocks", icon: "📈" },
-  { path: "/admin/credit-cards", label: "Cards", icon: "💳" },
-  { path: "/expense-tracker", label: "Expenses", icon: "💸" },
-  { path: "/admin/public-pages", label: "Page Builder", icon: "🌐" },
-  { path: "/admin/settings", label: "Settings", icon: "⚙️" }
-];
 
 const AdminLayout = () => {
   const [collapsed, setCollapsed] = useState(false);
-  const { logout, user } = useAuth();
+  const { logout } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
+  const { pathname } = useLocation();
 
   // Lets "Add to Home Screen" make an app that opens on Growth and can get reminders. The
   // link is only on admin pages, so the public site never offers visitors the admin as an app.
@@ -33,7 +25,9 @@ const AdminLayout = () => {
     return () => link.remove();
   }, []);
 
-  const handleLogout = async () => {
+  useThemeColor();
+
+  const signOut = async () => {
     // After signing in again, Net worth asks for its passphrase.
     forgetKeys().catch((err) => console.warn("Could not lock net worth:", err));
     try {
@@ -44,107 +38,67 @@ const AdminLayout = () => {
     }
   };
 
-  // Find active item title for top bar
-  const activeNavItem = navItems.find(item => location.pathname.startsWith(item.path));
+  const current = [...navItems, more].find(({ path }) => pathname.startsWith(path));
+  const menuLabel = collapsed ? "Expand menu" : "Collapse menu";
 
   return (
-    <div className={`admin-wrapper ${collapsed ? "sidebar-collapsed" : ""}`}>
-      {/* Desktop Sidebar */}
-      <aside className={`admin-sidebar ${collapsed ? "collapsed" : ""}`}>
-        <div className="sidebar-header">
-          <div className="sidebar-brand">
-            <div className="brand-icon-shield">🛡️</div>
-            {!collapsed && (
-              <div className="brand-text">
-                <span className="brand-name">Sonit Admin</span>
-              </div>
-            )}
-          </div>
-          <button 
-            className="sidebar-toggle-btn"
+    <div className={`admin-wrapper md-page ${collapsed ? "is-collapsed" : ""}`}>
+      <aside className="admin-sidebar md">
+        <div className="admin-sidebar-head">
+          <button
+            type="button"
+            className="md-icon-btn"
             onClick={() => setCollapsed(!collapsed)}
-            title={collapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+            aria-label={menuLabel}
+            title={menuLabel}
           >
-            {collapsed ? "→" : "←"}
+            <Icon name="menu" />
           </button>
+          {!collapsed && <span>Sonit Admin</span>}
         </div>
-
-        <nav className="sidebar-nav">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              className={({ isActive }) => 
-                `sidebar-nav-item ${isActive ? "active" : ""}`
-              }
-              title={collapsed ? item.label : ""}
-            >
-              <span className="nav-item-icon">{item.icon}</span>
-              {!collapsed && <span className="nav-item-label">{item.label}</span>}
+        <nav aria-label="Admin pages">
+          {navItems.map(({ path, label, icon }) => (
+            <NavLink key={path} to={path} className="admin-nav-item md-hover">
+              <Icon name={icon} />
+              {label}
             </NavLink>
           ))}
         </nav>
-
-        <div className="sidebar-footer">
-          <a href="/" target="_blank" rel="noopener noreferrer" className="sidebar-action-btn">
-            <span>🌐</span>
-            {!collapsed && <span>View Public Site</span>}
-          </a>
-          <button onClick={handleLogout} className="sidebar-action-btn" style={{ color: "#ff6b6b" }}>
-            <span>🚪</span>
-            {!collapsed && <span>Sign Out</span>}
-          </button>
-        </div>
+        <button type="button" className="admin-nav-item md-hover" onClick={signOut}>
+          <Icon name="logout" />
+          Sign out
+        </button>
       </aside>
 
-      {/* Main Container */}
       <div className="admin-main">
-        {/* Top Sticky Bar */}
-        <header className="admin-topbar">
-          <div className="topbar-left">
-            <h1 className="topbar-page-title">
-              {activeNavItem ? `${activeNavItem.icon} ${activeNavItem.label}` : "Control Center"}
-            </h1>
-          </div>
-
-          <div className="topbar-right">
-            <a href="/" target="_blank" rel="noopener noreferrer" className="topbar-site-link">
-              <span>View Site ↗</span>
-            </a>
-          </div>
+        <header className="admin-topbar md">
+          <h1>{current?.label ?? "Admin"}</h1>
+          <a href="/" target="_blank" rel="noopener noreferrer" className="md-btn">
+            View site
+            <Icon name="newTab" />
+          </a>
         </header>
 
-        {/* Page Content Outlet */}
         <main className="admin-page-content">
           {/* The Gaming page has its own box about the PlayStation login. */}
-          {activeNavItem?.path !== "/admin/gaming" && <PsnLoginNotice />}
-          <Outlet />
+          {current?.path !== "/admin/gaming" && <PsnLoginNotice />}
+          <Outlet context={{ signOut }} />
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation */}
-      <nav className="admin-mobile-nav">
-        {navItems.slice(0, 5).map((item) => (
+      {/* Phones have this bar instead of the menu on the side. */}
+      <nav className="admin-bar md" aria-label="Admin pages">
+        {[...barItems, more].map((item) => (
           <NavLink
             key={item.path}
             to={item.path}
-            className={({ isActive }) => 
-              `mobile-nav-item ${isActive ? "active" : ""}`
-            }
+            // "More" stays lit on the pages that are reached through it.
+            className={`admin-nav-item ${item === more && !barItems.includes(current) ? "active" : ""}`}
           >
-            <span className="mobile-nav-icon">{item.icon}</span>
-            <span>{item.label}</span>
+            <Icon name={item.icon} />
+            {item.label}
           </NavLink>
         ))}
-        <NavLink
-          to="/admin/settings"
-          className={({ isActive }) => 
-            `mobile-nav-item ${isActive ? "active" : ""}`
-          }
-        >
-          <span className="mobile-nav-icon">⚙️</span>
-          <span>More</span>
-        </NavLink>
       </nav>
     </div>
   );

@@ -2,6 +2,8 @@ import { useState, type FormEvent } from 'react';
 import { CATEGORIES, categoryKind, categoryLabel, type CategoryId } from '../../expense/categories';
 import type { CategorySettings, OnlineTransaction } from '../../expense/types';
 import { groupBy, netOut } from '../../expense/totals';
+import { plural } from '../../utils';
+import { TextField } from '../Admin/fields';
 import { money, wholeMoney } from './format';
 
 const percent = new Intl.NumberFormat('en-IN', { style: 'percent', maximumFractionDigits: 1 });
@@ -74,11 +76,11 @@ export default function Spending({
     .slice(0, 12);
 
   return (
-    <section className="exp-card" aria-labelledby="exp-spending-title">
+    <section className="md-card" aria-labelledby="exp-spending-title">
       <div>
         <h2 id="exp-spending-title">Where your money goes</h2>
         {dates.length > 0 && (
-          <p className="exp-muted">
+          <p className="md-note">
             {txns.length} transactions from {shortDate(dates[0])} to {shortDate(dates.at(-1)!)}.
             Money moved between your own accounts and credit card bill payments are left out of
             spending.
@@ -86,76 +88,62 @@ export default function Spending({
         )}
       </div>
 
-      <div className="exp-tiles" role="list" aria-label="Totals">
-        <Tile label="Spent" value={spent} hint="Everything in the spending categories below" />
-        <Tile label="Invested" value={invested} hint="Stocks, mutual funds, digital gold" />
-        <Tile label="Money in" value={income} hint="Salary, interest, refunds, money received" />
-        <Tile
+      <dl className="md-numbers exp-totals">
+        <Total label="Spent" value={spent} hint="Everything in the spending categories below" />
+        <Total label="Invested" value={invested} hint="Stocks, mutual funds, digital gold" />
+        <Total label="Money in" value={income} hint="Salary, interest, refunds, money received" />
+        <Total
           label="Moved, not spent"
           value={moved}
           hint="Sent to your other accounts or to pay card bills"
         />
-      </div>
+      </dl>
 
       <div className="exp-split">
         <div>
           <h3>Spending by category</h3>
           {spendRows.length === 0 ? (
-            <p className="exp-muted">No spending in these statements.</p>
+            <p className="md-note">No spending in these statements.</p>
           ) : (
-            <ol className="exp-bars">
+            <ul className="md-list">
               {spendRows.map((r) => {
                 const share = spent > 0 ? r.total / spent : 0;
-                const detail = `${r.list.length} transaction${r.list.length === 1 ? '' : 's'} · ${shareText(share)} of spending`;
                 return (
                   <li key={r.category}>
                     <button
                       type="button"
-                      className="exp-bar-row"
+                      className="md-row md-hover exp-row"
                       onClick={() => onPickCategory(r.category)}
-                      aria-label={`${categoryLabel(r.category)}: ${money.format(r.total)}, ${detail}. Show these transactions.`}
                     >
-                      <span className="exp-bar-name">
-                        {categoryLabel(r.category)}
-                        <span className="exp-muted exp-small">{detail}</span>
-                      </span>
-                      <span className="exp-bar-track" aria-hidden="true">
-                        <span
-                          className="exp-bar"
-                          style={{ width: `${Math.max((r.total / max) * 100, 1)}%` }}
-                        />
-                      </span>
-                      <span className="exp-bar-value">{wholeMoney.format(r.total)}</span>
-                      <span className="exp-tip" aria-hidden="true">
-                        <strong>{money.format(r.total)}</strong>
-                        <span>{categoryLabel(r.category)}</span>
-                        <span>{detail}</span>
+                      <span className="md-row-title">{categoryLabel(r.category)}</span>
+                      <span>{wholeMoney.format(r.total)}</span>
+                      <progress className="md-progress" value={r.total} max={max} aria-hidden />
+                      <span className="md-note">
+                        {plural(r.list.length, 'transaction')} · {shareText(share)} of spending
                       </span>
                     </button>
                   </li>
                 );
               })}
-            </ol>
+            </ul>
           )}
-          <p className="exp-muted exp-small">Pick a category to see its transactions below.</p>
+          <p className="md-note">Pick a category to see its transactions below.</p>
 
           {notSpending.length > 0 && (
             <>
-              <h3>Not counted as spending</h3>
-              <ul className="exp-plain-list">
+              <h3 className="exp-more">Not counted as spending</h3>
+              <ul className="md-list">
                 {notSpending.map((r) => (
                   <li key={r.category}>
                     <button
                       type="button"
-                      className="exp-link"
+                      className="md-row md-hover exp-row"
                       onClick={() => onPickCategory(r.category)}
                     >
-                      {categoryLabel(r.category)}
+                      <span className="md-row-title">{categoryLabel(r.category)}</span>
+                      <span>{money.format(Math.abs(r.total))}</span>
+                      <span className="md-note">{plural(r.list.length, 'transaction')}</span>
                     </button>
-                    <span className="exp-muted exp-small">
-                      {r.list.length} transaction{r.list.length === 1 ? '' : 's'}
-                    </span>
-                    <span className="exp-num">{money.format(Math.abs(r.total))}</span>
                   </li>
                 ))}
               </ul>
@@ -166,7 +154,7 @@ export default function Spending({
         <div>
           <h3>Top places you paid</h3>
           {onSetMerchant && (
-            <p className="exp-muted exp-small">
+            <p className="md-note">
               Change a category here and every payment to that payee follows it.
             </p>
           )}
@@ -188,9 +176,7 @@ export default function Spending({
                     <tr key={p.merchant}>
                       <td>
                         {p.merchant}
-                        <span className="exp-muted exp-small exp-block">
-                          {p.list.length} payment{p.list.length === 1 ? '' : 's'}
-                        </span>
+                        <span className="exp-small">{plural(p.list.length, 'payment')}</span>
                       </td>
                       <td>
                         {onSetMerchant ? (
@@ -222,12 +208,12 @@ export default function Spending({
   );
 }
 
-function Tile({ label, value, hint }: { label: string; value: number; hint: string }) {
+function Total({ label, value, hint }: { label: string; value: number; hint: string }) {
   return (
-    <div className="exp-tile" role="listitem">
-      <span>{label}</span>
-      <strong>{wholeMoney.format(value)}</strong>
-      <span className="exp-small">{hint}</span>
+    <div>
+      <dt>{label}</dt>
+      <dd>{wholeMoney.format(value)}</dd>
+      <dd className="exp-small">{hint}</dd>
     </div>
   );
 }
@@ -284,21 +270,21 @@ function SelfNames({
     );
   };
   return (
-    <details className="exp-others">
+    <details className="md-more">
       <summary>Your names on statements ({names.length || 'none set'})</summary>
-      <form className="exp-filters" onSubmit={save}>
-        <label className="exp-grow">
-          Names banks print for you, separated by commas. A payment with one of these in it counts
-          as moving money between your own accounts.
-          <input
-            value={text}
-            placeholder="e.g. Priya Sharma, Priya Sh, Ms Priya"
-            onChange={(e) => setText(e.target.value)}
-          />
-        </label>
-        <button type="submit" className="exp-btn exp-btn-primary" disabled={disabled}>
-          Save names
-        </button>
+      <form className="md-form" onSubmit={save}>
+        <TextField
+          label="Names banks print for you"
+          value={text}
+          onChange={setText}
+          placeholder="Priya Sharma, Priya Sh, Ms Priya"
+          hint="Separate them with commas. A payment with one of these in it counts as moving money between your own accounts."
+        />
+        <div className="md-actions">
+          <button type="submit" className="md-btn is-tonal" disabled={disabled}>
+            Save names
+          </button>
+        </div>
       </form>
     </details>
   );

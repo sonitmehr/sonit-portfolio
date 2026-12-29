@@ -3,10 +3,11 @@ import { CATEGORIES, categoryLabel, type CategoryId } from '../../expense/catego
 import { onlineBudget } from '../../expense/online';
 import { currentMonth, monthOf, monthsOf, spendByCategory } from '../../expense/totals';
 import type { Budget as BudgetData, OnlineTransaction } from '../../expense/types';
+import { TextField } from '../Admin/fields';
 import { monthLabel, wholeMoney } from './format';
 
 const SPEND_CATEGORIES = CATEGORIES.filter((c) => c.kind === 'spend');
-/** From this share of the limit on, a category is shown as nearly used up. */
+/** From this share of the limit on, it says that only little is left. */
 const NEARLY = 0.9;
 
 type Limits = BudgetData['limits'];
@@ -16,14 +17,20 @@ type Load =
 const messageOf = (err: unknown) => (err instanceof Error ? err.message : String(err));
 const sum = (values: Iterable<number>) => [...values].reduce((s, v) => s + v, 0);
 
-/** "₹300 left", "₹500 over" or "all used". */
-function leftText(limit: number, spent: number) {
+const isOver = (limit: number, spent: number) => Math.round(spent) > limit;
+
+/** "₹3,000 left", "only ₹300 left", "₹500 over" or "all used". */
+function Left({ limit, spent }: { limit: number; spent: number }) {
   const left = Math.round(limit - spent);
-  if (left === 0) return 'all used';
-  return left > 0 ? `${wholeMoney.format(left)} left` : `${wholeMoney.format(-left)} over`;
+  if (left === 0) return <span>all used</span>;
+  if (left < 0) return <span className="exp-over">{wholeMoney.format(-left)} over</span>;
+  return (
+    <span>
+      {spent >= limit * NEARLY && 'only '}
+      {wholeMoney.format(left)} left
+    </span>
+  );
 }
-const tone = (limit: number, spent: number) =>
-  Math.round(spent) > limit ? 'over' : spent >= limit * NEARLY ? 'near' : 'ok';
 
 /** Average spending per finished month, rounded up to the next ₹100. */
 function suggestLimits(transactions: OnlineTransaction[]): Limits {
@@ -67,26 +74,26 @@ export default function Budget({
   const hasBudget = Object.keys(limits).length > 0;
 
   return (
-    <section className="exp-card" aria-labelledby="exp-budget-title">
-      <div className="exp-head">
+    <section className="md-card" aria-labelledby="exp-budget-title">
+      <div className="md-head">
         <h2 id="exp-budget-title">
           {month === 'all' ? 'Budget by month' : `Budget for ${monthLabel(month)}`}
         </h2>
         {hasBudget && !editing && (
-          <button type="button" className="exp-btn exp-btn-small" onClick={() => setEditing(true)}>
+          <button type="button" className="md-btn" onClick={() => setEditing(true)}>
             Edit budget
           </button>
         )}
       </div>
 
-      {load.kind === 'loading' && <p className="exp-muted">Loading your budget…</p>}
+      {load.kind === 'loading' && <p className="md-note">Loading your budget…</p>}
       {load.kind === 'error' && (
         <>
-          <div className="exp-banner exp-banner-error" role="alert">
+          <p className="md-message is-failed" role="alert">
             {load.message}
-          </div>
-          <div>
-            <button type="button" className="exp-btn" onClick={reload}>
+          </p>
+          <div className="md-actions">
+            <button type="button" className="md-btn" onClick={reload}>
               Try again
             </button>
           </div>
@@ -105,15 +112,11 @@ export default function Budget({
           />
         ) : !hasBudget ? (
           <>
-            <p className="exp-muted">
+            <p className="md-note">
               Set a monthly limit for each category. Your statements fill in what you spent.
             </p>
-            <div>
-              <button
-                type="button"
-                className="exp-btn exp-btn-primary"
-                onClick={() => setEditing(true)}
-              >
+            <div className="md-actions">
+              <button type="button" className="md-btn is-tonal" onClick={() => setEditing(true)}>
                 Set up a budget
               </button>
             </div>
@@ -158,62 +161,66 @@ function OneMonth({
   return (
     <>
       {month >= currentMonth() && (
-        <p className="exp-muted">
+        <p className="md-note">
           This month is still running. Most of its spending shows up when the statements arrive next
           month.
         </p>
       )}
-      <div className="exp-tiles" role="list" aria-label="Budget totals">
-        <div className="exp-tile" role="listitem">
-          <span>Budget</span>
-          <strong>{wholeMoney.format(total)}</strong>
+      <dl className="md-numbers">
+        <div>
+          <dt>Budget</dt>
+          <dd>{wholeMoney.format(total)}</dd>
         </div>
-        <div className="exp-tile" role="listitem">
-          <span>Spent</span>
-          <strong>{wholeMoney.format(totalSpent)}</strong>
+        <div>
+          <dt>Spent</dt>
+          <dd>{wholeMoney.format(totalSpent)}</dd>
         </div>
-        <div className="exp-tile" role="listitem">
-          <span>{left < 0 ? 'Over budget' : 'Left'}</span>
-          <strong className={left < 0 ? 'exp-out' : undefined}>
-            {wholeMoney.format(Math.abs(left))}
-          </strong>
+        <div>
+          <dt>{left < 0 ? 'Over budget' : 'Left'}</dt>
+          <dd className={left < 0 ? 'exp-over' : undefined}>{wholeMoney.format(Math.abs(left))}</dd>
         </div>
-      </div>
-      <ul className="exp-budget-rows">
+      </dl>
+      <ul className="md-list">
         {rows.map((r) => (
           <li key={r.id}>
-            <button type="button" className="exp-link" onClick={() => onPickCategory(r.id)}>
-              {categoryLabel(r.id)}
-            </button>
-            <span className={`exp-budget-left is-${tone(r.limit, r.spent)}`}>
-              {leftText(r.limit, r.spent)}
-            </span>
-            <span className="exp-meter" aria-hidden="true">
-              <span
-                className={`is-${tone(r.limit, r.spent)}`}
-                style={{ width: `${Math.min((r.spent / r.limit) * 100, 100)}%` }}
+            <button
+              type="button"
+              className="md-row md-hover exp-row"
+              onClick={() => onPickCategory(r.id)}
+            >
+              <span className="md-row-title">{categoryLabel(r.id)}</span>
+              <Left limit={r.limit} spent={r.spent} />
+              <progress
+                className={`md-progress ${isOver(r.limit, r.spent) ? 'is-over' : ''}`}
+                value={Math.min(r.spent, r.limit)}
+                max={r.limit}
+                aria-hidden
               />
-            </span>
-            <span className="exp-muted exp-small">
-              {wholeMoney.format(r.spent)} of {wholeMoney.format(r.limit)}
-            </span>
+              <span className="md-note">
+                {wholeMoney.format(r.spent)} of {wholeMoney.format(r.limit)}
+              </span>
+            </button>
           </li>
         ))}
       </ul>
       {noLimit.length > 0 && (
         <div>
           <h3>Spending without a limit</h3>
-          <ul className="exp-plain-list">
+          <p className="md-note">Counted in Spent above.</p>
+          <ul className="md-list">
             {noLimit.map(([id, amount]) => (
               <li key={id}>
-                <button type="button" className="exp-link" onClick={() => onPickCategory(id)}>
-                  {categoryLabel(id)}
+                <button
+                  type="button"
+                  className="md-row md-hover exp-row"
+                  onClick={() => onPickCategory(id)}
+                >
+                  <span className="md-row-title">{categoryLabel(id)}</span>
+                  <span>{wholeMoney.format(amount)}</span>
                 </button>
-                <span className="exp-num">{wholeMoney.format(amount)}</span>
               </li>
             ))}
           </ul>
-          <p className="exp-muted exp-small">Counted in Spent above.</p>
         </div>
       )}
     </>
@@ -253,9 +260,7 @@ function ByMonth({ limits, transactions }: { limits: Limits; transactions: Onlin
                 <td className="exp-num">{wholeMoney.format(total)}</td>
                 <td className="exp-num">{wholeMoney.format(spent)}</td>
                 <td className="exp-num">
-                  <span className={`exp-budget-left is-${tone(total, spent)}`}>
-                    {leftText(total, spent)}
-                  </span>
+                  <Left limit={total} spent={spent} />
                 </td>
               </tr>
             );
@@ -312,48 +317,45 @@ function BudgetForm({
   };
 
   return (
-    <form className="exp-budget-form" onSubmit={save}>
-      <p className="exp-muted">
+    <form className="md-form" onSubmit={save}>
+      <p className="md-note">
         Limits in rupees per month, used for every month. Leave a category empty for no limit.
         &ldquo;Fill from my spending&rdquo; puts your monthly average in the empty ones; lower any
         that include a one-off payment.
       </p>
       <div className="exp-budget-fields">
         {SPEND_CATEGORIES.map(({ id, label }) => (
-          <label key={id}>
-            {label}
-            <input
-              type="number"
-              inputMode="numeric"
-              min={0}
-              max={100000000}
-              step={1}
-              value={values[id] ?? ''}
-              placeholder={suggested[id] ? `about ${suggested[id]}` : 'No limit'}
-              onChange={(e) => setValues({ ...values, [id]: e.target.value })}
-            />
-          </label>
+          <TextField
+            key={id}
+            label={label}
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={100000000}
+            step={1}
+            value={values[id] ?? ''}
+            placeholder={suggested[id] ? `about ${suggested[id]}` : 'No limit'}
+            onChange={(value) => setValues({ ...values, [id]: value })}
+          />
         ))}
       </div>
-      <div className="exp-online">
-        <button type="submit" className="exp-btn exp-btn-primary" disabled={busy}>
+      <p aria-live="polite">Total {wholeMoney.format(total)} a month</p>
+      {failed && (
+        <p className="md-message is-failed" role="alert">
+          {failed}
+        </p>
+      )}
+      <div className="md-actions">
+        <button type="submit" className="md-btn is-filled" disabled={busy}>
           {busy ? 'Saving…' : 'Save budget'}
         </button>
-        <button type="button" className="exp-btn" disabled={busy} onClick={fill}>
+        <button type="button" className="md-btn" disabled={busy} onClick={fill}>
           Fill from my spending
         </button>
-        <button type="button" className="exp-btn" disabled={busy} onClick={onCancel}>
+        <button type="button" className="md-btn" disabled={busy} onClick={onCancel}>
           Cancel
         </button>
-        <span className="exp-muted" aria-live="polite">
-          Total {wholeMoney.format(total)} a month
-        </span>
       </div>
-      {failed && (
-        <div className="exp-banner exp-banner-error" role="alert">
-          {failed}
-        </div>
-      )}
     </form>
   );
 }

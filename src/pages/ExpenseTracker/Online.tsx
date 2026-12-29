@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { CategoryId } from '../../expense/categories';
 import { onlineCopy, sameCopy, toOnlineCopy } from '../../expense/online';
 import type { ExpenseState, OnlineCopy, OnlineTransaction } from '../../expense/types';
+import Loading from '../Admin/Loading';
 import { dateTime } from './format';
 import Budget from './Budget';
 import MonthPicker from './MonthPicker';
@@ -77,40 +78,40 @@ export function OnlineCard({ state }: { state: ExpenseState }) {
   }
 
   return (
-    <section className="exp-card">
+    <section className="md-card">
       <h2>View on the live site</h2>
-      <p className="exp-muted">
+      <p className="md-note">
         Saves the transactions and categories below to your live site&apos;s database, where only
         your admin login can read them. Passwords, PDFs, balances and full account or reference
         numbers stay on this computer.
       </p>
-      <div className="exp-online">
+      <div className="md-actions">
         <button
           type="button"
-          className="exp-btn exp-btn-primary"
+          className="md-btn is-filled"
           disabled={!!busy || online.kind !== 'ready' || upToDate}
           onClick={save}
         >
           {busy === 'save' ? 'Saving…' : 'Save online'}
         </button>
         {saved && (
-          <button type="button" className="exp-btn" disabled={!!busy} onClick={remove}>
+          <button type="button" className="md-btn" disabled={!!busy} onClick={remove}>
             {busy === 'remove' ? 'Removing…' : 'Remove online copy'}
           </button>
         )}
         {online.kind === 'error' && (
-          <button type="button" className="exp-btn" onClick={reload}>
+          <button type="button" className="md-btn" onClick={reload}>
             Try again
           </button>
         )}
-        <span className="exp-muted" role="status">
+        <span className="md-note" role="status">
           {status}
         </span>
       </div>
       {failed && (
-        <div className="exp-banner exp-banner-error" role="alert">
+        <p className="md-message is-failed" role="alert">
           {failed}
-        </div>
+        </p>
       )}
     </section>
   );
@@ -128,15 +129,15 @@ export function OnlineView() {
     document.getElementById('exp-transactions')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  if (online.kind === 'loading') return <p className="exp-muted">Loading…</p>;
+  if (online.kind === 'loading') return <Loading failed={false} />;
   if (online.kind === 'error') {
     return (
-      <div className="exp-page">
-        <div className="exp-banner exp-banner-error" role="alert">
+      <div className="md md-stack">
+        <p className="md-message is-failed" role="alert">
           {online.message}
-        </div>
-        <div>
-          <button type="button" className="exp-btn" onClick={reload}>
+        </p>
+        <div className="md-actions">
+          <button type="button" className="md-btn" onClick={reload}>
             Try again
           </button>
         </div>
@@ -146,9 +147,9 @@ export function OnlineView() {
   const { copy } = online;
   if (!copy) {
     return (
-      <section className="exp-card">
+      <section className="md md-card">
         <h2>Nothing saved online yet</h2>
-        <p className="exp-muted">
+        <p className="md-note">
           Statements are read on your own computer. Start it there with <code>npm run dev</code>,
           open <code>http://localhost:5173/expense-tracker</code>, scan your mail, then press
           &ldquo;Save online&rdquo;.
@@ -157,8 +158,8 @@ export function OnlineView() {
     );
   }
   return (
-    <div className="exp-page">
-      <p className="exp-intro">
+    <div className="md md-stack">
+      <p className="md-note">
         Saved from your computer on {dateTime(copy.savedAt)}. To scan new statements or change
         categories, open the tracker on your computer and save again. You can edit the budget here.
       </p>

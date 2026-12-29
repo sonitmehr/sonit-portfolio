@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { addPlan, dayOf, type Routine } from '../../../../functions/shared.mjs';
 import DayPicker from './DayPicker';
-import DeleteQuestion from './DeleteQuestion';
-import FormDialog from './FormDialog';
+import DeleteQuestion from '../DeleteQuestion';
+import FormDialog from '../FormDialog';
 import TimeFields from './TimeFields';
 import { deleteRoutine, savePlans } from './useGrowth';
 
@@ -54,7 +54,7 @@ export default function RoutineForm({ routine, now, save, onClose }: Props) {
     <FormDialog title={routine ? `Edit ${title}` : 'Add a routine'} onClose={onClose}>
       {(close) => (
         <form
-          className="ct-form"
+          className="md-form"
           onSubmit={(event) => {
             event.preventDefault();
             store(paused);
@@ -74,7 +74,7 @@ export default function RoutineForm({ routine, now, save, onClose }: Props) {
             </DeleteQuestion>
           ) : (
             <>
-              <div className="ct-field">
+              <div className="md-field">
                 <label htmlFor="rt-name">Name</label>
                 <input
                   id="rt-name"
@@ -88,35 +88,35 @@ export default function RoutineForm({ routine, now, save, onClose }: Props) {
                   required
                 />
               </div>
-              <div className="ct-field">
-                <span className="rt-label">Days</span>
+              <div>
+                <span className="md-label">Days</span>
                 <DayPicker label="Days" days={change.days} onChange={(d) => set({ days: d })} />
               </div>
               <TimeFields start={change.start} end={change.end} onChange={set} />
               {mistake ? (
-                <p className="rt-message is-failed" role="alert">
+                <p className="md-message is-failed" role="alert">
                   {mistake}
                 </p>
               ) : (
-                <p className="rt-note">
+                <p className="md-note">
                   {routine
                     ? `Changes apply from ${startDay}. Earlier days stay as they are.`
                     : `Starts ${startDay}.`}
                 </p>
               )}
-              <div className="ct-modal-actions">
+              <div className="md-dialog-actions">
                 {routine && (
-                  <div className="rt-more">
+                  <div className="md-dialog-more">
                     <button
                       type="button"
-                      className="ct-btn-danger"
+                      className="md-btn is-danger"
                       onClick={() => setDeleting(true)}
                     >
                       Delete
                     </button>
                     <button
                       type="button"
-                      className="ct-btn-ghost"
+                      className="md-btn"
                       disabled={Boolean(mistake)}
                       onClick={({ currentTarget: { form } }) => {
                         if (!form?.reportValidity()) return;
@@ -130,7 +130,7 @@ export default function RoutineForm({ routine, now, save, onClose }: Props) {
                 )}
                 <button
                   type="submit"
-                  className="ct-btn-primary"
+                  className="md-btn is-filled"
                   disabled={Boolean(mistake) || (routine && !isChanged)}
                 >
                   {routine ? 'Save' : 'Add routine'}

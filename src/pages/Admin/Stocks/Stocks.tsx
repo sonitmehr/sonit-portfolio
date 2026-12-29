@@ -3,13 +3,12 @@ import { dayOf, timeOf } from '../../../../functions/shared.mjs';
 import { CHECK_MINUTES, zoneOf } from '../../../../functions/stocks/rules.mjs';
 import { formatDate, formatTime } from '../Growth/format';
 import { useClock } from '../Growth/useGrowth';
-import { useTask } from '../Growth/useTask';
+import { useTask } from '../useTask';
+import Icon from '../Icon';
 import EmailCard from './EmailCard';
 import StockCard from './StockCard';
 import StockForm from './StockForm';
 import { refreshPrices, useStocks, type Price, type Stock } from './useStocks';
-import '../Growth/GrowthTracker.css';
-import '../Growth/Routines.css';
 import './Stocks.css';
 
 /** Stocks in their range first, then the ones closest to it. */
@@ -40,7 +39,7 @@ export default function Stocks() {
   const { busy, run, message } = useTask();
 
   if (!stocks || !email) {
-    return <div className="ct-loading">{problem ?? 'Loading your stocks...'}</div>;
+    return <p className="md md-note">{problem ?? 'Loading your stocks…'}</p>;
   }
 
   const { checkedAt, error, prices = {} } = watch;
@@ -51,34 +50,35 @@ export default function Stocks() {
     });
 
   return (
-    <div className="rt">
+    <div className="md md-stack">
       {problem && (
-        <p className="rt-message is-failed" role="alert">
+        <p className="md-message is-failed" role="alert">
           {problem}
         </p>
       )}
       {stocks.length ? (
-        <section className="st-list" aria-labelledby="st-title">
-          <div className="rt-section-head">
-            <h3 id="st-title">Stocks you want to buy</h3>
-            <button type="button" className="ct-add-btn" onClick={() => setEditing('new')}>
-              + Add stock
+        <section className="md-stack" aria-labelledby="st-title">
+          <div className="md-head">
+            <h2 id="st-title">Stocks you want to buy</h2>
+            <button type="button" className="md-btn" onClick={() => setEditing('new')}>
+              <Icon name="add" />
+              Add stock
             </button>
           </div>
-          <div className="st-checked">
-            <p className="rt-note">
+          <div className="md-head">
+            <p className="md-note">
               Checked every {CHECK_MINUTES} minutes while the market is open.{' '}
               {checkedAt
                 ? `Last time: ${formatDate(dayOf(checkedAt))}, ${formatTime(timeOf(checkedAt))}.`
                 : 'Not checked yet.'}
             </p>
-            <button type="button" className="ct-btn-ghost" disabled={busy} onClick={refresh}>
+            <button type="button" className="md-btn" disabled={busy} onClick={refresh}>
               {busy ? 'One moment…' : 'Refresh'}
             </button>
           </div>
-          {error && !busy && <p className="rt-message is-failed st-error">{error}</p>}
+          {error && !busy && <p className="md-message is-failed">{error}</p>}
           {!error && message}
-          <ul className="rt-routines">
+          <ul className="md-grid">
             {sortByDistance(stocks, prices).map((stock) => (
               <StockCard
                 key={stock.id}
@@ -91,15 +91,16 @@ export default function Stocks() {
           </ul>
         </section>
       ) : (
-        <div className="ct-empty">
-          <div className="ct-empty-icon">📈</div>
+        <div className="md-card">
           <p>
             Add a stock and the price you want to pay for it. You get an email when it comes into
             that range, and buy it yourself.
           </p>
-          <button type="button" className="ct-btn-primary" onClick={() => setEditing('new')}>
-            Add your first stock
-          </button>
+          <div className="md-actions">
+            <button type="button" className="md-btn is-filled" onClick={() => setEditing('new')}>
+              Add your first stock
+            </button>
+          </div>
         </div>
       )}
       <EmailCard email={email} />

@@ -1,221 +1,95 @@
-/* The Routines tab. Buttons, fields and the empty state come from GrowthTracker.css. */
-
-.rt,
-.rt-routines {
-  display: grid;
-  gap: 16px;
-}
-
-.rt-routines,
-.rt-day ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.rt :where(h3, h4, p) {
-  margin: 0;
-}
-
-.rt h3 {
-  font-size: 16px;
-  font-weight: 600;
-  color: #fff;
-}
-
-.rt-card {
-  display: grid;
-  align-content: start;
-  gap: 14px;
-  min-width: 0;
-  padding: 16px;
-  background: rgb(50, 50, 50);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 14px;
-}
-
-.rt-note {
-  font-size: 13px;
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.65);
-}
-
-.rt .ct-empty p {
-  color: rgba(255, 255, 255, 0.65);
-}
-
-.rt-message {
-  font-size: 14px;
-  line-height: 1.5;
-  color: #4ecdc4;
-}
-
-.rt-message.is-failed {
-  color: #ff8a8a;
-}
-
-.rt-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
-.rt-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.rt button {
-  min-height: 40px;
-}
+/* The Routines tab. Cards, buttons, fields and pop-ups come from ../material.css. */
 
 /* ── Checklist ── */
-.rt-day h4 {
-  margin-bottom: 6px;
-  font-size: 15px;
-  font-weight: 600;
-  color: #fff;
+.rt-day h3 {
+  font: var(--md-title-small);
 }
 
-.rt-day h4 span {
-  margin-left: 4px;
-  font-size: 13px;
-  font-weight: 400;
-  color: rgba(255, 255, 255, 0.65);
+.rt-day h3 span {
+  color: var(--md-on-surface-variant);
 }
 
 .rt-slot {
   display: flex;
   align-items: center;
-  padding-right: 8px;
-  background: rgba(255, 255, 255, 0.04);
-  border-radius: 10px;
 }
 
+.rt-slot .md-icon-btn {
+  margin-right: -12px;
+}
+
+/* A tick, a name above a time, and how it went. */
 .rt-slot label {
   display: grid;
   flex: 1;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  column-gap: 12px;
+  column-gap: 16px;
   min-width: 0;
-  min-height: 52px;
-  padding: 6px 12px;
+  min-height: 64px;
+  padding: 8px 0;
   cursor: pointer;
-}
-
-.rt-slot button {
-  padding: 0 12px;
-  font-size: 13px;
-}
-
-.rt-day li + li {
-  margin-top: 6px;
 }
 
 .rt-slot input {
   grid-row: 1 / 3;
-  width: 24px;
-  height: 24px;
-  margin: 0;
-  accent-color: #4ecdc4;
-  color-scheme: dark;
-  cursor: pointer;
 }
 
 .rt-slot-title {
   align-self: end;
-  font-size: 16px;
-  font-weight: 500;
-  color: #fff;
+  font: var(--md-body-large);
   overflow-wrap: anywhere;
 }
 
 .rt-slot-time {
   grid-column: 2;
   align-self: start;
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--md-on-surface-variant);
 }
 
 .rt-slot-state {
   grid-row: 1 / 3;
   grid-column: 3;
-  font-size: 13px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--md-on-surface-variant);
 }
 
-.is-done .rt-slot-state,
-.rt-checked {
-  color: #4ecdc4;
-}
-
+/* Only these two need a look. */
 .is-waiting .rt-slot-state {
-  color: #ffd93d;
+  color: var(--md-primary);
 }
 
 .is-missed .rt-slot-state {
-  color: #ff8a8a;
-}
-
-.is-missed .rt-slot-title {
-  color: rgba(255, 255, 255, 0.65);
-  text-decoration: line-through;
-}
-
-.rt-checked {
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.rt-saving {
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--md-error);
 }
 
 /* ── Routine cards ── */
-.rt-section-head,
-.rt-routine-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
+.rt-routine {
+  cursor: pointer;
+  /* It lights up by itself. Phones would put a blue flash on top, even over the pop-up. */
+  -webkit-tap-highlight-color: transparent;
 }
 
-.rt-section-head {
-  align-items: center;
-  margin: 6px 0 12px;
+/* The pencil has a click of its own, so only that lights up under the pointer. */
+li.rt-routine:has(.md-icon-btn:is(:hover, :active)) {
+  background-image: none;
 }
 
-.rt-routine-head h4 {
-  margin-bottom: 2px;
-  font-size: 16px;
-  font-weight: 600;
-  color: #fff;
+.rt-open {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
   overflow-wrap: anywhere;
-}
-
-.rt-tag {
-  display: inline-block;
-  margin-left: 8px;
-  padding: 2px 8px;
-  font-size: 12px;
-  font-weight: 500;
-  color: #ffd93d;
-  background: rgba(255, 217, 61, 0.12);
-  border-radius: 99px;
+  background: none;
+  border: 0;
+  cursor: pointer;
 }
 
 .rt-routine-body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14px 24px;
+  gap: 16px 24px;
 }
 
 .rt-history {
@@ -227,23 +101,24 @@
 }
 
 .rt-history span {
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--md-surface-container-highest);
+  border-radius: 2px;
 }
 
-.rt-history .is-done {
-  background: #4ecdc4;
+/* Softer than what can be tapped. */
+:is(.rt-history, .rt-month, .rt-key) .is-done {
+  background: color-mix(in srgb, var(--md-primary) 60%, transparent);
 }
 
 /* Hollow, so it differs in more than its colour. */
-.rt-history .is-missed {
+:is(.rt-history, .rt-month, .rt-key) .is-missed {
   background: none;
-  border: 2px solid #ff6b6b;
+  border: 2px solid var(--md-error);
 }
 
-.rt-history .is-planned {
+:is(.rt-history, .rt-month) .is-planned {
   background: none;
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  border: 1px solid var(--md-outline);
 }
 
 .rt-history .is-later {
@@ -253,237 +128,141 @@
 .rt-routine-body dl {
   display: grid;
   gap: 8px;
-  margin: 0;
 }
 
-.rt-routine-body dt {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.65);
+:is(.rt-routine-body, .rt-consistency) dt {
+  font: var(--md-body-small);
+  color: var(--md-on-surface-variant);
 }
 
-.rt-routine-body dd {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.2;
-  color: #fff;
+:is(.rt-routine-body, .rt-consistency) dd {
+  font: var(--md-title-medium);
 }
 
 .rt-routine-body small {
-  font-size: 13px;
-  font-weight: 400;
-  color: rgba(255, 255, 255, 0.65);
+  font: var(--md-body-medium);
+  color: var(--md-on-surface-variant);
 }
 
-/* ── Reminder and calendar ── */
-.rt-pair {
+/* ── All days of a routine, in a pop-up ── */
+.rt-consistency {
   display: grid;
-  gap: 16px;
+  gap: 20px;
 }
 
-.rt-when {
+.rt-total {
+  font: var(--md-title-large);
+}
+
+/* Material's "display medium". */
+.rt-total strong {
+  font: 400 45px/52px var(--md-font);
+}
+
+.rt-consistency dl {
+  display: flex;
+  gap: 32px;
+}
+
+.rt-key {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: var(--md-body-small);
+  color: var(--md-on-surface-variant);
+}
+
+.rt-key i {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+}
+
+.rt-key i:last-of-type {
+  margin-left: 10px;
+}
+
+/* Two next to each other, also on phones. */
+.rt-months {
   display: grid;
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 24px 20px;
 }
 
+.rt-months h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font: var(--md-title-small);
+}
+
+.rt-months h3 span {
+  font: var(--md-body-small);
+  color: var(--md-on-surface-variant);
+}
+
+.rt-month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  margin-top: 8px;
+  font: var(--md-body-small);
+  color: var(--md-outline);
+  text-align: center;
+}
+
+/* Browsers make "small" smaller still. */
+.rt-month small {
+  font: inherit;
+}
+
+.rt-month span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  line-height: 1; /* Less than the width, also with a border. Otherwise some rows get taller. */
+  border-radius: 4px;
+}
+
+.rt-month .is-done {
+  color: var(--md-surface);
+}
+
+.rt-month :is(.is-missed, .is-planned) {
+  color: var(--md-on-surface);
+}
+
+/* Thinner, so that two digits fit in. */
+.rt-month .is-missed {
+  border-width: 1.5px;
+}
+
+/* Room for three months next to each other. */
+.md-dialog:has(.rt-consistency) {
+  max-width: 560px;
+}
+
+/* The title and the X stay in view, however many months there are. */
+.md-dialog:has(.rt-consistency) > .md-head {
+  position: sticky;
+  top: -24px;
+  z-index: 1;
+  margin: -24px -24px 8px;
+  padding: 24px 24px 8px;
+  background: inherit;
+}
+
+/* ── Days of the week, and whether this device gets the reminder ── */
 .rt-days {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 5px;
+  gap: 4px;
 }
 
-.rt-days button {
-  min-width: 0;
-  min-height: 40px;
+.rt-days .md-chip {
   padding: 0;
-  font: inherit;
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.7);
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 8px;
-  cursor: pointer;
-}
-
-.rt-days button[aria-pressed='true'] {
-  font-weight: 600;
-  color: #000;
-  background: #4ecdc4;
-  border-color: #4ecdc4;
-}
-
-.rt-when input,
-.rt-setup input,
-.rt .ct-field input,
-.rt-dialog .ct-field input,
-.rt-dialog .ct-field textarea {
-  box-sizing: border-box;
-  min-width: 0;
-  min-height: 44px;
-  padding: 9px 12px;
-  font-family: inherit;
-  font-size: 16px; /* iPhones zoom into smaller fields. */
-  color: #fff;
-  color-scheme: dark;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 8px;
-}
-
-.rt-when input {
-  justify-self: start;
-}
-
-/* Safari gives date and time fields a width of their own. */
-.rt .ct-field input,
-.rt-dialog .ct-field input {
-  width: 100%;
 }
 
 .rt-switch {
   margin-right: auto;
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.65);
-}
-
-.rt-switch.is-on {
-  color: #4ecdc4;
-}
-
-.rt-tip {
-  padding: 10px 12px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: #f0f0f0;
-  background: rgba(255, 217, 61, 0.08);
-  border-left: 3px solid #ffd93d;
-  border-radius: 8px;
-}
-
-.rt-setup {
-  display: grid;
-  justify-items: start;
-  gap: 12px;
-}
-
-.rt-setup ol {
-  display: grid;
-  gap: 12px;
-  width: 100%;
-  margin: 0;
-  padding-left: 20px;
-  box-sizing: border-box;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.rt-setup a {
-  color: #66c0f4;
-  text-decoration: underline;
-}
-
-.rt-setup code {
-  display: block;
-  margin-top: 6px;
-  padding: 8px 10px;
-  font-size: 13px;
-  overflow-wrap: anywhere;
-  background: rgba(0, 0, 0, 0.3);
-  border-radius: 6px;
-  user-select: all;
-  -webkit-user-select: all;
-}
-
-.rt-setup input {
-  display: block;
-  width: 100%;
-  margin-top: 6px;
-}
-
-/* ── Form ── */
-.rt-dialog {
-  box-sizing: border-box;
-  margin: auto;
-  width: calc(100% - 28px);
-  max-width: 460px;
-  max-height: calc(100dvh - 32px);
-  padding: 22px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  font-family: 'Outfit', sans-serif;
-  color: #fff;
-  background: rgb(40, 40, 40);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 16px;
-}
-
-.rt-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.7);
-}
-
-.rt-dialog .ct-modal-header {
-  margin-bottom: 18px;
-}
-
-.rt-dialog .ct-modal-header h3 {
-  font-size: 17px;
-  overflow-wrap: anywhere;
-}
-
-.rt-dialog .ct-modal-close {
-  min-width: 40px;
-  min-height: 40px;
-}
-
-.rt .ct-field label,
-.rt-dialog .ct-field label,
-.rt-label {
-  font-size: 13px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.7);
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-.rt-times {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.rt-dialog .ct-btn-danger {
-  color: #ff8a8a;
-}
-
-.rt-dialog .ct-modal-actions {
-  flex-wrap: wrap;
-  padding-top: 14px;
-}
-
-.rt-dialog .ct-modal-actions button {
-  min-height: 42px;
-}
-
-.rt-more {
-  display: flex;
-  gap: 10px;
-  margin-right: auto;
-}
-
-.rt :focus-visible,
-.rt-dialog :focus-visible {
-  outline: 2px solid #ffd93d;
-  outline-offset: 2px;
-}
-
-@media (min-width: 800px) {
-  .rt-routines,
-  .rt-pair {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-/* The page behind the form stays where it is. */
-body:has(.rt-dialog[open]) {
-  overflow: hidden;
 }

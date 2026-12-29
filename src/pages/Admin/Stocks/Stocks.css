@@ -1,159 +1,96 @@
-/* Admin > Stocks. Cards, messages and the form come from Growth/Routines.css, buttons and
-   fields from Growth/GrowthTracker.css. */
-
-.st-list .ct-add-btn {
-  flex: none;
-}
-
-.st-checked {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.rt .st-error {
-  margin-bottom: 12px;
-}
-
-.st-card.is-inside {
-  border-color: #4ecdc4;
-}
+/* Admin > Stocks. Cards, buttons, fields and pop-ups come from ../material.css. */
 
 .st-price {
   display: grid;
   flex: none;
   justify-items: end;
-  gap: 2px;
-  font-size: 13px;
   font-variant-numeric: tabular-nums;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--md-on-surface-variant);
 }
 
 .st-price strong {
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.2;
-  color: #fff;
+  font: var(--md-title-medium);
+  color: var(--md-on-surface);
 }
 
 .st-price .is-up {
-  color: #4ecdc4;
+  color: var(--md-tertiary);
 }
 
 .st-price .is-down {
-  color: #ff8a8a;
+  color: var(--md-error);
 }
 
 .st-state {
-  margin-bottom: 2px;
-  font-size: 15px;
-  font-weight: 500;
-  color: #fff;
+  font: var(--md-body-large);
 }
 
 .is-inside .st-state {
-  color: #4ecdc4;
-}
-
-.is-below .st-state {
-  color: #ffd93d;
+  color: var(--md-primary);
 }
 
 .st-note {
-  font-size: 14px;
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.8);
   white-space: pre-line;
-  overflow-wrap: anywhere;
 }
 
 /* Cards in a row are equally tall, so their buttons line up at the bottom. */
 .st-card {
   align-content: stretch;
-  grid-auto-rows: auto;
 }
 
-.st-card .rt-actions {
+.st-card .md-actions {
   align-self: end;
-}
-
-.st-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  box-sizing: border-box;
-  text-decoration: none;
-}
-
-/* A long address. */
-.st-email .rt-note {
-  overflow-wrap: anywhere;
 }
 
 /* ── Form ── */
 .st-search {
   display: flex;
-  gap: 10px;
+  align-items: center;
+  gap: 12px;
 }
 
-.st-search input {
+.st-search .md-field {
   flex: 1;
 }
 
-.st-dialog .ct-field textarea {
-  font-size: 16px; /* iPhones zoom into smaller fields. */
-  color-scheme: dark;
-}
-
-.st-dialog .rt-message,
-.st-dialog .rt-note {
-  margin: 0;
-}
-
+/* Rows as wide as the pop-up. */
 .st-found {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  margin-inline: -24px;
 }
 
 .st-found button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
   width: 100%;
-  min-height: 52px;
-  padding: 8px 12px;
-  font: inherit;
-  font-size: 15px;
-  text-align: left;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 10px;
+  min-height: 56px;
+  padding: 8px 24px;
+  font: var(--md-body-large);
+  text-align: start;
+  color: var(--md-on-surface);
+  background: none;
+  border: 0;
   cursor: pointer;
 }
 
-.st-found button:hover:not(:disabled) {
-  border-color: rgba(255, 255, 255, 0.4);
+.st-found button:disabled {
+  color: var(--md-on-surface-variant);
+  cursor: default;
 }
 
-.st-found button:disabled {
-  opacity: 0.6;
-  cursor: default;
+/* Long names wrap, so the price stays inside the pop-up. */
+.st-found span {
+  overflow-wrap: anywhere;
 }
 
 .st-found small {
   display: block;
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.65);
+  font: var(--md-body-medium);
+  color: var(--md-on-surface-variant);
 }
 
 .st-found strong {
   flex: none;
-  font-weight: 600;
+  font: var(--md-body-large);
 }

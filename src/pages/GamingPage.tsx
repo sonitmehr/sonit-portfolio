@@ -9,7 +9,7 @@ import { plural } from '../utils';
 
 const MyVillage = lazy(() => import('../gaming/MyVillage'));
 
-// Used until the admin saves this page in Admin > Public Pages.
+// Used until the admin saves this page in Admin > Page builder.
 const DEFAULTS = {
   title: 'Gaming Showcase & Trophies',
   seoDescription:

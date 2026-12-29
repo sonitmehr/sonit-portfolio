@@ -19,7 +19,7 @@ export function useTask() {
 
   const message = result && (
     <p
-      className={`rt-message ${result.failed ? 'is-failed' : ''}`}
+      className={`md-message ${result.failed ? 'is-failed' : ''}`}
       role={result.failed ? 'alert' : 'status'}
     >
       {result.text}

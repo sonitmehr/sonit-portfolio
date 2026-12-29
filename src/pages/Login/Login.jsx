@@ -1,134 +1,92 @@
-import React, { useState } from "react";
-import { useNavigate, useLocation, Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
+import { TextField } from "../Admin/fields";
+import { useThemeColor } from "../Admin/useThemeColor";
+import "../Admin/material.css";
 import "./Login.css";
+
+const WRONG = "The email or password is wrong.";
+const ERRORS = {
+  "auth/invalid-credential": WRONG,
+  "auth/user-not-found": WRONG,
+  "auth/wrong-password": WRONG,
+  "auth/invalid-email": WRONG,
+  "auth/too-many-requests": "Too many failed attempts. Please try again later.",
+};
 
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-
+  const [busy, setBusy] = useState(false);
   const { login, enableDemoMode } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
+  const { state } = useLocation();
+  useThemeColor();
 
-  const from = location.state?.from?.pathname || "/admin";
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!email || !password) {
-      setError("Please fill in both email and password.");
-      return;
-    }
-
+  const signIn = async (event) => {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
     try {
-      setError("");
-      setLoading(true);
-      const loginResult = await login(email, password);
-      
-      if (!loginResult.isAdmin) {
-        setError("Unauthorized: This account does not have administrator privileges.");
-        setLoading(false);
+      const { isAdmin } = await login(email, password);
+      if (isAdmin) {
+        // Back to the page that asked for it.
+        navigate(state?.from?.pathname || "/admin", { replace: true });
         return;
       }
-
-      navigate(from, { replace: true });
+      setError("This account can’t open the admin.");
     } catch (err) {
       console.error("Login error:", err);
-      if (err.code === "auth/invalid-credential" || err.code === "auth/user-not-found" || err.code === "auth/wrong-password") {
-        setError("Invalid email or password.");
-      } else if (err.code === "auth/too-many-requests") {
-        setError("Too many failed attempts. Please try again later.");
-      } else {
-        setError(err.message || "Failed to sign in. Please verify your credentials.");
-      }
-      setLoading(false);
+      setError(ERRORS[err.code] ?? "Couldn’t sign in. Please check your connection and try again.");
     }
+    setBusy(false);
   };
 
   return (
-    <div className="login-container">
-      <div className="login-card">
-        <div className="login-header">
-          <div className="login-icon-badge">🔒</div>
-          <h1 className="login-title">Control Gateway</h1>
-          <p className="login-subtitle">Authenticate to access personal dashboard</p>
-        </div>
-
-        {error && <div className="login-error">{error}</div>}
-
-        <form className="login-form" onSubmit={handleSubmit}>
-          <div className="login-field-group">
-            <label className="login-label" htmlFor="email">Email</label>
-            <input
-              id="email"
-              type="email"
-              className="login-input"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@domain.com"
-              autoComplete="email"
-              required
-            />
-          </div>
-
-          <div className="login-field-group">
-            <label className="login-label" htmlFor="password">Password</label>
-            <input
-              id="password"
-              type="password"
-              className="login-input"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••••••"
-              autoComplete="current-password"
-              required
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="login-submit-btn"
-            disabled={loading}
-          >
-            {loading ? <div className="login-spinner" /> : "Sign In"}
+    <main className="md md-page md-center">
+      <div className="md-card login">
+        <h1>Sign in</h1>
+        <form className="md-form" onSubmit={signIn}>
+          <TextField
+            id="email"
+            label="Email"
+            type="email"
+            value={email}
+            onChange={setEmail}
+            autoComplete="email"
+            required
+          />
+          <TextField
+            id="password"
+            label="Password"
+            type="password"
+            value={password}
+            onChange={setPassword}
+            autoComplete="current-password"
+            required
+          />
+          {error && <p className="md-message is-failed" role="alert">{error}</p>}
+          <button type="submit" className="md-btn is-filled" disabled={busy}>
+            {busy ? "Signing in…" : "Sign in"}
           </button>
-
           {import.meta.env.DEV && (
             <button
               type="button"
+              className="md-btn"
               onClick={() => {
                 enableDemoMode();
                 navigate("/admin");
               }}
-              style={{
-                marginTop: "12px",
-                width: "100%",
-                padding: "12px",
-                background: "rgba(255, 255, 255, 0.06)",
-                border: "1px dashed rgba(255, 255, 255, 0.2)",
-                borderRadius: "12px",
-                color: "rgba(255, 255, 255, 0.8)",
-                fontSize: "13px",
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: "8px"
-              }}
             >
-              <span>⚡</span>
-              <span>Preview Admin UI (Local Dev Mode)</span>
+              Preview without signing in
             </button>
           )}
         </form>
-
-        <div className="login-back-link">
-          <Link to="/">← Return to Portfolio</Link>
-        </div>
+        <Link to="/" className="md-btn">Back to the site</Link>
       </div>
-    </div>
+    </main>
   );
 };
 

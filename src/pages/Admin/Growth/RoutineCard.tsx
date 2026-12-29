@@ -1,11 +1,6 @@
-import {
-  addDays,
-  dayOf,
-  slots,
-  sumUp,
-  weekdayOf,
-  type Routine,
-} from '../../../../functions/shared.mjs';
+import { addDays, dayOf, sumUp, weekdayOf, type Routine } from '../../../../functions/shared.mjs';
+import Icon from '../Icon';
+import { listDays } from './days';
 import { formatDate, formatDays, formatSpan } from './format';
 
 const WEEKS = 12;
@@ -14,15 +9,7 @@ const WEEKS = 12;
 function History({ routine, now }: { routine: Routine; now: string }) {
   const today = dayOf(now);
   const monday = addDays(today, -((weekdayOf(today) + 6) % 7));
-  const first = addDays(monday, -7 * (WEEKS - 1));
-  const planned = new Map(slots(routine, first, today).map((slot) => [slot.day, slot]));
-
-  const squares = Array.from({ length: WEEKS * 7 }, (_, i) => {
-    const day = addDays(first, i);
-    const slot = planned.get(day);
-    const state = !slot ? 'free' : slot.missed ? 'missed' : slot.ends > now ? 'planned' : 'done';
-    return { day, state: day > today ? 'later' : state };
-  });
+  const squares = listDays(routine, addDays(monday, -7 * (WEEKS - 1)), WEEKS * 7, now);
   const count = (state: string) => squares.filter((square) => square.state === state).length;
 
   return (
@@ -47,35 +34,43 @@ function History({ routine, now }: { routine: Routine; now: string }) {
 interface Props {
   routine: Routine;
   now: string;
+  /** Shows all its days. */
+  onOpen: () => void;
   onEdit: () => void;
 }
 
-export default function RoutineCard({ routine, now, onEdit }: Props) {
+export default function RoutineCard({ routine, now, onOpen, onEdit }: Props) {
   // The newest plan, even if it only starts tomorrow.
   const plan = routine.plans[routine.plans.length - 1];
   const { streak, best, done, planned } = sumUp(routine, now);
   const startsTomorrow = plan.from > dayOf(now) && !plan.paused;
 
   return (
-    <li className="rt-card">
-      <div className="rt-routine-head">
+    <li className="md-card md-hover rt-routine" onClick={onOpen}>
+      <div className="md-head">
         <div>
-          <h4>
-            {plan.title}
-            {plan.paused && <span className="rt-tag">Paused</span>}
-          </h4>
-          <p className="rt-note">
+          <h3>
+            {/* Its clicks reach the card. This way, keyboards and screen readers can open it too. */}
+            <button type="button" className="rt-open" aria-haspopup="dialog">
+              {plan.title}
+            </button>
+          </h3>
+          <p className="md-note">
+            {plan.paused && 'Paused. '}
             {formatDays(plan.days)}, {formatSpan(plan)}
             {startsTomorrow && ' (from tomorrow)'}
           </p>
         </div>
         <button
           type="button"
-          className="ct-btn-ghost"
-          onClick={onEdit}
+          className="md-icon-btn"
+          onClick={(event) => {
+            event.stopPropagation();
+            onEdit();
+          }}
           aria-label={`Edit ${plan.title}`}
         >
-          Edit
+          <Icon name="edit" />
         </button>
       </div>
       <div className="rt-routine-body">

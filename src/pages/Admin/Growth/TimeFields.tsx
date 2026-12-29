@@ -7,8 +7,8 @@ interface Props extends Time {
 /** From when to when. */
 export default function TimeFields({ start, end, onChange }: Props) {
   return (
-    <div className="rt-times">
-      <div className="ct-field">
+    <div className="md-pair">
+      <div className="md-field">
         <label htmlFor="rt-start">From</label>
         <input
           id="rt-start"
@@ -18,7 +18,7 @@ export default function TimeFields({ start, end, onChange }: Props) {
           required
         />
       </div>
-      <div className="ct-field">
+      <div className="md-field">
         <label htmlFor="rt-end">To{end && end < start && ' (next day)'}</label>
         <input
           id="rt-end"

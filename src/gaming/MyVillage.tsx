@@ -174,7 +174,7 @@ interface Props {
   onRefresh: () => Promise<void>;
 }
 
-/** Pop-up with the Clash of Clans village, stored by "Sync CoC" in the admin. */
+/** Pop-up with the Clash of Clans village, stored by "Sync Clash of Clans" in the admin. */
 export default function MyVillage({ village, onClose, onRefresh }: Props) {
   const [shown, setShown] = useState(0);
   const [refreshing, setRefreshing] = useState(false);

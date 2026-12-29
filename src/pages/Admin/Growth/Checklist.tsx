@@ -9,6 +9,7 @@ import {
   type Slot,
   type Time,
 } from '../../../../functions/shared.mjs';
+import Icon from '../Icon';
 import { formatDate, formatSpan, nameOfDay } from './format';
 import SlotForm from './SlotForm';
 
@@ -61,16 +62,16 @@ export default function Checklist({
   };
 
   return (
-    <section className="rt-card" aria-labelledby="rt-check-title">
-      <h3 id="rt-check-title" className="rt-sr">
+    <section className="md-card" aria-labelledby="rt-check-title">
+      <h2 id="rt-check-title" className="md-sr">
         Your days
-      </h3>
+      </h2>
       {days.map(({ day, planned }) => (
         <div key={day} className="rt-day">
-          <h4>
+          <h3>
             {nameOfDay(day, today) ?? formatDate(day)}
             {nameOfDay(day, today) && <span> {formatDate(day)}</span>}
-          </h4>
+          </h3>
           {planned.length ? (
             <ul>
               {planned.map((slot) => {
@@ -92,40 +93,40 @@ export default function Checklist({
                     </label>
                     <button
                       type="button"
-                      className="ct-btn-ghost"
+                      className="md-icon-btn"
                       onClick={() => setEditing(slot)}
                       aria-label={`Edit ${slot.plan.title} on ${formatDate(day)}`}
                     >
-                      Edit
+                      <Icon name="edit" />
                     </button>
                   </li>
                 );
               })}
             </ul>
           ) : (
-            <p className="rt-note">Nothing planned today.</p>
+            <p className="md-note">Nothing planned today.</p>
           )}
         </div>
       ))}
-      <div className="rt-actions">
+      <div className="md-actions">
         {waiting ? (
-          <button type="button" className="ct-btn-primary" onClick={onConfirm}>
+          <button type="button" className="md-btn is-filled" onClick={onConfirm}>
             Looks right
           </button>
         ) : (
-          <p className="rt-checked">✓ All checked</p>
+          <p className="md-note">All checked</p>
         )}
         {hasEarlier && (
-          <button type="button" className="ct-btn-ghost" onClick={() => setWeeks(weeks + 1)}>
+          <button type="button" className="md-btn" onClick={() => setWeeks(weeks + 1)}>
             Earlier days
           </button>
         )}
-        <span className="rt-saving" role="status">
+        <span className="md-note" role="status">
           {saving && 'Saving…'}
         </span>
       </div>
       {waiting && (
-        <p className="rt-note">
+        <p className="md-note">
           Everything counts as done. Untick what you missed, then tap “Looks right” to skip the
           reminder.
         </p>

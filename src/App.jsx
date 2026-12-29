@@ -22,6 +22,7 @@ const AuthProvider = page(() =>
 const Login = page(() => import("./pages/Login/Login"));
 const TopicPage = page(() => import("./pages/Public/TopicPage/TopicPage"));
 const AdminLayout = page(() => import("./pages/Admin/AdminLayout"));
+const MorePage = page(() => import("./pages/Admin/MorePage"));
 const BucketList = page(() => import("./pages/Admin/BucketList/BucketList"));
 const BlogAdmin = page(() => import("./pages/Admin/Blog/BlogAdmin"));
 const SiteSettings = page(() => import("./pages/Admin/Settings/SiteSettings"));
@@ -92,6 +93,7 @@ function App() {
             <Route path="credit-cards" element={<CreditCardTracker />} />
             <Route path="public-pages" element={<PublicPageBuilder />} />
             <Route path="settings" element={<SiteSettings />} />
+            <Route path="more" element={<MorePage />} />
           </Route>
           </Route>
 

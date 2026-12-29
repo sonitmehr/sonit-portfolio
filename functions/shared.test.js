@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { addPlan, clock, findUnchecked, slots, sumUp } = require("./shared.mjs");
+const { addPlan, clock, countDays, findUnchecked, slots, sumUp } = require("./shared.mjs");
 const { findDue, writeReminder } = require("./reminder");
 
 const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
@@ -94,6 +94,39 @@ test("streaks count only what is over", () => {
   assert.deepEqual(sumUp(gym({}, ["2026-12-28"]), "2026-12-28T16:00"), { streak: 0, best: 7, planned: 8, done: 7 });
   assert.deepEqual(sumUp(gym({ from: "2026-12-29" }), "2026-12-28T16:00"), { streak: 0, best: 0, planned: 0, done: 0 });
   assert.equal(sumUp(gym({ from: "2026-01-01" }), "2026-12-28T16:00").planned, 30);
+});
+
+test("all days since the first one are counted, in total and per month", () => {
+  const weekdays = gym({ from: "2026-10-18", days: [1, 2, 3, 4, 5] }, ["2026-10-27", "2026-12-07", "2026-12-28"]);
+  assert.deepEqual(countDays(weekdays, "2026-12-28T16:00"), {
+    since: "2026-10-19", // It was added on a Sunday.
+    planned: 51,
+    done: 48,
+    months: [
+      { month: "2026-12", planned: 20, done: 18 },
+      { month: "2026-11", planned: 21, done: 21 },
+      { month: "2026-10", planned: 10, done: 9 },
+    ],
+  });
+  // Today only counts once it is over, also when it was missed or moved to a later time.
+  assert.equal(countDays(weekdays, "2026-12-28T06:59").planned, 50);
+  const moved = { "2026-12-28": { start: "17:00", end: "18:00" } };
+  assert.equal(countDays({ ...gym(), moved }, "2026-12-28T16:00").done, 7);
+  assert.equal(countDays({ ...gym(), moved }, "2026-12-28T18:00").done, 8);
+
+  // A break isn't counted, and a month without anything in it is left out.
+  const [plan] = gym({ from: "2026-09-29" }).plans;
+  const plans = [plan, { ...plan, from: "2026-10-02", paused: true }, { ...plan, from: "2026-12-27" }];
+  assert.deepEqual(countDays({ id: "gym", plans, missed: ["2026-10-20"] }, "2026-12-28T16:00").months, [
+    { month: "2026-12", planned: 2, done: 2 },
+    { month: "2026-10", planned: 1, done: 1 },
+    { month: "2026-09", planned: 2, done: 2 },
+  ]);
+  // A night belongs to the day it starts on.
+  const sleep = gym({ from: "2026-11-30", start: "22:30", end: "06:00" });
+  assert.deepEqual(countDays(sleep, "2026-12-01T07:00").months, [{ month: "2026-11", planned: 1, done: 1 }]);
+  // Nothing is over yet.
+  assert.deepEqual(countDays(gym({ from: "2026-12-29" }), "2026-12-28T16:00"), { since: undefined, planned: 0, done: 0, months: [] });
 });
 
 test("the reminder is due on its days, for an hour from its time", () => {

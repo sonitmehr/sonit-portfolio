@@ -1,3 +1,4 @@
+import { SelectField } from '../Admin/fields';
 import { monthLabel } from './format';
 
 export default function MonthPicker({
@@ -10,21 +11,16 @@ export default function MonthPicker({
   onChange: (month: string) => void;
 }) {
   return (
-    <div className="exp-card exp-month">
-      <label>
-        Month
-        <select value={month} onChange={(e) => onChange(e.target.value)}>
-          {months.map((m) => (
-            <option key={m} value={m}>
-              {monthLabel(m)}
-            </option>
-          ))}
-          <option value="all">All months</option>
-        </select>
-      </label>
-      <p className="exp-muted">
-        Sets the month for the budget, spending and transactions. A month fills in once its
-        statements arrive, usually early the next month.
+    <div className="exp-month">
+      <SelectField
+        label="Month"
+        value={month}
+        onChange={onChange}
+        options={[...months.map((m) => [m, monthLabel(m)] as const), ['all', 'All months']]}
+      />
+      <p className="md-note">
+        For the budget, spending and transactions. A month fills in once its statements arrive,
+        usually early the next month.
       </p>
     </div>
   );

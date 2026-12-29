@@ -1,0 +1,772 @@
+/* Material Design 3 for the admin: its colours, its text sizes and the parts that pages are made
+   of. They work inside an element with the class "md". Values from m3.material.io. */
+
+/* Roboto (SIL Open Font License), from the npm package @fontsource-variable/roboto. */
+@font-face {
+  font-family: Roboto;
+  src: url('../../assets/fonts/roboto.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Loaded only when a page has one of these characters, such as ₹. */
+@font-face {
+  font-family: Roboto;
+  src: url('../../assets/fonts/roboto-ext.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+100-2AF, U+1E00-1EFF, U+20A0-20C0;
+}
+
+:root {
+  /* The dark scheme that Material makes from the site's gold (#e0bd6e), on plain grey. */
+  --md-primary: #e7c26c;
+  --md-on-primary: #3f2e00;
+  --md-secondary-container: #4f4631;
+  --md-on-secondary-container: #f0e1c5;
+  --md-tertiary: #afcfab;
+  --md-error: #ffb4ab;
+  --md-surface: #131313;
+  --md-surface-container-low: #1b1b1b;
+  --md-surface-container: #1f1f1f;
+  --md-surface-container-high: #2a2a2a;
+  --md-surface-container-highest: #353535;
+  --md-on-surface: #e2e2e2;
+  --md-on-surface-variant: #c6c6c6;
+  --md-outline: #919191;
+  --md-outline-variant: #474747;
+
+  --md-font: Roboto, system-ui, sans-serif;
+  --md-headline-small: 400 24px/32px var(--md-font);
+  --md-title-large: 400 22px/28px var(--md-font);
+  --md-title-medium: 500 16px/24px var(--md-font);
+  --md-title-small: 500 14px/20px var(--md-font);
+  --md-body-large: 400 16px/24px var(--md-font);
+  --md-body-medium: 400 14px/20px var(--md-font);
+  --md-body-small: 400 12px/16px var(--md-font);
+  --md-label-large: 500 14px/20px var(--md-font);
+  --md-label-medium: 500 12px/16px var(--md-font);
+}
+
+/* A whole page. Also for scroll bars, date pickers and what shows when a phone scrolls past the end. */
+:root:has(.md-page) {
+  color-scheme: dark;
+}
+
+body:has(.md-page) {
+  background: var(--md-surface);
+}
+
+.md {
+  font: var(--md-body-medium);
+  color: var(--md-on-surface);
+  /* iPhones otherwise enlarge some of the text when held sideways. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* main.css sets a font on every element, so inheritance is restored here. */
+.md * {
+  font-family: inherit;
+}
+
+.md :is(h2, h3) {
+  font: var(--md-title-medium);
+}
+
+/* Long names and addresses don't stick out. */
+.md :is(h2, h3, p) {
+  overflow-wrap: anywhere;
+}
+
+.md ul {
+  list-style: none;
+}
+
+.md-link,
+.md-steps a {
+  color: var(--md-primary);
+  text-decoration: underline;
+}
+
+:is(.md, .md *):focus-visible {
+  outline: 2px solid var(--md-primary);
+  outline-offset: 2px;
+}
+
+.md-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
+/* For screen readers only. */
+.md-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ── Layout. Nothing in these gets wider than they are, which would push a page off the screen. ── */
+.md-stack,
+.md-grid,
+.md-card,
+.md-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+/* Next to each other where there is room. */
+@media (min-width: 800px) {
+  .md-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* On a wide screen, what belongs together stays close together. */
+.md-narrow {
+  max-width: 720px;
+}
+
+/* Fills the screen, with what it holds in the middle. */
+.md-center {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 16px;
+}
+
+.md-card {
+  align-content: start;
+  min-width: 0;
+  padding: 16px;
+  background: var(--md-surface-container);
+  border-radius: 12px;
+}
+
+/* A title, and what can be done with it. */
+.md-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.md-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The words and icons line up with the text around them, not their invisible edges. */
+.md-actions > .md-btn:first-child:not(.is-filled, .is-tonal) {
+  margin-left: -12px;
+}
+
+.md-head > .md-btn:last-child {
+  margin-right: -12px;
+}
+
+.md-head > .md-icon-btn {
+  margin: -8px -12px -8px 0;
+}
+
+/* ── Lists: rows as wide as the card or pop-up they are in ── */
+.md-list {
+  margin-inline: -16px;
+}
+
+.md-dialog .md-list {
+  margin-inline: -24px;
+}
+
+.md-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 16px;
+  font: var(--md-body-medium);
+  text-align: start;
+  color: var(--md-on-surface);
+  background: none;
+  border: 0;
+}
+
+.md-dialog .md-row {
+  padding-inline: 24px;
+}
+
+button.md-row {
+  cursor: pointer;
+}
+
+/* The words take the room that is left, and wrap. */
+.md-row-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.md-row-title {
+  font: var(--md-body-large);
+}
+
+/* ── Small pictures, with an icon where there is none ── */
+.md-thumb {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 96px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  color: var(--md-on-surface-variant);
+  background: var(--md-surface-container-highest);
+  border-radius: 8px;
+}
+
+/* A picture next to a title, and what can be done with it on the right. */
+.md-media {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.md-media > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.md-media > .md-icon-btn {
+  margin: -8px -12px 0 0;
+}
+
+/* The picture behind an address, below its field. */
+.md-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 160px;
+  margin-top: 8px;
+  border-radius: 8px;
+}
+
+/* ── A few numbers, each below its name ── */
+.md-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 16px;
+}
+
+.md-numbers dt {
+  font: var(--md-body-small);
+  color: var(--md-on-surface-variant);
+}
+
+.md-numbers dd {
+  font: var(--md-title-large);
+  overflow-wrap: anywhere;
+}
+
+/* ── Facts, each next to its name ── */
+.md-facts {
+  display: grid;
+  gap: 8px;
+}
+
+.md-facts > div {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 16px;
+}
+
+.md-facts dt {
+  color: var(--md-on-surface-variant);
+}
+
+.md-facts dd {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+/* ── How much of something is done ── */
+.md-progress {
+  display: block;
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--md-surface-container-highest);
+  border: 0;
+  border-radius: 2px;
+}
+
+.md-progress::-webkit-progress-bar {
+  background: none;
+}
+
+/* Two rules, because browsers skip a whole rule with a name they don't know. */
+.md-progress::-webkit-progress-value {
+  background: var(--md-primary);
+}
+
+.md-progress::-moz-progress-bar {
+  background: var(--md-primary);
+}
+
+/* ── More to read, folded ── */
+.md-more > summary {
+  align-content: center;
+  width: fit-content;
+  min-height: 40px;
+  font: var(--md-label-large);
+  color: var(--md-primary);
+  cursor: pointer;
+}
+
+/* ── Text ── */
+.md-note {
+  color: var(--md-on-surface-variant);
+}
+
+.md-message {
+  color: var(--md-tertiary);
+}
+
+.md-message.is-failed {
+  color: var(--md-error);
+}
+
+.md-tip {
+  padding: 12px 16px;
+  color: var(--md-on-secondary-container);
+  background: var(--md-secondary-container);
+  border-radius: 12px;
+}
+
+/* ── Buttons. Without another class, a button is only text. ── */
+.md-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  font: var(--md-label-large);
+  color: var(--md-primary);
+  background: none;
+  border: 0;
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+.md-btn .md-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.md-btn:is(.is-filled, .is-tonal) {
+  padding: 0 24px;
+}
+
+.md-btn.is-filled {
+  color: var(--md-on-primary);
+  background-color: var(--md-primary);
+}
+
+.md-btn.is-tonal {
+  color: var(--md-on-secondary-container);
+  background-color: var(--md-secondary-container);
+}
+
+.md-btn.is-danger {
+  color: var(--md-error);
+}
+
+:is(.md-btn, .md-icon-btn):disabled {
+  color: color-mix(in srgb, var(--md-on-surface) 38%, transparent);
+  cursor: default;
+}
+
+.md-btn:is(.is-filled, .is-tonal):disabled {
+  background-color: color-mix(in srgb, var(--md-on-surface) 12%, transparent);
+}
+
+/* As large as a fingertip, but only a 40px circle lights up. */
+.md-icon-btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 4px;
+  color: var(--md-on-surface-variant);
+  background: none;
+  background-clip: content-box;
+  border: 0;
+  border-radius: 24px;
+  cursor: pointer;
+}
+
+/* ── Chips that are on or off ── */
+.md-chip {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 12px;
+  font: var(--md-label-large);
+  color: var(--md-on-surface-variant);
+  background: none;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.md-chip:is([aria-pressed='true'], :has(:checked)) {
+  color: var(--md-on-secondary-container);
+  background-color: var(--md-secondary-container);
+  border-color: transparent;
+}
+
+/* ── Tabs ── */
+.md-tabs {
+  display: flex;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--md-outline-variant);
+  scrollbar-width: none;
+}
+
+.md-tab {
+  flex: none;
+  min-height: 48px;
+  padding: 0 16px;
+  font: var(--md-title-small);
+  color: var(--md-on-surface-variant);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.md-tab[aria-current] {
+  color: var(--md-primary);
+  box-shadow: inset 0 -2px var(--md-primary);
+}
+
+/* The row scrolls, so an outline around a tab would be cut off. */
+.md .md-tab:focus-visible {
+  outline-offset: -2px;
+}
+
+/* ── Fields: filled, with the label inside ── */
+/* Two fields next to each other. */
+.md-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.md-input,
+.md-field :is(input, select, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  padding: 16px 16px 15px;
+  font: var(--md-body-large); /* iPhones zoom into fields with smaller text. */
+  color: var(--md-on-surface);
+  background: var(--md-surface-container-highest);
+  border: 0;
+  border-bottom: 1px solid var(--md-on-surface-variant);
+  border-radius: 4px 4px 0 0;
+}
+
+.md-field {
+  position: relative;
+  min-width: 0;
+}
+
+.md-field :is(input, select, textarea) {
+  padding-top: 24px;
+  padding-bottom: 7px;
+}
+
+.md-field select {
+  padding-right: 40px;
+  text-overflow: ellipsis;
+  appearance: none;
+  /* Material's "arrow_drop_down" in the colour of --md-on-surface-variant. */
+  background: var(--md-surface-container-highest)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960' fill='%23c6c6c6'%3E%3Cpath d='M480-360 280-560h400L480-360Z'/%3E%3C/svg%3E")
+    no-repeat right 12px center / 24px;
+  cursor: pointer;
+}
+
+.md-field textarea {
+  resize: vertical;
+}
+
+.md-field label {
+  position: absolute;
+  top: 8px;
+  right: 16px;
+  left: 16px;
+  overflow: hidden;
+  font: var(--md-body-small);
+  color: var(--md-on-surface-variant);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.md-field:focus-within label {
+  color: var(--md-primary);
+}
+
+.md-input:focus,
+.md-field :is(input, select, textarea):focus {
+  border-color: var(--md-primary);
+  box-shadow: inset 0 -1px var(--md-primary);
+  outline: none;
+}
+
+.md :is(input, textarea)::placeholder {
+  color: var(--md-outline);
+}
+
+/* iPhones put dates and times in the middle. */
+.md ::-webkit-date-and-time-value {
+  text-align: start;
+}
+
+.md-field .md-note {
+  padding: 4px 16px 0;
+  font: var(--md-body-small);
+}
+
+/* Above something that isn't a field, such as a row of chips. */
+.md-label {
+  display: block;
+  margin-bottom: 8px;
+  padding: 0;
+  font: var(--md-body-small);
+  color: var(--md-on-surface-variant);
+}
+
+/* What a list shows: a few dropdowns next to each other. */
+.md-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  max-width: 840px;
+}
+
+/* ── Checkboxes and switches, with their name next to them ── */
+.md-check {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.md input:is([type='checkbox']:not([role]), [type='radio']) {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--md-primary);
+  cursor: pointer;
+}
+
+.md-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  font: var(--md-body-large);
+  cursor: pointer;
+}
+
+.md-switch > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.md-switch small {
+  display: block;
+  font: var(--md-body-medium);
+  color: var(--md-on-surface-variant);
+}
+
+.md [role='switch'] {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 32px;
+  appearance: none;
+  background: var(--md-surface-container-highest);
+  border: 2px solid var(--md-outline);
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+.md [role='switch']::before {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 16px;
+  height: 16px;
+  content: '';
+  background: var(--md-outline);
+  border-radius: 50%;
+}
+
+.md [role='switch']:checked {
+  background: var(--md-primary);
+  border-color: var(--md-primary);
+}
+
+/* Larger as well as on the other side, so it differs in more than its colour. */
+.md [role='switch']:checked::before {
+  top: 2px;
+  left: 22px;
+  width: 24px;
+  height: 24px;
+  background: var(--md-on-primary);
+}
+
+.md [role='switch']:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+/* ── Numbered steps with a form in them ── */
+.md-steps {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+
+.md-steps ol {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  padding-left: 20px;
+}
+
+.md-steps code {
+  display: block;
+  margin-top: 8px;
+  padding: 12px 16px;
+  overflow-wrap: anywhere;
+  background: var(--md-surface-container-highest);
+  border-radius: 4px;
+  user-select: all;
+  -webkit-user-select: all;
+}
+
+.md-steps .md-input {
+  margin-top: 8px;
+}
+
+/* ── Pop-ups ── */
+.md-dialog {
+  width: calc(100% - 32px);
+  max-width: 480px;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--md-on-surface);
+  background: var(--md-surface-container-high);
+  border: 0;
+  border-radius: 28px;
+}
+
+/* For long forms and lists. */
+.md-dialog.is-wide {
+  max-width: 760px;
+}
+
+.md-dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+.md-dialog > .md-head {
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.md-dialog > .md-head h2 {
+  font: var(--md-headline-small);
+}
+
+/* It only has the focus so that no button has it. */
+.md-dialog h2:focus {
+  outline: none;
+}
+
+.md-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+/* On the left, away from the main button. */
+.md-dialog-more {
+  display: flex;
+  margin: 0 auto 0 -12px;
+}
+
+/* The page behind a pop-up stays where it is. */
+body:has(.md-dialog[open]) {
+  overflow: hidden;
+}
+
+/* ── A short message at the bottom, which goes away by itself ── */
+.md-notice {
+  position: fixed;
+  right: 16px;
+  bottom: 24px;
+  left: 16px;
+  z-index: 1002; /* above the bar of phones */
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.md-notice p {
+  max-width: 560px;
+  padding: 14px 16px;
+  color: var(--md-surface);
+  background: var(--md-on-surface);
+  border-radius: 4px;
+}
+
+.md-notice .is-failed {
+  background: var(--md-error);
+}
+
+/* ── What the pointer is on, or a finger: a little of the text colour on top ── */
+@media (hover: hover) {
+  :is(.md-btn, .md-icon-btn, .md-chip, .md-tab, .md-hover):hover:not(:disabled) {
+    background-image: linear-gradient(color-mix(in srgb, currentColor 8%, transparent) 0 0);
+  }
+}
+
+:is(.md-btn, .md-icon-btn, .md-chip, .md-tab, .md-hover):active:not(:disabled) {
+  background-image: linear-gradient(color-mix(in srgb, currentColor 12%, transparent) 0 0);
+}

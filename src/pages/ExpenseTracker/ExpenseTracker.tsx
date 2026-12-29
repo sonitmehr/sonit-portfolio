@@ -2,6 +2,10 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { ApiUnavailable, expenseApi } from '../../expense/api';
 import type { ExpenseState, SourceInfo, SourceKind, StatementInfo } from '../../expense/types';
 import type { CategoryId } from '../../expense/categories';
+import { plural } from '../../utils';
+import { SelectField, TextField } from '../Admin/fields';
+import Loading from '../Admin/Loading';
+import Switch from '../Admin/Switch';
 import { money, shortDate } from './format';
 import { OnlineCard, OnlineView } from './Online';
 import Budget from './Budget';
@@ -16,7 +20,10 @@ const day = (d: Date) => {
   return local.toISOString().slice(0, 10);
 };
 
-const KIND_LABEL: Record<SourceKind, string> = { bank: 'Bank account', credit_card: 'Credit card' };
+const KINDS: [SourceKind, string][] = [
+  ['bank', 'Bank account'],
+  ['credit_card', 'Credit card'],
+];
 
 const NO_TRANSACTIONS: ExpenseState['transactions'] = [];
 
@@ -64,29 +71,29 @@ export default function ExpenseTracker() {
     if (import.meta.env.DEV) run(null, expenseApi.state);
   }, [run]);
 
-  if (load.kind === 'loading') return <p className="exp-muted">Loading…</p>;
+  if (load.kind === 'loading') return <Loading failed={false} />;
   if (load.kind === 'unavailable') return <OnlineView />;
   if (load.kind === 'error') {
     return (
-      <div className="exp-banner exp-banner-error" role="alert">
+      <p className="md md-message is-failed" role="alert">
         {load.message}
-      </div>
+      </p>
     );
   }
 
   const { state } = load;
   return (
-    <div className="exp-page">
-      <p className="exp-intro">
+    <div className="md md-stack">
+      <p className="md-note">
         Reads bank and credit card statements from your Gmail, unlocks them with the passwords you
         save here, and lists the transactions. Everything stays on this computer in{' '}
         <code>.data/expense/</code>, except the copy you choose to save online.
       </p>
 
       {notice && (
-        <div className="exp-banner exp-banner-error" role="alert">
+        <p className="md-message is-failed" role="alert">
           {notice}
-        </div>
+        </p>
       )}
 
       {!state.configured ? (
@@ -152,7 +159,7 @@ export default function ExpenseTracker() {
 
 function SetupSteps() {
   return (
-    <section className="exp-card">
+    <section className="md-card">
       <h2>Connect Gmail</h2>
       <ol className="exp-steps">
         <li>Turn on 2-Step Verification for your Google account, if it isn&apos;t on already.</li>
@@ -170,7 +177,7 @@ function SetupSteps() {
           Stop <code>npm run dev</code>, start it again, and reload this page.
         </li>
       </ol>
-      <p className="exp-muted">
+      <p className="md-note">
         The app password only lives in <code>.env</code>, which is never committed. You can delete
         it from the same Google page at any time.
       </p>
@@ -197,39 +204,25 @@ function ScanCard({
   };
 
   return (
-    <section className="exp-card">
+    <section className="md-card">
       <h2>Scan mail</h2>
-      <form className="exp-scan" onSubmit={submit}>
-        <label>
-          From
-          <input
-            type="date"
-            value={from}
-            max={to}
-            onChange={(e) => setFrom(e.target.value)}
-            required
-          />
-        </label>
-        <label>
-          To
-          <input
-            type="date"
-            value={to}
-            min={from}
-            onChange={(e) => setTo(e.target.value)}
-            required
-          />
-        </label>
-        <button type="submit" className="exp-btn exp-btn-primary" disabled={!!busy}>
-          {busy === 'scan' ? 'Scanning…' : 'Scan mailbox'}
-        </button>
-        {state.statements.length > 0 && (
-          <button type="button" className="exp-btn" disabled={!!busy} onClick={onReprocess}>
-            {busy === 'reprocess' ? 'Reading…' : 'Re-read statements'}
+      <form className="md-form" onSubmit={submit}>
+        <div className="md-pair exp-scan">
+          <TextField label="From" type="date" value={from} max={to} onChange={setFrom} required />
+          <TextField label="To" type="date" value={to} min={from} onChange={setTo} required />
+        </div>
+        <div className="md-actions">
+          <button type="submit" className="md-btn is-filled" disabled={!!busy}>
+            {busy === 'scan' ? 'Scanning…' : 'Scan mailbox'}
           </button>
-        )}
+          {state.statements.length > 0 && (
+            <button type="button" className="md-btn" disabled={!!busy} onClick={onReprocess}>
+              {busy === 'reprocess' ? 'Reading…' : 'Re-read statements'}
+            </button>
+          )}
+        </div>
       </form>
-      <p className="exp-muted" aria-live="polite">
+      <p className="md-note" aria-live="polite">
         {busy === 'scan'
           ? `Searching ${state.account} for PDF attachments. This can take a minute.`
           : state.lastScan
@@ -244,20 +237,20 @@ function ScanCard({
 
 function sourceStatus(source: SourceInfo, statements: StatementInfo[]) {
   const mine = statements.filter((s) => s.source === source.address && s.status !== 'skipped');
-  if (!source.enabled) return { tone: 'muted', text: 'Switched off' };
+  if (!source.enabled) return { text: 'Switched off' };
   if (mine.some((s) => s.status === 'wrong_password'))
-    return { tone: 'bad', text: 'Wrong password' };
+    return { failed: true, text: 'Wrong password' };
   if (mine.some((s) => s.status === 'needs_password'))
-    return { tone: 'warn', text: 'Needs password' };
-  if (mine.some((s) => s.status === 'error')) return { tone: 'bad', text: 'Could not read' };
-  if (mine.some((s) => s.status === 'unsupported')) return { tone: 'warn', text: 'No parser yet' };
-  if (mine.some((s) => s.check && !s.check.ok)) return { tone: 'bad', text: 'Does not add up' };
+    return { failed: true, text: 'Needs password' };
+  if (mine.some((s) => s.status === 'error')) return { failed: true, text: 'Could not read' };
+  if (mine.some((s) => s.status === 'unsupported')) return { failed: true, text: 'No parser yet' };
+  if (mine.some((s) => s.check && !s.check.ok)) return { failed: true, text: 'Does not add up' };
   const read = mine.filter((s) => s.status === 'parsed' || s.status === 'no_transactions');
   if (read.length) {
     const count = read.reduce((n, s) => n + s.transactionCount, 0);
-    return { tone: 'good', text: `${count} transaction${count === 1 ? '' : 's'}` };
+    return { text: plural(count, 'transaction') };
   }
-  return { tone: 'muted', text: 'Not read yet' };
+  return { text: 'Not read yet' };
 }
 
 function Senders({
@@ -286,16 +279,16 @@ function Senders({
   );
 
   return (
-    <section className="exp-card">
+    <section className="md-card">
       <h2>Senders</h2>
-      <p className="exp-muted">
+      <p className="md-note">
         Senders whose emails mention a statement are switched on. Save each one&apos;s PDF password
         (often based on your name, date of birth or customer ID; the bank&apos;s email usually
         says).
       </p>
       <ul className="exp-senders">{main.map(row)}</ul>
       {others.length > 0 && (
-        <details className="exp-others">
+        <details className="md-more">
           <summary>Other senders with PDF attachments ({others.length})</summary>
           <ul className="exp-senders">{others.map(row)}</ul>
         </details>
@@ -312,7 +305,7 @@ function SenderRow({
   onSave,
 }: {
   source: SourceInfo;
-  status: { tone: string; text: string };
+  status: { failed?: boolean; text: string };
   busy: boolean;
   disabled: boolean;
   onSave: (update: Parameters<typeof expenseApi.updateSource>[1]) => Promise<boolean>;
@@ -326,7 +319,6 @@ function SenderRow({
     setKind(source.kind);
   }, [source.name, source.kind]);
 
-  const id = source.address.replace(/[^a-z0-9]/gi, '-');
   const dirty = name.trim() !== source.name || kind !== source.kind || password !== '';
   const save = async (e: FormEvent) => {
     e.preventDefault();
@@ -335,91 +327,59 @@ function SenderRow({
   };
 
   return (
-    <li className={`exp-sender ${source.enabled ? '' : 'is-off'}`}>
-      <form onSubmit={save}>
-        <div className="exp-sender-head">
-          <label className="exp-switch">
+    <li>
+      <form className="md-form" onSubmit={save}>
+        <Switch
+          checked={source.enabled}
+          disabled={disabled}
+          onChange={(enabled) => onSave({ enabled })}
+          note={`${source.address}, ${plural(source.statementCount, 'PDF')}, “${source.lastSubject}”`}
+        >
+          {source.name}
+          <span className={status.failed ? 'exp-over' : 'md-note'}> ({status.text})</span>
+        </Switch>
+        {source.statementCount > 1 && (
+          <label className="md-check">
             <input
               type="checkbox"
-              checked={source.enabled}
-              disabled={disabled}
-              onChange={(e) => onSave({ enabled: e.target.checked })}
+              checked={source.latestOnly}
+              disabled={disabled || !source.enabled}
+              onChange={(e) => onSave({ latestOnly: e.target.checked })}
             />
-            <span className="exp-sr">Read statements from {source.name}</span>
+            Only read the latest statement (months already read are kept)
           </label>
-          <div className="exp-sender-id">
-            <label htmlFor={`${id}-name`} className="exp-sr">
-              Name
-            </label>
-            <input
-              id={`${id}-name`}
-              className="exp-name"
-              value={name}
-              maxLength={80}
-              onChange={(e) => setName(e.target.value)}
-            />
-            <span className="exp-muted exp-small">
-              {source.address} · {source.statementCount} PDF(s) · “{source.lastSubject}”
-            </span>
-            {source.statementCount > 1 && (
-              <label className="exp-check">
-                <input
-                  type="checkbox"
-                  checked={source.latestOnly}
-                  disabled={disabled || !source.enabled}
-                  onChange={(e) => onSave({ latestOnly: e.target.checked })}
-                />
-                Only read the latest statement (months already read are kept)
-              </label>
-            )}
-          </div>
-          <span className={`exp-chip exp-chip-${status.tone}`}>{status.text}</span>
+        )}
+        <div className="md-pair">
+          <TextField label="Name" value={name} onChange={setName} maxLength={80} />
+          <SelectField label="Type" value={kind} onChange={setKind} options={KINDS} />
         </div>
-
-        <div className="exp-sender-fields">
-          <label>
-            Type
-            <select value={kind} onChange={(e) => setKind(e.target.value as SourceKind)}>
-              <option value="bank">{KIND_LABEL.bank}</option>
-              <option value="credit_card">{KIND_LABEL.credit_card}</option>
-            </select>
-          </label>
-          <label className="exp-grow">
-            <span>
-              PDF password {source.hasPassword && <span className="exp-muted">(saved)</span>}
-            </span>
-            <span className="exp-password">
-              <input
-                type={show ? 'text' : 'password'}
-                value={password}
-                autoComplete="new-password"
-                placeholder={source.hasPassword ? 'Type a new one to replace it' : 'Password'}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-              <button
-                type="button"
-                className="exp-btn exp-btn-small"
-                onClick={() => setShow(!show)}
-              >
-                {show ? 'Hide' : 'Show'}
-              </button>
-            </span>
-          </label>
-          <div className="exp-sender-actions">
-            {source.hasPassword && (
-              <button
-                type="button"
-                className="exp-btn exp-btn-small"
-                disabled={disabled}
-                onClick={() => onSave({ password: '' })}
-              >
-                Remove password
-              </button>
-            )}
-            <button type="submit" className="exp-btn exp-btn-primary" disabled={disabled || !dirty}>
-              {busy ? 'Saving…' : 'Save'}
+        <div className="exp-password">
+          <TextField
+            label={source.hasPassword ? 'PDF password (saved)' : 'PDF password'}
+            type={show ? 'text' : 'password'}
+            value={password}
+            onChange={setPassword}
+            autoComplete="new-password"
+            placeholder={source.hasPassword ? 'Type a new one to replace it' : ''}
+          />
+          <button type="button" className="md-btn" onClick={() => setShow(!show)}>
+            {show ? 'Hide' : 'Show'}
+          </button>
+        </div>
+        <div className="md-actions">
+          <button type="submit" className="md-btn is-tonal" disabled={disabled || !dirty}>
+            {busy ? 'Saving…' : 'Save'}
+          </button>
+          {source.hasPassword && (
+            <button
+              type="button"
+              className="md-btn"
+              disabled={disabled}
+              onClick={() => onSave({ password: '' })}
+            >
+              Remove password
             </button>
-          </div>
+          )}
         </div>
       </form>
     </li>
@@ -444,9 +404,9 @@ function Statements({ state }: { state: ExpenseState }) {
   const shown = state.statements.filter((s) => sources.get(s.source)?.enabled);
   if (!shown.length) return null;
   return (
-    <section className="exp-card">
+    <section className="md-card">
       <h2>Statements</h2>
-      <p className="exp-muted">
+      <p className="md-note">
         Each bank has its own parser. Check compares the parsed money out and in with the totals or
         balances printed on the statement itself.
       </p>
@@ -487,12 +447,9 @@ function Statements({ state }: { state: ExpenseState }) {
                 <td className="exp-num exp-nowrap">{read(s) ? money.format(s.moneyIn) : '–'}</td>
                 <td>
                   {s.check ? (
-                    <span className={s.check.ok ? 'exp-in' : 'exp-out'}>
-                      {s.check.ok ? '✓ ' : '✗ '}
-                      {s.check.message}
-                    </span>
+                    <span className={s.check.ok ? undefined : 'exp-over'}>{s.check.message}</span>
                   ) : read(s) ? (
-                    <span className="exp-muted">No totals printed to check against</span>
+                    <span className="md-note">No totals printed to check against</span>
                   ) : (
                     '–'
                   )}

@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { addDays, dayOf } from '../../../../../functions/shared.mjs';
 import { formatDate } from '../../../../utils';
 import { shortDate, wholeMoney } from '../../../ExpenseTracker/format';
-import FormDialog from '../FormDialog';
+import Icon from '../../Icon';
+import FormDialog from '../../FormDialog';
 import { useClock } from '../useGrowth';
 import { compare, KINDS, latestValue, sum, worthOf, type Entry, type Kind } from './entries';
 import EntryForm from './EntryForm';
 import { ForgettingWarning, PassphraseForm, Setup, Unlock } from './Passphrase';
 import { deleteEntry, saveEntry, useNetWorth } from './useNetWorth';
-import '../Routines.css';
 import './NetWorth.css';
 
 /** "+₹62,000 (13.8%)" */
@@ -32,10 +32,10 @@ function EntryRow({ entry, today, onEdit }: { entry: Entry; today: string; onEdi
   ];
 
   return (
-    <button type="button" className="nw-line nw-entry" onClick={onEdit}>
+    <button type="button" className="nw-line nw-entry md-hover" onClick={onEdit}>
       <span className="nw-name">{name}</span>
       <strong>{wholeMoney.format(worthOf(entry))}</strong>
-      <span className="nw-details">{details.filter(Boolean).join(', ')}</span>
+      <span className="md-note">{details.filter(Boolean).join(', ')}</span>
       <Change worth={worthOf(entry)} paid={paid} />
       {day && day < addDays(today, -31) && (
         <span className="nw-old">Value from {shortDate(day)}</span>
@@ -59,9 +59,9 @@ function Group({ kind, title, entries, today, onEdit }: GroupProps) {
   const priced = entries.filter(({ paid }) => paid !== null);
 
   return (
-    <section className="rt-card nw-group" aria-labelledby={`nw-${kind}`}>
+    <section className="md-card nw-group" aria-labelledby={`nw-${kind}`}>
       <div className="nw-line">
-        <h3 id={`nw-${kind}`}>{title}</h3>
+        <h2 id={`nw-${kind}`}>{title}</h2>
         {/* Subtracted, because "-total" turns nothing into "-₹0". */}
         <strong>{wholeMoney.format(kind === 'loan' ? 0 - total : total)}</strong>
         <Change worth={sum(priced.map(worthOf))} paid={sum(priced.map(({ paid }) => paid ?? 0))} />
@@ -90,20 +90,20 @@ export default function NetWorth() {
 
   if (vault === null) {
     return (
-      <div className="rt">
+      <div className="md">
         <Setup onSubmit={netWorth.setPassphrase} />
       </div>
     );
   }
   if (key === null) {
     return (
-      <div className="rt">
+      <div className="md">
         <Unlock onSubmit={netWorth.unlock} />
       </div>
     );
   }
   if (!key || !entries) {
-    return <div className="ct-loading">{problem ?? 'Loading your net worth...'}</div>;
+    return <p className="md md-note">{problem ?? 'Loading your net worth…'}</p>;
   }
 
   const owed = sum(entries.filter(({ kind }) => kind === 'loan').map(worthOf));
@@ -111,34 +111,35 @@ export default function NetWorth() {
   const edited = editing === 'new' ? undefined : editing;
 
   return (
-    <div className="rt nw">
+    <div className="md md-stack nw">
       {problem && (
-        <p className="rt-message is-failed" role="alert">
+        <p className="md-message is-failed" role="alert">
           {problem}
         </p>
       )}
       {unreadable > 0 && (
-        <p className="rt-message is-failed" role="alert">
+        <p className="md-message is-failed" role="alert">
           {unreadable === 1 ? 'One entry' : `${unreadable} entries`} couldn’t be decrypted, so the
           total is incomplete.
         </p>
       )}
       {entries.length ? (
         <>
-          <section className="rt-card" aria-labelledby="nw-title">
-            <div className="rt-section-head nw-head">
-              <h3 id="nw-title">Net worth</h3>
-              <span className="rt-saving" role="status">
+          <section className="md-card" aria-labelledby="nw-title">
+            <div className="md-head">
+              <h2 id="nw-title">Net worth</h2>
+              <span className="md-note nw-saving" role="status">
                 {saving && 'Saving…'}
               </span>
-              <button type="button" className="ct-add-btn" onClick={() => setEditing('new')}>
-                + Add entry
+              <button type="button" className="md-btn" onClick={() => setEditing('new')}>
+                <Icon name="add" />
+                Add entry
               </button>
             </div>
             <div>
               <p className="nw-total">{wholeMoney.format(owned - owed)}</p>
               {owed > 0 && (
-                <p className="rt-note">
+                <p className="md-note">
                   {wholeMoney.format(owned)} minus {wholeMoney.format(owed)} in loans
                 </p>
               )}
@@ -156,31 +157,32 @@ export default function NetWorth() {
           ))}
         </>
       ) : (
-        <div className="ct-empty">
-          <div className="ct-empty-icon">💰</div>
+        <div className="md-card">
           <p>
             Add your investments, your savings and the things you bought. Loans count too: they come
             off the total.
           </p>
-          <button type="button" className="ct-btn-primary" onClick={() => setEditing('new')}>
-            Add your first entry
-          </button>
+          <div className="md-actions">
+            <button type="button" className="md-btn is-filled" onClick={() => setEditing('new')}>
+              Add your first entry
+            </button>
+          </div>
         </div>
       )}
-      <section className="rt-card" aria-labelledby="nw-privacy">
-        <h3 id="nw-privacy">Privacy</h3>
-        <p className="rt-note">
+      <section className="md-card" aria-labelledby="nw-privacy">
+        <h2 id="nw-privacy">Privacy</h2>
+        <p className="md-note">
           Everything here is encrypted with your passphrase. This device stays unlocked until you
           lock it or sign out.
         </p>
-        <div className="rt-actions">
-          <button type="button" className="ct-btn-ghost" onClick={netWorth.lock}>
+        <div className="md-actions">
+          <button type="button" className="md-btn" onClick={netWorth.lock}>
             Lock
           </button>
-          <button type="button" className="ct-btn-ghost" onClick={() => setChanging(true)}>
+          <button type="button" className="md-btn" onClick={() => setChanging(true)}>
             Change passphrase
           </button>
-          <span className="rt-message" role="status">
+          <span className="md-message" role="status">
             {notice}
           </span>
         </div>
@@ -197,7 +199,7 @@ export default function NetWorth() {
       {changing && (
         <FormDialog title="Change passphrase" onClose={() => setChanging(false)}>
           {(close) => (
-            <div className="ct-form">
+            <div className="md-form">
               <ForgettingWarning />
               <PassphraseForm
                 isNew

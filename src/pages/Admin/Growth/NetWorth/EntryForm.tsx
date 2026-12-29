@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { wholeMoney } from '../../../ExpenseTracker/format';
-import DeleteQuestion from '../DeleteQuestion';
-import FormDialog from '../FormDialog';
+import DeleteQuestion from '../../DeleteQuestion';
+import FormDialog from '../../FormDialog';
 import {
   compare,
   KINDS,
@@ -71,7 +71,7 @@ export default function EntryForm({ entry, today, onSave, onDelete, onClose }: P
     <FormDialog title={entry ? `Edit ${entry.name}` : 'Add an entry'} onClose={onClose}>
       {(close) => (
         <form
-          className="ct-form"
+          className="md-form"
           onSubmit={(event) => {
             event.preventDefault();
             store();
@@ -91,9 +91,9 @@ export default function EntryForm({ entry, today, onSave, onDelete, onClose }: P
           ) : (
             <>
               <fieldset className="nw-kinds">
-                <legend className="rt-label">Type</legend>
+                <legend className="md-label">Type</legend>
                 {KINDS.map((option) => (
-                  <label key={option.kind}>
+                  <label key={option.kind} className="md-chip">
                     <input
                       type="radio"
                       name="kind"
@@ -104,7 +104,7 @@ export default function EntryForm({ entry, today, onSave, onDelete, onClose }: P
                   </label>
                 ))}
               </fieldset>
-              <div className="ct-field">
+              <div className="md-field">
                 <label htmlFor="nw-name">Name</label>
                 <input
                   id="nw-name"
@@ -118,9 +118,9 @@ export default function EntryForm({ entry, today, onSave, onDelete, onClose }: P
                   required
                 />
               </div>
-              <div className={isLoan ? undefined : 'rt-times'}>
+              <div className={isLoan ? undefined : 'md-pair'}>
                 {!isLoan && (
-                  <div className="ct-field">
+                  <div className="md-field">
                     <label htmlFor="nw-paid">Paid in total, ₹</label>
                     <input
                       id="nw-paid"
@@ -131,7 +131,7 @@ export default function EntryForm({ entry, today, onSave, onDelete, onClose }: P
                     />
                   </div>
                 )}
-                <div className="ct-field">
+                <div className="md-field">
                   <label htmlFor="nw-value">{isLoan ? 'Still to pay, ₹' : 'Worth today, ₹'}</label>
                   <input
                     id="nw-value"
@@ -144,14 +144,14 @@ export default function EntryForm({ entry, today, onSave, onDelete, onClose }: P
                 </div>
               </div>
               {isMistaken ? (
-                <p className="rt-message is-failed" role="alert">
+                <p className="md-message is-failed" role="alert">
                   Amounts can only have digits, such as 1,20,000.
                 </p>
               ) : (
-                <p className="rt-note">{explain(kind, paid, value)}</p>
+                <p className="md-note">{explain(kind, paid, value)}</p>
               )}
               {!isLoan && (
-                <div className="ct-field">
+                <div className="md-field">
                   <label htmlFor="nw-bought">Bought on (optional)</label>
                   <input
                     id="nw-bought"
@@ -162,7 +162,7 @@ export default function EntryForm({ entry, today, onSave, onDelete, onClose }: P
                   />
                 </div>
               )}
-              <div className="ct-field">
+              <div className="md-field">
                 <label htmlFor="nw-note">Note (optional)</label>
                 <textarea
                   id="nw-note"
@@ -172,19 +172,19 @@ export default function EntryForm({ entry, today, onSave, onDelete, onClose }: P
                   onChange={(event) => setNote(event.target.value)}
                 />
               </div>
-              <div className="ct-modal-actions">
+              <div className="md-dialog-actions">
                 {entry && (
-                  <div className="rt-more">
+                  <div className="md-dialog-more">
                     <button
                       type="button"
-                      className="ct-btn-danger"
+                      className="md-btn is-danger"
                       onClick={() => setDeleting(true)}
                     >
                       Delete
                     </button>
                   </div>
                 )}
-                <button type="submit" className="ct-btn-primary" disabled={isMistaken}>
+                <button type="submit" className="md-btn is-filled" disabled={isMistaken}>
                   {entry ? 'Save' : 'Add entry'}
                 </button>
               </div>

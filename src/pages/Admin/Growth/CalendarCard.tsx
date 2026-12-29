@@ -4,7 +4,7 @@ import app from '../../../lib/firebase';
 import { plural } from '../../../utils';
 import { formatDate, formatTime } from './format';
 import { callFunction, saveSettings, type Status } from './useGrowth';
-import { useTask } from './useTask';
+import { useTask } from '../useTask';
 
 interface Answer {
   added: number;
@@ -49,9 +49,9 @@ export default function CalendarCard({ calendarId = '', status }: Props) {
   };
 
   return (
-    <section className="rt-card" aria-labelledby="rt-calendar-title">
-      <h3 id="rt-calendar-title">📅 Google Calendar</h3>
-      <p className="rt-note">
+    <section className="md-card" aria-labelledby="rt-calendar-title">
+      <h2 id="rt-calendar-title">Google Calendar</h2>
+      <p className="md-note">
         {calendarId
           ? `Updated every night. ${
               syncedAt
@@ -60,12 +60,12 @@ export default function CalendarCard({ calendarId = '', status }: Props) {
             }`
           : 'Not connected yet. Your ticks are saved anyway.'}
       </p>
-      {!message && error && <p className="rt-message is-failed">{error}</p>}
-      <div className="rt-actions">
+      {!message && error && <p className="md-message is-failed">{error}</p>}
+      <div className="md-actions">
         {calendarId && (
           <button
             type="button"
-            className="ct-btn-ghost"
+            className="md-btn"
             disabled={busy}
             onClick={() => run(updateCalendar)}
           >
@@ -74,7 +74,7 @@ export default function CalendarCard({ calendarId = '', status }: Props) {
         )}
         <button
           type="button"
-          className="ct-btn-ghost"
+          className="md-btn"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >
@@ -82,20 +82,20 @@ export default function CalendarCard({ calendarId = '', status }: Props) {
         </button>
       </div>
       {open && (
-        <form className="rt-setup" onSubmit={onSubmit}>
-          <p className="rt-note">Easiest on a computer. You only do this once.</p>
+        <form className="md-steps" onSubmit={onSubmit}>
+          <p className="md-note">Easiest on a computer. You only do this once.</p>
           <ol>
             <li>
               Open{' '}
               <a href={API_PAGE} target="_blank" rel="noreferrer">
-                Google Calendar API ↗
+                Google Calendar API
               </a>{' '}
               and press <strong>Enable</strong>.
             </li>
             <li>
               In{' '}
               <a href="https://calendar.google.com" target="_blank" rel="noreferrer">
-                Google Calendar ↗
+                Google Calendar
               </a>
               , make a new calendar, such as “Routines”.
             </li>
@@ -113,6 +113,7 @@ export default function CalendarCard({ calendarId = '', status }: Props) {
               </label>
               <input
                 id="rt-calendar-id"
+                className="md-input"
                 value={id}
                 onChange={(event) => setId(event.target.value)}
                 placeholder="…@group.calendar.google.com"
@@ -125,7 +126,7 @@ export default function CalendarCard({ calendarId = '', status }: Props) {
               />
             </li>
           </ol>
-          <button type="submit" className="ct-btn-primary" disabled={busy}>
+          <button type="submit" className="md-btn is-filled" disabled={busy}>
             {busy ? 'Connecting…' : 'Connect'}
           </button>
         </form>

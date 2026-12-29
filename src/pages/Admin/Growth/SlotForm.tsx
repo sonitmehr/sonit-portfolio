@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Slot, Time } from '../../../../functions/shared.mjs';
 import { formatDate, formatSpan } from './format';
-import FormDialog from './FormDialog';
+import FormDialog from '../FormDialog';
 import TimeFields from './TimeFields';
 
 interface Props {
@@ -35,7 +35,7 @@ export default function SlotForm({ slot, onSave, onClose }: Props) {
     <FormDialog title={`${plan.title}, ${formatDate(day)}`} onClose={onClose}>
       {(close) => (
         <form
-          className="ct-form"
+          className="md-form"
           onSubmit={(event) => {
             event.preventDefault();
             onSave(isSame(time, plan) ? undefined : time);
@@ -44,21 +44,21 @@ export default function SlotForm({ slot, onSave, onClose }: Props) {
         >
           <TimeFields {...time} onChange={change} />
           {isMistaken ? (
-            <p className="rt-message is-failed" role="alert">
+            <p className="md-message is-failed" role="alert">
               It has to end later than it starts.
             </p>
           ) : (
-            <p className="rt-note">
+            <p className="md-note">
               Only for this day. The plan was {formatSpan(plan)}, which stays on record.
               {missed && ' Saving ticks it again.'}
             </p>
           )}
-          <div className="ct-modal-actions">
+          <div className="md-dialog-actions">
             {moved && (
-              <div className="rt-more">
+              <div className="md-dialog-more">
                 <button
                   type="button"
-                  className="ct-btn-ghost"
+                  className="md-btn"
                   onClick={() => {
                     onSave();
                     close();
@@ -70,7 +70,7 @@ export default function SlotForm({ slot, onSave, onClose }: Props) {
             )}
             <button
               type="submit"
-              className="ct-btn-primary"
+              className="md-btn is-filled"
               disabled={isMistaken || isSame(time, slot)}
             >
               Save

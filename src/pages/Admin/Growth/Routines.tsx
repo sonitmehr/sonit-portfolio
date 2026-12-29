@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { DEFAULT_REMINDER, type Routine } from '../../../../functions/shared.mjs';
+import Icon from '../Icon';
 import CalendarCard from './CalendarCard';
 import Checklist from './Checklist';
+import Consistency from './Consistency';
 import ReminderCard from './ReminderCard';
 import RoutineCard from './RoutineCard';
 import RoutineForm from './RoutineForm';
@@ -13,15 +15,17 @@ export default function Routines() {
   const now = useClock();
   const { routines, settings, status, devices, saving, problem, save } = useGrowth();
   const [editing, setEditing] = useState<Routine | 'new'>();
+  const [openId, setOpenId] = useState<string>();
+  const open = routines?.find(({ id }) => id === openId);
 
   if (!routines || !settings) {
-    return <div className="ct-loading">{problem ?? 'Loading your routines...'}</div>;
+    return <p className="md md-note">{problem ?? 'Loading your routines…'}</p>;
   }
 
   return (
-    <div className="rt">
+    <div className="md md-stack">
       {problem && (
-        <p className="rt-message is-failed" role="alert">
+        <p className="md-message is-failed" role="alert">
           {problem}
         </p>
       )}
@@ -36,19 +40,21 @@ export default function Routines() {
             onMove={(id, day, time) => save(setTime(id, day, time))}
             onConfirm={() => save(saveSettings({ checkedAt: now }))}
           />
-          <section aria-labelledby="rt-routines-title">
-            <div className="rt-section-head">
-              <h3 id="rt-routines-title">Your routines</h3>
-              <button type="button" className="ct-add-btn" onClick={() => setEditing('new')}>
-                + Add routine
+          <section className="md-stack" aria-labelledby="rt-routines-title">
+            <div className="md-head">
+              <h2 id="rt-routines-title">Your routines</h2>
+              <button type="button" className="md-btn" onClick={() => setEditing('new')}>
+                <Icon name="add" />
+                Add routine
               </button>
             </div>
-            <ul className="rt-routines">
+            <ul className="md-grid">
               {routines.map((routine) => (
                 <RoutineCard
                   key={routine.id}
                   routine={routine}
                   now={now}
+                  onOpen={() => setOpenId(routine.id)}
                   onEdit={() => setEditing(routine)}
                 />
               ))}
@@ -56,18 +62,19 @@ export default function Routines() {
           </section>
         </>
       ) : (
-        <div className="ct-empty">
-          <div className="ct-empty-icon">🔁</div>
+        <div className="md-card">
           <p>
             Add something you do regularly, such as the gym from 6 to 7 am. It counts as done every
             time, until you untick it.
           </p>
-          <button type="button" className="ct-btn-primary" onClick={() => setEditing('new')}>
-            Add your first routine
-          </button>
+          <div className="md-actions">
+            <button type="button" className="md-btn is-filled" onClick={() => setEditing('new')}>
+              Add your first routine
+            </button>
+          </div>
         </div>
       )}
-      <div className="rt-pair">
+      <div className="md-grid">
         <ReminderCard
           reminder={settings.reminder ?? DEFAULT_REMINDER}
           devices={devices}
@@ -76,6 +83,7 @@ export default function Routines() {
         />
         <CalendarCard calendarId={settings.calendarId} status={status} />
       </div>
+      {open && <Consistency routine={open} now={now} onClose={() => setOpenId(undefined)} />}
       {editing && (
         <RoutineForm
           routine={editing === 'new' ? undefined : editing}

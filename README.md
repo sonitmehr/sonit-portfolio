@@ -46,9 +46,13 @@ The bucket list is a private tracker at `/admin/bucket-list` and is not shown on
 2. Write the organised list to `.data/bucket-import.json` (`{ categories, items }`, items shaped like `BucketItem` in `src/types.ts`).
 3. `npx tsx scripts/bucket-import.ts --dry-run`, then run it without `--dry-run`. It uses your Firebase CLI login, never overwrites existing items, and `--apply-suggestions` makes items with `suggestedPublic` public.
 
+## Admin
+
+The pages under `/admin` follow Material Design 3 without a library. The colours, text sizes and parts (`md-card`, `md-btn`, …) are in `src/pages/Admin/material.css`, and work inside an element with the class `md`. The components that several pages share, such as `FormDialog`, `fields` and `useCollection`, are next to it.
+
 ## Routines (private)
 
-`/admin/growth` tracks things done regularly, such as the gym from 6 to 7 am. Every planned time counts as done until it is unticked, so only the plans, the misses and the days at another time are stored. The site and the functions share the rules for this in `functions/shared.mjs`.
+`/admin/growth` tracks things done regularly, such as the gym from 6 to 7 am. Every planned time counts as done until it is unticked, so only the plans, the misses and the days at another time are stored. The site and the functions share the rules for this in `functions/shared.mjs`. A click on a routine shows how often it happened since its first day, month by month.
 
 - **Reminder.** `routineClock` runs every 5 minutes and sends a push notification at the time chosen on the page, if something isn't checked yet. iPhones only allow this for a site on the Home Screen: open `/admin/growth` in Safari, tap Share, then Add to Home Screen, and turn the reminder on in there. The keys come from `npx web-push generate-vapid-keys`: the public one is `PUSH_KEY` in `functions/shared.mjs`, the private one is `VAPID_PRIVATE_KEY` in `functions/.env`. After changing them, the reminder has to be turned on again on every phone.
 - **Google Calendar.** Every night the same function adds the next day's events and renames the missed ones. The page lists the steps to connect a calendar. The functions use their own service account, so there is no key to store.

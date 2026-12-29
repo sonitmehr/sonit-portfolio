@@ -14,6 +14,7 @@ export default function DayPicker({ label, days, onChange }: Props) {
         <button
           key={day}
           type="button"
+          className="md-chip"
           aria-pressed={days.includes(day)}
           onClick={() =>
             onChange(days.includes(day) ? days.filter((d) => d !== day) : [...days, day])

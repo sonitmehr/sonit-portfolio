@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import DeleteQuestion from '../DeleteQuestion';
-import { useTask } from '../useTask';
+import DeleteQuestion from '../../DeleteQuestion';
+import { useTask } from '../../useTask';
 import { startOver } from './useNetWorth';
 
 interface FormProps {
@@ -18,7 +18,7 @@ export function PassphraseForm({ isNew, action, onSubmit }: FormProps) {
 
   return (
     <form
-      className="ct-form"
+      className="md-form"
       onSubmit={(event) => {
         event.preventDefault();
         run(async () => {
@@ -30,7 +30,7 @@ export function PassphraseForm({ isNew, action, onSubmit }: FormProps) {
     >
       {/* The name that password managers save it under, apart from the login of this site. */}
       <input
-        className="rt-sr"
+        className="md-sr"
         name="username"
         autoComplete="username"
         value="Net worth"
@@ -38,7 +38,7 @@ export function PassphraseForm({ isNew, action, onSubmit }: FormProps) {
         tabIndex={-1}
         aria-hidden
       />
-      <div className="ct-field">
+      <div className="md-field">
         <label htmlFor="nw-passphrase">Passphrase</label>
         <input
           id="nw-passphrase"
@@ -51,13 +51,13 @@ export function PassphraseForm({ isNew, action, onSubmit }: FormProps) {
           required
         />
         {isNew && (
-          <p className="rt-note" id="nw-hint">
+          <p className="md-note" id="nw-hint">
             At least 12 characters. A few random words work well.
           </p>
         )}
       </div>
       {isNew && (
-        <div className="ct-field">
+        <div className="md-field">
           <label htmlFor="nw-again">The same again</label>
           <input
             id="nw-again"
@@ -70,16 +70,18 @@ export function PassphraseForm({ isNew, action, onSubmit }: FormProps) {
         </div>
       )}
       {message}
-      <button type="submit" className="ct-btn-primary" disabled={busy}>
-        {busy ? 'One moment…' : action}
-      </button>
+      <div className="md-actions">
+        <button type="submit" className="md-btn is-filled" disabled={busy}>
+          {busy ? 'One moment…' : action}
+        </button>
+      </div>
     </form>
   );
 }
 
 /** Belongs above every form for a new passphrase. */
 export const ForgettingWarning = () => (
-  <p className="rt-tip">
+  <p className="md-tip">
     Nobody can reset it. If you forget it, your entries are lost, so save it in your password
     manager or write it down.
   </p>
@@ -87,9 +89,9 @@ export const ForgettingWarning = () => (
 
 export function Setup({ onSubmit }: Pick<FormProps, 'onSubmit'>) {
   return (
-    <section className="rt-card nw-closed" aria-labelledby="nw-closed-title">
-      <h3 id="nw-closed-title">Choose a passphrase</h3>
-      <p className="rt-note">
+    <section className="md-card nw-closed" aria-labelledby="nw-closed-title">
+      <h2 id="nw-closed-title">Choose a passphrase</h2>
+      <p className="md-note">
         Your entries are encrypted on this device before they are saved. Without the passphrase
         nobody can read them, not even someone who gets into your Firebase account.
       </p>
@@ -104,10 +106,10 @@ export function Unlock({ onSubmit }: Pick<FormProps, 'onSubmit'>) {
   const { busy, run, message } = useTask();
 
   return (
-    <section className="rt-card nw-closed" aria-labelledby="nw-closed-title">
-      <h3 id="nw-closed-title">Your net worth is locked</h3>
+    <section className="md-card nw-closed" aria-labelledby="nw-closed-title">
+      <h2 id="nw-closed-title">Your net worth is locked</h2>
       <PassphraseForm action="Unlock" onSubmit={onSubmit} />
-      <p className="rt-note">
+      <p className="md-note">
         This device then stays unlocked until you lock it again or sign out.
       </p>
       <details>
@@ -127,13 +129,13 @@ export function Unlock({ onSubmit }: Pick<FormProps, 'onSubmit'>) {
           </DeleteQuestion>
         ) : (
           <>
-            <p className="rt-note">
+            <p className="md-note">
               If another device is still unlocked, open this page there and tap “Change passphrase”.
               Otherwise nobody can bring your entries back. You can only delete them and start over.
             </p>
             <button
               type="button"
-              className="ct-btn-danger"
+              className="md-btn is-danger"
               disabled={busy}
               onClick={() => setDeleting(true)}
             >

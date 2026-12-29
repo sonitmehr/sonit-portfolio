@@ -1,6 +1,6 @@
 import { coverFile } from './coverFile';
 
-/** A publicPages document, edited in Admin > Public Pages. */
+/** A publicPages document, edited in Admin > Page builder. */
 export interface PageSettings {
   enabled?: boolean;
   title?: string;
@@ -29,7 +29,7 @@ interface Clan {
   badgeUrls?: { large?: string };
 }
 
-/** A player as Supercell sends them, stored by "Sync CoC" in the admin. */
+/** A player as Supercell sends them, stored by "Sync Clash of Clans" in the admin. */
 export interface Village {
   tag?: string;
   name?: string;
@@ -133,7 +133,7 @@ function tidyGenre(genre: string) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-const isSyncNote = (note: string) => /^Synced from (Steam|PSN)/.test(note);
+export const isSyncNote = (note: string) => /^Synced from (Steam|PSN)/.test(note);
 
 export function toGame(stored: StoredGame): Game {
   const title = stored.title ?? '';

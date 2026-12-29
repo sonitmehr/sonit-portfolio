@@ -1,366 +1,189 @@
-/* Admin Layout - Matching Public Portfolio Simplicity */
+/* The frame around every admin page: the menu on the side, the bar at the top and, on phones,
+   the bar at the bottom. Colours and shared parts are in material.css. */
 :root {
-  --admin-bg: rgb(30, 30, 30);
-  --admin-card-bg: rgb(50, 50, 50);
-  --admin-card-hover: rgb(58, 58, 58);
-  --admin-input-bg: rgb(40, 40, 40);
-  --admin-border: rgba(255, 255, 255, 0.1);
-  --admin-border-hover: rgba(255, 255, 255, 0.2);
-  --admin-accent: yellow;
-  --admin-text-main: #ffffff;
-  --admin-text-muted: rgba(255, 255, 255, 0.6);
   --admin-sidebar-width: 240px;
-  --admin-sidebar-collapsed: 68px;
-  --admin-bottom-nav-height: 60px;
+  --admin-bar-height: 64px;
+  --admin-gutter: 24px;
 }
 
 .admin-wrapper {
   display: flex;
   min-height: 100vh;
-  background-color: var(--admin-bg);
-  color: var(--admin-text-main);
-  font-family: 'Outfit', sans-serif;
+  /* Unlike "hidden", "clip" lets things in here stay in view while the page scrolls. */
   overflow-x: hidden;
+  overflow-x: clip;
+  color: var(--md-on-surface);
+  background: var(--md-surface);
 }
 
-/* Sidebar for Desktop */
+/* ── Menu ── */
 .admin-sidebar {
-  width: var(--admin-sidebar-width);
-  background: rgb(24, 24, 24);
-  border-right: 1px solid var(--admin-border);
-  display: flex;
-  flex-direction: column;
   position: fixed;
   top: 0;
   bottom: 0;
   left: 0;
   z-index: 100;
-  transition: width 0.25s ease;
-}
-
-.admin-sidebar.collapsed {
-  width: var(--admin-sidebar-collapsed);
-}
-
-.sidebar-header {
-  height: 64px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 18px;
-  border-bottom: 1px solid var(--admin-border);
-}
-
-.sidebar-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  color: #fff;
-}
-
-.brand-icon-shield {
-  font-size: 20px;
-}
-
-.brand-text {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-.brand-name {
-  font-weight: 600;
-  font-size: 16px;
-  letter-spacing: -0.2px;
-}
-
-.sidebar-toggle-btn {
-  background: var(--admin-input-bg);
-  border: 1px solid var(--admin-border);
-  color: var(--admin-text-muted);
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.2s;
-  font-size: 12px;
-}
-
-.sidebar-toggle-btn:hover {
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.3);
-}
-
-.sidebar-nav {
-  flex: 1;
-  padding: 14px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  overflow-y: auto;
-}
-
-.sidebar-nav-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  border-radius: 8px;
-  color: var(--admin-text-muted);
-  text-decoration: none;
-  font-size: 14px;
-  font-weight: 400;
-  transition: all 0.2s ease;
-}
-
-.sidebar-nav-item:hover {
-  color: #fff;
-  background: var(--admin-input-bg);
-}
-
-.sidebar-nav-item.active {
-  color: #000;
-  background: #ffffff;
-  font-weight: 500;
-}
-
-.sidebar-nav-item.active .nav-item-icon {
-  color: #000;
-}
-
-.nav-item-icon {
-  font-size: 16px;
-  width: 20px;
-  text-align: center;
-  flex-shrink: 0;
-}
-
-.nav-item-label {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.sidebar-footer {
-  padding: 14px;
-  border-top: 1px solid var(--admin-border);
   display: flex;
   flex-direction: column;
   gap: 8px;
+  width: var(--admin-sidebar-width);
+  padding: 8px 12px 12px;
+  background: var(--md-surface-container-low);
 }
 
-.sidebar-action-btn {
+.admin-sidebar-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: var(--admin-input-bg);
-  color: var(--admin-text-muted);
-  border: 1px solid var(--admin-border);
-  cursor: pointer;
-  font-size: 13px;
-  transition: all 0.2s;
+  gap: 4px;
+  height: 48px;
+  padding-left: 4px;
+  font: var(--md-title-medium);
+}
+
+.admin-sidebar nav {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  overflow-y: auto;
+}
+
+.admin-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   width: 100%;
-  text-decoration: none;
+  min-height: 48px;
+  padding: 0 16px;
+  font: var(--md-label-large);
+  color: var(--md-on-surface-variant);
+  background: none;
+  border: 0;
+  border-radius: 24px;
+  cursor: pointer;
 }
 
-.sidebar-action-btn:hover {
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.3);
+.admin-nav-item.active {
+  color: var(--md-on-secondary-container);
+  background-color: var(--md-secondary-container);
 }
 
-/* Main Admin Content Area */
+/* The menu scrolls on low screens, so an outline around an item would be cut off. */
+.admin-sidebar .admin-nav-item:focus-visible {
+  outline-offset: -2px;
+}
+
+/* The narrow menu and the bar on phones: an icon above its name. */
+.is-collapsed {
+  --admin-sidebar-width: 88px;
+}
+
+.is-collapsed .admin-sidebar {
+  padding-inline: 4px;
+}
+
+.is-collapsed .admin-sidebar-head {
+  justify-content: center;
+  padding: 0;
+}
+
+:is(.admin-bar, .is-collapsed .admin-sidebar) .admin-nav-item {
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-height: 60px;
+  padding: 0;
+  font: var(--md-label-medium);
+  text-align: center;
+}
+
+:is(.admin-bar, .is-collapsed .admin-sidebar) .admin-nav-item.active {
+  color: var(--md-on-surface);
+  background-color: transparent;
+}
+
+:is(.admin-bar, .is-collapsed .admin-sidebar) .admin-nav-item .md-icon {
+  width: 56px;
+  height: 32px;
+  padding: 4px 16px;
+  border-radius: 16px;
+}
+
+:is(.admin-bar, .is-collapsed .admin-sidebar) .admin-nav-item.active .md-icon {
+  color: var(--md-on-secondary-container);
+  background: var(--md-secondary-container);
+}
+
+/* ── Page ── */
 .admin-main {
   flex: 1;
   min-width: 0; /* rows that scroll sideways must not make the page wider than a phone */
   margin-left: var(--admin-sidebar-width);
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  transition: margin-left 0.25s ease;
-  padding-bottom: 40px;
 }
 
-.admin-wrapper.sidebar-collapsed .admin-main {
-  margin-left: var(--admin-sidebar-collapsed);
-}
-
-/* Admin Top Bar */
 .admin-topbar {
-  height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 32px;
-  background: rgb(30, 30, 30);
-  border-bottom: 1px solid var(--admin-border);
-  position: sticky;
-  top: 0;
-  z-index: 90;
+  height: 64px;
+  /* The words of the button line up with the page below. */
+  padding: 0 calc(var(--admin-gutter) - 12px) 0 var(--admin-gutter);
 }
 
-.topbar-left {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.topbar-page-title {
-  font-size: 18px;
-  font-weight: 500;
-  margin: 0;
-  color: #ffffff;
-}
-
-.topbar-right {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.topbar-site-link {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: #000;
-  background: #ffffff;
-  text-decoration: none;
-  padding: 6px 14px;
-  border-radius: 20px;
-  font-weight: 500;
-  transition: opacity 0.2s;
-}
-
-.topbar-site-link:hover {
-  opacity: 0.9;
+.admin-topbar h1 {
+  font: var(--md-title-large);
 }
 
 .admin-page-content {
-  padding: 32px;
-  flex: 1;
+  padding: 8px var(--admin-gutter) 40px;
 }
 
-/* Mobile Bottom Navigation Bar */
-.admin-mobile-nav {
+.admin-bar {
   display: none;
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: var(--admin-bottom-nav-height);
-  background: rgb(24, 24, 24);
-  border-top: 1px solid var(--admin-border);
-  z-index: 1000;
-  justify-content: space-around;
-  align-items: center;
-  padding: 0 4px;
 }
 
-.mobile-nav-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  color: var(--admin-text-muted);
-  flex: 1;
-  height: 100%;
-  gap: 2px;
-  font-size: 10px;
-  font-weight: 400;
-  transition: all 0.2s;
-  padding: 4px 0;
-}
-
-.mobile-nav-item.active {
-  color: var(--admin-accent);
-  font-weight: 600;
-}
-
-.mobile-nav-icon {
-  font-size: 17px;
-}
-
-/* Pop-ups and messages of the Bucket List and Blog. They are here because
-   a page's own css file loads only once that page has been opened. */
-.admin-modal-backdrop {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(4px);
-  z-index: 1001; /* above the phone menu bar */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-
-.admin-modal-card {
-  background: rgb(50, 50, 50);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 0.75rem;
-  padding: 28px;
-  max-width: 500px;
-  width: 100%;
-  max-height: 85vh;
-  overflow-y: auto;
-  overscroll-behavior: contain; /* the page behind stays still */
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-  font-family: 'Outfit', sans-serif;
-}
-
-.admin-toast {
-  position: fixed;
-  top: 80px;
-  right: 24px;
-  background: white;
-  color: black;
-  padding: 12px 20px;
-  border-radius: 2rem;
-  font-weight: 500;
-  font-size: 14px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
-  z-index: 9999;
-}
-
-/* Responsive Media Queries */
+/* ── Phones ── */
 @media (max-width: 900px) {
+  :root {
+    --admin-gutter: 16px;
+  }
+
   .admin-sidebar {
     display: none;
   }
 
   .admin-main {
-    margin-left: 0 !important;
-    padding-bottom: calc(var(--admin-bottom-nav-height) + 20px);
-  }
-
-  .admin-mobile-nav {
-    display: flex;
-  }
-
-  .admin-topbar {
-    padding: 0 16px;
-    height: 58px;
+    margin-left: 0;
+    padding-bottom: var(--admin-bar-height);
   }
 
   .admin-page-content {
-    padding: 18px 14px;
+    padding-bottom: 24px;
   }
-}
 
-/* Phones: an easier target for a finger. */
-@media (max-width: 600px) {
-  .topbar-site-link {
-    padding: 9px 14px;
+  .admin-bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1000;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    height: var(--admin-bar-height);
+    background: var(--md-surface-container);
+  }
+
+  .md-notice {
+    bottom: calc(var(--admin-bar-height) + 16px);
+  }
+
+  /* From one edge of the screen to the other. */
+  .md-tabs {
+    margin-inline: calc(-1 * var(--admin-gutter));
+  }
+
+  .md-tab {
+    flex: 1 0 auto;
+    padding-inline: 10px;
   }
 }

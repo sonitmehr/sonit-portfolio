@@ -30,15 +30,20 @@ export function formatSpan({ start, end }: { start: string; end: string }) {
   return from.slice(-2) === to.slice(-2) ? `${from.slice(0, -3)}–${to}` : `${from} – ${to}`;
 }
 
-const dayAndMonth = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  timeZone: 'UTC',
-});
+const inWords = (options: Intl.DateTimeFormatOptions) => {
+  const format = new Intl.DateTimeFormat('en-GB', { ...options, timeZone: 'UTC' });
+  return (day: string) => format.format(new Date(day));
+};
+const dayAndMonth = inWords({ day: 'numeric', month: 'short' });
 
 /** "Sat 26 Dec". */
-export const formatDate = (day: string) =>
-  `${nameOfWeekday(weekdayOf(day))} ${dayAndMonth.format(new Date(day))}`;
+export const formatDate = (day: string) => `${nameOfWeekday(weekdayOf(day))} ${dayAndMonth(day)}`;
+
+/** "26 Dec 2026". */
+export const formatFullDate = inWords({ day: 'numeric', month: 'short', year: 'numeric' });
+
+/** "Dec 2026". */
+export const formatMonth = inWords({ month: 'short', year: 'numeric' });
 
 /** "Today", "Yesterday", or undefined for any other day. */
 export function nameOfDay(day: string, today: string) {

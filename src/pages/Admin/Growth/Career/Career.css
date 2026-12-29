@@ -1,0 +1,25 @@
+/* The Skills, Goals and Milestones tabs. Everything else comes from ../../material.css. */
+
+.ce-progress {
+  display: grid;
+  gap: 8px;
+}
+
+.ce-step {
+  display: flex;
+  align-items: center;
+  margin-right: -12px;
+}
+
+.ce-step .md-check {
+  flex: 1;
+  min-width: 0;
+}
+
+.ce-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}

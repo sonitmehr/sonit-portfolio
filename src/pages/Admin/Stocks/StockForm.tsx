@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { formatPrice, tickerOf, zoneOf } from '../../../../functions/stocks/rules.mjs';
-import { useTask } from '../Growth/useTask';
+import DeleteQuestion from '../DeleteQuestion';
+import FormDialog from '../FormDialog';
+import { useTask } from '../useTask';
 import {
   addStock,
   changeStock,
@@ -45,10 +47,10 @@ function Search({ taken, onPick }: { taken: string[]; onPick: (found: Found) => 
   };
 
   return (
-    <form className="ct-form" onSubmit={onSubmit}>
-      <div className="ct-field">
-        <label htmlFor="st-search">Company or symbol</label>
-        <div className="st-search">
+    <form className="md-form" onSubmit={onSubmit}>
+      <div className="st-search">
+        <div className="md-field">
+          <label htmlFor="st-search">Company or symbol</label>
           <input
             id="st-search"
             enterKeyHint="search"
@@ -62,13 +64,13 @@ function Search({ taken, onPick }: { taken: string[]; onPick: (found: Found) => 
             autoFocus
             required
           />
-          <button type="submit" className="ct-btn-primary" disabled={busy}>
-            {busy ? 'Searching…' : 'Search'}
-          </button>
         </div>
+        <button type="submit" className="md-btn is-filled" disabled={busy}>
+          {busy ? 'Searching…' : 'Search'}
+        </button>
       </div>
       {found?.length === 0 ? (
-        <p className="rt-note" role="status">
+        <p className="md-note" role="status">
           Nothing found on the NSE or BSE. Try the company’s full or newest name: Zomato, for
           example, is called Eternal now.
         </p>
@@ -81,7 +83,12 @@ function Search({ taken, onPick }: { taken: string[]; onPick: (found: Found) => 
             const isTaken = taken.includes(stock.symbol);
             return (
               <li key={stock.symbol}>
-                <button type="button" disabled={isTaken} onClick={() => onPick(stock)}>
+                <button
+                  type="button"
+                  className="md-hover"
+                  disabled={isTaken}
+                  onClick={() => onPick(stock)}
+                >
                   <span>
                     {stock.name}
                     <small>
@@ -102,18 +109,12 @@ function Search({ taken, onPick }: { taken: string[]; onPick: (found: Found) => 
 
 /** Adds, changes or deletes a stock. */
 export default function StockForm({ stock, price, taken, save, onAdded, onClose }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null);
   const [picked, setPicked] = useState<Found>();
   const [low, setLow] = useState(stock?.low?.toString() ?? '');
   const [high, setHigh] = useState(stock?.high.toString() ?? '');
   const [note, setNote] = useState(stock?.note ?? '');
   const [deleting, setDeleting] = useState(false);
 
-  useEffect(() => {
-    if (!dialog.current?.open) dialog.current?.showModal();
-  }, []);
-
-  const close = () => dialog.current?.close();
   const subject = stock ?? picked;
   const now = stock ? price : picked?.price;
   const range = { low: low ? Number(low) : null, high: Number(high) };
@@ -122,8 +123,7 @@ export default function StockForm({ stock, price, taken, save, onAdded, onClose 
       ? 'The lowest price has to be below the highest.'
       : undefined;
 
-  const onSubmit = (event: FormEvent) => {
-    event.preventDefault();
+  const store = () => {
     const change = { ...range, note: note.trim() };
     if (stock) {
       save(changeStock(stock.id, change));
@@ -131,114 +131,109 @@ export default function StockForm({ stock, price, taken, save, onAdded, onClose 
       const { symbol, name, exchange } = picked!;
       save(addStock({ symbol, name, exchange, ...change }).then(onAdded));
     }
-    close();
   };
 
   return (
-    <dialog
-      ref={dialog}
-      className="rt-dialog st-dialog"
-      aria-labelledby="st-form-title"
-      onClose={onClose}
-    >
-      <div className="ct-modal-header">
-        <h3 id="st-form-title">{subject?.name ?? 'Add a stock'}</h3>
-        <button type="button" className="ct-modal-close" onClick={close} aria-label="Close">
-          ✕
-        </button>
-      </div>
-      {!subject && <Search taken={taken} onPick={setPicked} />}
-      {subject && deleting && (
-        <div className="ct-form">
-          <p className="rt-note">Delete {subject.name} with its range and note?</p>
-          <div className="ct-modal-actions">
-            <button type="button" className="ct-btn-ghost" onClick={() => setDeleting(false)}>
-              Keep it
-            </button>
-            <button
-              type="button"
-              className="ct-btn-danger"
-              onClick={() => {
-                save(deleteStock(stock!.id));
-                close();
-              }}
-            >
-              Delete it
-            </button>
-          </div>
-        </div>
-      )}
-      {subject && !deleting && (
-        <form className="ct-form" onSubmit={onSubmit}>
-          <p className="rt-note">
-            {tickerOf(subject.symbol)}, {subject.exchange}
-            {now !== undefined && `. Price now: ${formatPrice(now)}`}
-          </p>
-          <div className="rt-times">
-            <div className="ct-field">
-              <label htmlFor="st-low">Buy from, ₹ (optional)</label>
-              <input
-                id="st-low"
-                type="number"
-                inputMode="decimal"
-                min="0.01"
-                step="0.01"
-                value={low}
-                onChange={(event) => setLow(event.target.value)}
-              />
-            </div>
-            <div className="ct-field">
-              <label htmlFor="st-high">Up to, ₹</label>
-              <input
-                id="st-high"
-                type="number"
-                inputMode="decimal"
-                min="0.01"
-                step="0.01"
-                value={high}
-                onChange={(event) => setHigh(event.target.value)}
-                autoFocus={!stock}
-                required
-              />
-            </div>
-          </div>
-          {mistake ? (
-            <p className="rt-message is-failed" role="alert">
-              {mistake}
-            </p>
-          ) : (
-            now !== undefined &&
-            range.high > 0 && <p className="rt-note">{HINTS[zoneOf(now, range)]}</p>
-          )}
-          <div className="ct-field">
-            <label htmlFor="st-note">Note (optional)</label>
-            <textarea
-              id="st-note"
-              rows={2}
-              maxLength={300}
-              value={note}
-              onChange={(event) => setNote(event.target.value)}
-              placeholder="Why you want it. It is part of the email."
-            />
-          </div>
-          <div className="ct-modal-actions">
-            <div className="rt-more">
-              {stock ? (
-                <button type="button" className="ct-btn-danger" onClick={() => setDeleting(true)}>
-                  Delete
-                </button>
-              ) : (
-                <button type="button" className="ct-btn-ghost" onClick={() => setPicked(undefined)}>
-                  Back
-                </button>
-              )}
-            </div>
-            <button type="submit" className="ct-btn-primary" disabled={Boolean(mistake)}>
-              {stock ? 'Save' : 'Add stock'}
-            </button>
-          </div>
-        </form>
-      )}
-    </dialog>
+    <FormDialog title={subject?.name ?? 'Add a stock'} onClose={onClose}>
+      {(close) => {
+        if (!subject) return <Search taken={taken} onPick={setPicked} />;
+        return (
+          <form
+            className="md-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              store();
+              close();
+            }}
+          >
+            {deleting ? (
+              <DeleteQuestion
+                onKeep={() => setDeleting(false)}
+                onDelete={() => {
+                  save(deleteStock(stock!.id));
+                  close();
+                }}
+              >
+                Delete {subject.name} with its range and note?
+              </DeleteQuestion>
+            ) : (
+              <>
+                <p className="md-note">
+                  {tickerOf(subject.symbol)}, {subject.exchange}
+                  {now !== undefined && `. Price now: ${formatPrice(now)}`}
+                </p>
+                <div className="md-pair">
+                  <div className="md-field">
+                    <label htmlFor="st-low">From, ₹ (optional)</label>
+                    <input
+                      id="st-low"
+                      type="number"
+                      inputMode="decimal"
+                      min="0.01"
+                      step="0.01"
+                      value={low}
+                      onChange={(event) => setLow(event.target.value)}
+                    />
+                  </div>
+                  <div className="md-field">
+                    <label htmlFor="st-high">Up to, ₹</label>
+                    <input
+                      id="st-high"
+                      type="number"
+                      inputMode="decimal"
+                      min="0.01"
+                      step="0.01"
+                      value={high}
+                      onChange={(event) => setHigh(event.target.value)}
+                      autoFocus={!stock}
+                      required
+                    />
+                  </div>
+                </div>
+                {mistake ? (
+                  <p className="md-message is-failed" role="alert">
+                    {mistake}
+                  </p>
+                ) : (
+                  now !== undefined &&
+                  range.high > 0 && <p className="md-note">{HINTS[zoneOf(now, range)]}</p>
+                )}
+                <div className="md-field">
+                  <label htmlFor="st-note">Note (optional)</label>
+                  <textarea
+                    id="st-note"
+                    rows={2}
+                    maxLength={300}
+                    value={note}
+                    onChange={(event) => setNote(event.target.value)}
+                    placeholder="Why you want it. It is part of the email."
+                  />
+                </div>
+                <div className="md-dialog-actions">
+                  <div className="md-dialog-more">
+                    {stock ? (
+                      <button
+                        type="button"
+                        className="md-btn is-danger"
+                        onClick={() => setDeleting(true)}
+                      >
+                        Delete
+                      </button>
+                    ) : (
+                      <button type="button" className="md-btn" onClick={() => setPicked(undefined)}>
+                        Back
+                      </button>
+                    )}
+                  </div>
+                  <button type="submit" className="md-btn is-filled" disabled={Boolean(mistake)}>
+                    {stock ? 'Save' : 'Add stock'}
+                  </button>
+                </div>
+              </>
+            )}
+          </form>
+        );
+      }}
+    </FormDialog>
   );
 }

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { CATEGORIES, categoryLabel, type CategoryId } from '../../expense/categories';
 import type { OnlineCopy, OnlineTransaction } from '../../expense/types';
+import { SelectField, TextField } from '../Admin/fields';
 import { money, shortDate } from './format';
 import { CategorySelect } from './Spending';
 
@@ -38,57 +39,50 @@ export default function Transactions({
   const inn = rows.filter((t) => t.direction === 'credit').reduce((s, t) => s + t.amount, 0);
 
   return (
-    <section className="exp-card" id="exp-transactions">
+    <section className="md-card" id="exp-transactions">
       <h2>Transactions</h2>
-      <div className="exp-filters">
-        <label>
-          Category
-          <select
-            value={category}
-            onChange={(e) => onCategoryFilter(e.target.value as CategoryId | 'all')}
-          >
-            <option value="all">All categories</option>
-            {CATEGORIES.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Sender
-          <select value={source} onChange={(e) => setSource(e.target.value)}>
-            <option value="all">All senders</option>
-            {withTxns.map((s) => (
-              <option key={s.address} value={s.address}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Direction
-          <select value={direction} onChange={(e) => setDirection(e.target.value)}>
-            <option value="all">In and out</option>
-            <option value="debit">Money out</option>
-            <option value="credit">Money in</option>
-          </select>
-        </label>
-        <label className="exp-grow">
-          Search
-          <input
-            type="search"
-            value={query}
-            placeholder="e.g. Swiggy"
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
+      <div className="md-filters">
+        <SelectField<CategoryId | 'all'>
+          label="Category"
+          value={category}
+          onChange={onCategoryFilter}
+          options={[
+            ['all', 'All categories'],
+            ...CATEGORIES.map(({ id, label }) => [id, label] as const),
+          ]}
+        />
+        <SelectField
+          label="Sender"
+          value={source}
+          onChange={setSource}
+          options={[
+            ['all', 'All senders'],
+            ...withTxns.map(({ address, name }) => [address, name] as const),
+          ]}
+        />
+        <SelectField
+          label="Direction"
+          value={direction}
+          onChange={setDirection}
+          options={[
+            ['all', 'In and out'],
+            ['debit', 'Money out'],
+            ['credit', 'Money in'],
+          ]}
+        />
+        <TextField
+          label="Search"
+          type="search"
+          value={query}
+          onChange={setQuery}
+          placeholder="Swiggy"
+        />
       </div>
-      <p className="exp-muted" aria-live="polite">
+      <p className="md-note" aria-live="polite">
         {rows.length} shown · out {money.format(out)} · in {money.format(inn)}
       </p>
       <div className="exp-table-wrap">
-        <table className="exp-table">
+        <table className="exp-table exp-payments">
           <thead>
             <tr>
               <th scope="col">Date</th>
@@ -106,7 +100,7 @@ export default function Transactions({
                 <td className="exp-nowrap">{shortDate(t.date)}</td>
                 <td>
                   {t.merchant}
-                  <span className="exp-muted exp-small exp-block">{t.description}</span>
+                  <span className="exp-small">{t.description}</span>
                 </td>
                 <td title={t.categoryBy}>
                   {onSetCategory ? (
@@ -120,12 +114,10 @@ export default function Transactions({
                   ) : (
                     categoryLabel(t.category)
                   )}
-                  <span className="exp-muted exp-small exp-block">{t.categoryBy}</span>
+                  <span className="exp-small">{t.categoryBy}</span>
                 </td>
                 <td className="exp-nowrap">{names.get(t.source) ?? t.source}</td>
-                <td
-                  className={`exp-num exp-nowrap ${t.direction === 'debit' ? 'exp-out' : 'exp-in'}`}
-                >
+                <td className={`exp-num exp-nowrap ${t.direction === 'credit' ? 'exp-in' : ''}`}>
                   {t.direction === 'debit' ? '−' : '+'}
                   {money.format(t.amount)}
                 </td>
