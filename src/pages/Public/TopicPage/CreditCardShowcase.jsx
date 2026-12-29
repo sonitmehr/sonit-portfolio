@@ -21,15 +21,111 @@ const NETWORK_LOGOS = {
   mastercard: "⬤ ⬤",
   amex:       "AMEX",
   rupay:      "RuPay",
+  diners:     "Diners",
   other:      "CARD",
+};
+
+const NETWORK_NAMES = {
+  visa:       "Visa",
+  mastercard: "Mastercard",
+  amex:       "American Express",
+  rupay:      "RuPay",
+  diners:     "Diners Club",
 };
 
 const STATUS_COLORS = {
   active:    "#00b894",
   applied:   "#fdcb6e",
-  approved:  "#6c5ce7",
-  closed:    "#636e72",
+  approved:  "#a29bfe",
+  closed:    "#a5adb0",
 };
+
+/** A picture already shows the bank, chip and network, so nothing is printed over it. */
+function CardFront({ card, cardName, network }) {
+  const [pictureFailed, setPictureFailed] = useState(false);
+  const picture = card.cardImageUrl || card.imageUrl || "";
+  const networkColor = NETWORK_COLORS[network] || NETWORK_COLORS.other;
+
+  return (
+    <div
+      className="ccs-card ccs-card-front"
+      style={{ background: `linear-gradient(135deg, ${networkColor}cc, ${networkColor}55)` }}
+    >
+      {picture && !pictureFailed ? (
+        <img
+          className="ccs-card-picture"
+          src={picture}
+          alt=""
+          loading="lazy"
+          onError={() => setPictureFailed(true)}
+        />
+      ) : (
+        <>
+          <div className="ccs-card-overlay" />
+          <div className="ccs-card-content">
+            <div className="ccs-card-top">
+              <span className="ccs-card-issuer">{card.issuer || ""}</span>
+              <span className="ccs-card-network">
+                {NETWORK_LOGOS[network] || NETWORK_LOGOS.other}
+              </span>
+            </div>
+            <div className="ccs-card-chip">▬</div>
+            <div className="ccs-card-number">•••• •••• •••• ••••</div>
+            <span className="ccs-card-name">{cardName}</span>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Name, bank, network and status are under the card, so the back leaves them out. */
+function CardBack({ card }) {
+  const joined = card.joiningDate || card.joinedDate;
+  const facts = [
+    ["Type", card.cardType],
+    [
+      "Annual fee",
+      card.annualFee !== undefined &&
+        card.annualFee !== "" &&
+        `₹${Number(card.annualFee || 0).toLocaleString("en-IN")}`,
+    ],
+    [
+      "Since",
+      joined &&
+        new Date(joined).toLocaleDateString("en-IN", { month: "short", year: "numeric" }),
+    ],
+  ].filter(([, value]) => value);
+  const benefits =
+    typeof card.benefits === "string" ? card.benefits.split("\n") : card.benefits || [];
+
+  return (
+    <div className="ccs-card ccs-card-back">
+      <div className="ccs-card-back-stripe" />
+      <div className="ccs-card-back-content">
+        <dl className="ccs-facts">
+          {facts.map(([label, value]) => (
+            <div key={label}>
+              <dt className="ccs-detail-label">{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        {benefits.some(Boolean) && (
+          <div className="ccs-benefits">
+            <span className="ccs-detail-label">Key benefits</span>
+            <ul className="ccs-benefits-list">
+              {benefits.filter(Boolean).slice(0, 4).map((b, i) => (
+                <li key={i}>{b}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {card.notes && <p className="ccs-detail-notes">{card.notes}</p>}
+      </div>
+    </div>
+  );
+}
 
 export default function CreditCardShowcase() {
   const [cards, setCards]     = useState([]);
@@ -85,10 +181,9 @@ export default function CreditCardShowcase() {
         {cards.map((card, idx) => {
           const network = (card.network || "other").toLowerCase();
           const isFlipped = flipped === card.id;
-          const networkColor = NETWORK_COLORS[network] || NETWORK_COLORS.other;
           const cardName = card.cardName || card.name || "Card";
-          const cardImageUrl = card.cardImageUrl || card.imageUrl || "";
-          const cardJoiningDate = card.joiningDate || card.joinedDate || "";
+          const status = card.status || "active";
+          const statusColor = STATUS_COLORS[status] || STATUS_COLORS.closed;
 
           return (
             <div
@@ -102,99 +197,28 @@ export default function CreditCardShowcase() {
               aria-label={`${cardName} — tap to see details`}
             >
               <div className="ccs-card-flipper">
-                {/* ── Front ── */}
-                <div
-                  className="ccs-card ccs-card-front"
+                <CardFront card={card} cardName={cardName} network={network} />
+                <CardBack card={card} />
+              </div>
+
+              <div className="ccs-caption">
+                <span className="ccs-caption-name">{cardName}</span>
+                <span
+                  className="ccs-card-status"
                   style={{
-                    background: cardImageUrl
-                      ? `url(${cardImageUrl}) center/cover no-repeat`
-                      : `linear-gradient(135deg, ${networkColor}cc, ${networkColor}55)`,
+                    background: `${statusColor}33`,
+                    color: statusColor,
+                    borderColor: `${statusColor}55`,
                   }}
                 >
-                  <div className="ccs-card-overlay" />
-                  <div className="ccs-card-content">
-                    <div className="ccs-card-top">
-                      <span className="ccs-card-issuer">{card.issuer || ""}</span>
-                      <span
-                        className="ccs-card-network"
-                        style={{ color: network === "mastercard" ? "#fff" : "#fff" }}
-                      >
-                        {NETWORK_LOGOS[network] || NETWORK_LOGOS.other}
-                      </span>
-                    </div>
-                    <div className="ccs-card-chip">▬</div>
-                    <div className="ccs-card-number">•••• •••• •••• ••••</div>
-                    <div className="ccs-card-bottom">
-                      <span className="ccs-card-name">{cardName}</span>
-                      <span
-                        className="ccs-card-status"
-                        style={{
-                          background: (STATUS_COLORS[card.status] || "#636e72") + "33",
-                          color: STATUS_COLORS[card.status] || "#636e72",
-                          borderColor: (STATUS_COLORS[card.status] || "#636e72") + "55",
-                        }}
-                      >
-                        {card.status || "active"}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="ccs-card-tap-hint">Tap for details ↩</div>
-                </div>
-
-                {/* ── Back ── */}
-                <div className="ccs-card ccs-card-back">
-                  <div className="ccs-card-back-stripe" />
-                  <div className="ccs-card-back-content">
-                    <h3 className="ccs-detail-name">{cardName}</h3>
-                    {card.issuer && (
-                      <p className="ccs-detail-row">
-                        <span className="ccs-detail-label">Issuer</span>
-                        <span>{card.issuer}</span>
-                      </p>
-                    )}
-                    {card.cardType && (
-                      <p className="ccs-detail-row">
-                        <span className="ccs-detail-label">Type</span>
-                        <span>{card.cardType}</span>
-                      </p>
-                    )}
-                    {card.annualFee !== undefined && card.annualFee !== "" && (
-                      <p className="ccs-detail-row">
-                        <span className="ccs-detail-label">Annual Fee</span>
-                        <span>₹{card.annualFee || 0}</span>
-                      </p>
-                    )}
-                    {cardJoiningDate && (
-                      <p className="ccs-detail-row">
-                        <span className="ccs-detail-label">Since</span>
-                        <span>
-                          {new Date(cardJoiningDate).toLocaleDateString("en-IN", {
-                            month: "short",
-                            year: "numeric",
-                          })}
-                        </span>
-                      </p>
-                    )}
-                    {card.benefits && card.benefits.length > 0 && (
-                      <div className="ccs-benefits">
-                        <span className="ccs-detail-label">Key Benefits</span>
-                        <ul className="ccs-benefits-list">
-                          {(typeof card.benefits === "string"
-                            ? card.benefits.split("\n")
-                            : card.benefits
-                          )
-                            .slice(0, 4)
-                            .map((b, i) => (
-                              <li key={i}>{b}</li>
-                            ))}
-                        </ul>
-                      </div>
-                    )}
-                    {card.notes && (
-                      <p className="ccs-detail-notes">{card.notes}</p>
-                    )}
-                  </div>
-                </div>
+                  {status}
+                </span>
+                <span className="ccs-caption-meta">
+                  {[card.issuer, NETWORK_NAMES[network]].filter(Boolean).join(" · ")}
+                </span>
+                <span className="ccs-caption-hint">
+                  {isFlipped ? "Tap to turn back" : "Tap for details"}
+                </span>
               </div>
             </div>
           );
