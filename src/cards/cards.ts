@@ -26,6 +26,7 @@ export interface Card {
   issuer: string;
   network: string;
   status: string;
+  debit: boolean;
   picture: string;
   /** Names and values, only those that are known. */
   facts: string[][];
@@ -57,6 +58,7 @@ export function toCard(stored: StoredCard): Card {
     issuer: stored.issuer || '',
     network: NETWORKS[(stored.network || '').toLowerCase()] || '',
     status: capitalise(stored.status || 'active'),
+    debit: stored.cardType === 'debit',
     picture: stored.cardImageUrl || stored.imageUrl || '',
     facts: [
       ['Type', capitalise(stored.cardType || '')],

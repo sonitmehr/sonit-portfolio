@@ -8,12 +8,13 @@ import { plural } from '../utils';
 
 // Used until the admin saves this page in Admin > Page builder.
 const DEFAULTS = {
-  title: 'Credit Card & Rewards Portfolio',
+  title: 'Card Collection',
   seoDescription:
-    'Curated credit card collection, reward point optimizations, and wallet showcase by Sonit Mehrotra.',
+    "The credit and debit cards in Sonit Mehrotra's collection, with their benefits and yearly fees.",
 };
 
 function Collection({ cards }: { cards: Card[] }) {
+  // One card at a time is turned over, in both lists together.
   const [turnedId, setTurnedId] = useState<string>();
 
   if (!cards.length) {
@@ -22,24 +23,36 @@ function Collection({ cards }: { cards: Card[] }) {
     );
   }
 
-  const closed = cards.filter(({ status }) => status === 'Closed').length;
+  const lists = [
+    { id: 'credit', title: 'Credit Cards', cards: cards.filter(({ debit }) => !debit) },
+    { id: 'debit', title: 'Debit Cards', cards: cards.filter(({ debit }) => debit) },
+  ].filter((list) => list.cards.length);
+
   return (
-    <Panel
-      id="cards"
-      title="Card Collection"
-      note={`${plural(cards.length, 'card')}${closed ? `, ${closed} closed` : ''}`}
-    >
-      <ul className="rpg-ccs">
-        {cards.map((card) => (
-          <CardTile
-            key={card.id}
-            card={card}
-            turned={card.id === turnedId}
-            onTurn={() => setTurnedId(card.id === turnedId ? undefined : card.id)}
-          />
-        ))}
-      </ul>
-    </Panel>
+    <>
+      {lists.map(({ id, title, cards }) => {
+        const closed = cards.filter(({ status }) => status === 'Closed').length;
+        return (
+          <Panel
+            key={id}
+            id={id}
+            title={title}
+            note={`${plural(cards.length, 'card')}${closed ? `, ${closed} closed` : ''}`}
+          >
+            <ul className="rpg-ccs">
+              {cards.map((card) => (
+                <CardTile
+                  key={card.id}
+                  card={card}
+                  turned={card.id === turnedId}
+                  onTurn={() => setTurnedId(card.id === turnedId ? undefined : card.id)}
+                />
+              ))}
+            </ul>
+          </Panel>
+        );
+      })}
+    </>
   );
 }
 
@@ -59,7 +72,7 @@ export default function CreditCardsPage() {
       {open && settings.heroImageUrl && (
         <img className="rpg-page-image" src={settings.heroImageUrl} alt="" />
       )}
-      <main className="rpg-blog rpg-wallet">
+      <main className="rpg-blog rpg-wallet grid gap-6">
         {open ? (
           <Collection cards={data.cards} />
         ) : (

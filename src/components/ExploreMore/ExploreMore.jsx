@@ -37,7 +37,7 @@ const DEFAULT_ROUTES = [
   },
   {
     slug: "credit-cards",
-    label: "Credit Cards",
+    label: "Card Collection",
     icon: "💳",
     description: "My card collection — rewards, benefits, and wallet showcase.",
     gradient: "linear-gradient(135deg, #00b894, #55efc4)",
@@ -69,7 +69,7 @@ const ROUTE_META = {
     order: 3,
   },
   "credit-cards": {
-    label: "Credit Cards",
+    label: "Card Collection",
     icon: "💳",
     description: "My card collection — rewards, benefits, and wallet showcase.",
     gradient: "linear-gradient(135deg, #00b894, #55efc4)",

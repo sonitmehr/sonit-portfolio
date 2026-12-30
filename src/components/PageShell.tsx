@@ -15,7 +15,7 @@ interface Props {
   children: ReactNode;
 }
 
-/** Top bar, footer and motion setup shared by the blog, gaming and credit card pages. */
+/** Top bar, footer and motion setup shared by the blog, gaming and card pages. */
 export default function PageShell({
   title,
   description,

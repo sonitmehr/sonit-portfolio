@@ -17,6 +17,7 @@ export const TYPES = [
   ['premium', 'Premium'],
   ['secured', 'Secured'],
   ['business', 'Business'],
+  ['debit', 'Debit'],
 ] as const;
 
 export const STATUSES = [

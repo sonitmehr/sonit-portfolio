@@ -29,7 +29,7 @@ const DEFAULTS: PublicPage[] = [
   },
   {
     slug: 'credit-cards',
-    label: 'Credit Cards',
+    label: 'Card Collection',
     icon: '💳',
     description: 'My card collection.',
     order: 4,

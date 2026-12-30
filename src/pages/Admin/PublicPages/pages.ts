@@ -67,13 +67,13 @@ const STANDARD: PageDoc[] = [
   },
   {
     id: 'credit-cards',
-    label: 'Credit Cards',
+    label: 'Card Collection',
     icon: '💳',
     order: 4,
-    title: 'Credit Card & Rewards Portfolio',
-    description: 'My curated card collection, reward strategies, and benefits breakdown.',
+    title: 'Card Collection',
+    description: 'My credit and debit cards, with their benefits and yearly fees.',
     seoDescription:
-      'Curated credit card collection, reward point optimizations, and wallet showcase by Sonit Mehrotra.',
+      "The credit and debit cards in Sonit Mehrotra's collection, with their benefits and yearly fees.",
   },
 ];
 

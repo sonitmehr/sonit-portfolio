@@ -55,7 +55,7 @@ export async function fetchPortfolio(): Promise<Portfolio | null> {
   };
 }
 
-/** Published posts, newest first, and whether the credit cards page is on. */
+/** Published posts, newest first, and whether the cards page is on. */
 export async function fetchBlog() {
   const [snapshot, cardsPage] = await Promise.all([
     getDocs(query(collection(db, 'blogPosts'), where('isPublic', '==', true))),
@@ -99,7 +99,7 @@ export async function fetchGamingSummary() {
   return { enabled: settings?.enabled !== false, platinums, finished };
 }
 
-/** The credit cards the admin has published, plus the page's own settings. */
+/** The credit and debit cards the admin has published, plus the page's own settings. */
 export async function fetchCards() {
   const published = query(collection(db, 'creditCards'), where('isPublic', '==', true));
   // The page works without its settings, but not without cards.

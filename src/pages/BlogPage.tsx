@@ -75,7 +75,7 @@ export default function BlogPage() {
               </button>
               {data?.cardsOpen && (
                 <Link to="/credit-cards" className="rpg-btn">
-                  My Credit Card Collection
+                  My Card Collection
                 </Link>
               )}
             </div>

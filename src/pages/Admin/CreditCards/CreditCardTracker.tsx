@@ -21,6 +21,17 @@ const nameOf = (options: Options, value?: string) =>
 
 const join = (parts: unknown[]) => parts.filter(Boolean).join(', ');
 
+/** Shows only the credit or debit cards, or those with one status. */
+const FILTERS = [
+  { value: 'credit', label: 'Credit', fits: (card: Card) => card.cardType !== 'debit' },
+  { value: 'debit', label: 'Debit', fits: (card: Card) => card.cardType === 'debit' },
+  ...STATUSES.map(([value, label]) => ({
+    value,
+    label,
+    fits: (card: Card) => card.status === value,
+  })),
+];
+
 interface EntryProps {
   card: Card;
   onEdit: () => void;
@@ -94,7 +105,7 @@ function Entry({ card, onEdit, onPublish }: EntryProps) {
 /** Admin > Cards. */
 export default function CreditCardTracker() {
   const { items, failed } = useCollection<Card>('creditCards');
-  const [status, setStatus] = useState('all');
+  const [filter, setFilter] = useState('all');
   const [editing, setEditing] = useState<Card | 'new'>();
   const { notice, save } = useNotice();
 
@@ -102,8 +113,8 @@ export default function CreditCardTracker() {
   const cards = [...items].sort(
     (a, b) => (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0),
   );
-  const withStatus = (value: string) => cards.filter((card) => card.status === value);
-  const shown = status === 'all' ? cards : withStatus(status);
+  const { fits } = FILTERS.find(({ value }) => value === filter) ?? {};
+  const shown = fits ? cards.filter(fits) : cards;
   const edited = editing === 'new' ? undefined : editing;
 
   return (
@@ -111,7 +122,7 @@ export default function CreditCardTracker() {
       <dl className="md-card md-numbers">
         {[
           ['Cards', cards.length],
-          ['Active', withStatus('active').length],
+          ['Active', cards.filter((card) => card.status === 'active').length],
           ['Reward points', count.format(sum(cards, 'rewardPoints'))],
           ['Cashback', wholeMoney.format(sum(cards, 'cashbackEarned'))],
         ].map(([name, value]) => (
@@ -124,12 +135,13 @@ export default function CreditCardTracker() {
       <div className="md-filters">
         <SelectField
           label="Show"
-          value={status}
-          onChange={setStatus}
+          value={filter}
+          onChange={setFilter}
           options={[
             ['all', `All cards (${cards.length})`],
-            ...STATUSES.map(
-              ([value, label]) => [value, `${label} (${withStatus(value).length})`] as const,
+            ...FILTERS.map(
+              ({ value, label, fits }) =>
+                [value, `${label} (${cards.filter(fits).length})`] as const,
             ),
           ]}
         />
@@ -158,7 +170,7 @@ export default function CreditCardTracker() {
           ))}
         </div>
       ) : (
-        <p className="md-card">{cards.length ? 'No card has this status.' : 'No cards yet.'}</p>
+        <p className="md-card">{cards.length ? 'No card fits this filter.' : 'No cards yet.'}</p>
       )}
       {editing && (
         <CardForm
