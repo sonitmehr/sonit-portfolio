@@ -9,23 +9,11 @@ import FormDialog from '../FormDialog';
 import Icon from '../Icon';
 import Switch from '../Switch';
 import { FULL, photoUrls, shrink, SMALL } from './photos';
-import { savePost, type Draft, type Post } from './posts';
+import { newDraft, savePost, type Draft, type Post } from './posts';
+import './BlogAdmin.css';
 
 const NOT_A_PLACE =
   'This is not a link to a place on Google Maps. Open the place there, press Share and copy the link.';
-
-const newDraft = (): Draft => ({
-  title: '',
-  date: new Date().toISOString().slice(0, 10),
-  endDate: '',
-  location: '',
-  mapsUrl: '',
-  summary: '',
-  body: '',
-  coverUrl: '',
-  photos: [],
-  isPublic: false,
-});
 
 /** Firebase's own messages are for developers. */
 const explain = (err: unknown, what: string) =>

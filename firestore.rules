@@ -37,6 +37,11 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Trips and events on the calendar — admin only (private), also when the goal is public
+    match /trips/{trip} {
+      allow read, write: if isAdmin();
+    }
+
     // Gaming progress — public read if isPublic == true, admin full access
     match /gamingProgress/{item} {
       allow read: if isAdmin() || resource.data.isPublic == true;

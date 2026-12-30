@@ -9,13 +9,15 @@ const monthName = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'UTC',
 });
 
+type Days = Pick<BlogPost, 'date' | 'endDate'>;
+
 /** How many days a post covers, counting the last one. */
-export const tripLength = ({ date, endDate }: BlogPost) =>
+export const tripLength = ({ date, endDate }: Days) =>
   (Date.parse(endDate || date) - Date.parse(date)) / DAY + 1;
 
 /** Every day out, such as "2026-12-13", with the post about it. */
-export function findDaysOut(posts: BlogPost[]) {
-  const days = new Map<string, BlogPost>();
+export function findDaysOut<Post extends Days>(posts: Post[]) {
+  const days = new Map<string, Post>();
   // Longest first, so a short trip during a longer one keeps its own days.
   for (const post of [...posts].sort((a, b) => tripLength(b) - tripLength(a))) {
     for (let i = 0; i < tripLength(post); i++) {

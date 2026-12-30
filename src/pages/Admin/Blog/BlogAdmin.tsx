@@ -8,7 +8,6 @@ import { useCollection } from '../useCollection';
 import { useNotice } from '../useNotice';
 import PostEditor from './PostEditor';
 import { deletePost, setPublic, type Post } from './posts';
-import './BlogAdmin.css';
 
 const SAVED = { published: 'Post published.', draft: 'Saved as a draft.' };
 

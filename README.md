@@ -40,7 +40,11 @@ These components are kept but not shown on the page: `RecruiterMode.tsx` (a prin
 
 ## Bucket list (private)
 
-The bucket list is a private tracker at `/admin/bucket-list` and is not shown on the site. The list was imported once from Trello. To repeat that:
+The bucket list is a private tracker at `/admin/bucket-list` and is not shown on the site.
+
+Its Calendar tab shows planned trips and events. Add one with the button, by tapping a day, or with the calendar button next to a goal. Once it is over, "Create draft post" makes a private blog draft with its name, dates and location, and "Tick off goal" completes the goal it came from. They are stored in `trips`, which only the admin can read, also when the goal is public.
+
+The list was imported once from Trello. To repeat that:
 
 1. `npx tsx scripts/trello-export.ts --file board.json` (a board's "Export as JSON"), or `--board <id>` with `TRELLO_KEY` and `TRELLO_TOKEN` in `.env.local`. Output goes to `.data/` (gitignored).
 2. Write the organised list to `.data/bucket-import.json` (`{ categories, items }`, items shaped like `BucketItem` in `src/types.ts`).

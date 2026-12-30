@@ -275,6 +275,48 @@ button.md-row {
   overflow-wrap: anywhere;
 }
 
+/* ── Months as calendars, two next to each other also on phones ── */
+.md-months {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 24px 20px;
+}
+
+.md-months h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font: var(--md-title-small);
+}
+
+.md-months h3 span {
+  font: var(--md-body-small);
+  color: var(--md-on-surface-variant);
+}
+
+.md-month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  margin-top: 8px;
+  font: var(--md-body-small);
+  color: var(--md-outline);
+  text-align: center;
+}
+
+/* Browsers make "small" smaller still. */
+.md-month small {
+  font: inherit;
+}
+
+.md-month span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  line-height: 1; /* Less than the width, also with a border. Otherwise some rows get taller. */
+  border-radius: 4px;
+}
+
 /* ── Facts, each next to its name ── */
 .md-facts {
   display: grid;

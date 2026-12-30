@@ -27,6 +27,20 @@ export type Draft = Required<
   >
 >;
 
+/** What a new post starts with. */
+export const newDraft = (): Draft => ({
+  title: '',
+  date: new Date().toISOString().slice(0, 10),
+  endDate: '',
+  location: '',
+  mapsUrl: '',
+  summary: '',
+  body: '',
+  coverUrl: '',
+  photos: [],
+  isPublic: false,
+});
+
 const postDoc = (id: string) => doc(db, 'blogPosts', id);
 
 const slugify = (text: string) =>
@@ -44,7 +58,7 @@ async function findFreeId({ title, date }: Draft) {
   return id;
 }
 
-/** Saves a new post, or replaces the one that is given. */
+/** Saves a new post, or replaces the one that is given. Returns its id. */
 export async function savePost(post: Post | undefined, draft: Draft) {
   const id = post?.id ?? (await findFreeId(draft));
   const photos = await Promise.all(draft.photos.map(addThumb));
@@ -73,6 +87,7 @@ export async function savePost(post: Post | undefined, draft: Draft) {
     createdAt: post?.createdAt || now,
     updatedAt: now,
   });
+  return id;
 }
 
 export const setPublic = (id: string, isPublic: boolean) =>

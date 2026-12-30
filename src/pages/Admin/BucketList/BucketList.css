@@ -1,6 +1,18 @@
 /* Admin > Bucket list. Everything else comes from ../material.css. */
 
-.bl-goals {
+/* Phones swipe through the tabs. With a mouse, those past the edge would be out of reach. */
+@media (min-width: 901px) {
+  .bl-tabs {
+    flex-wrap: wrap;
+  }
+
+  .bl-tabs .md-tab {
+    padding-inline: 12px;
+  }
+}
+
+/* Goals, and trips. */
+.bl-list {
   padding-block: 8px;
 }
 
@@ -42,4 +54,88 @@
 
 .bl-picture {
   width: 72px;
+}
+
+/* In line with the tick on the other side. */
+.bl-goal .md-icon-btn {
+  margin: 4px 4px 0 -8px;
+}
+
+.bl-goal .md-icon-btn.is-on {
+  color: var(--md-primary);
+}
+
+/* ── Calendar ── */
+.bl-calendar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.bl-calendar .md-months {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 600px) {
+  .bl-calendar .md-months {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* The lists next to the months. */
+@media (min-width: 1200px) {
+  .bl-calendar {
+    grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .bl-calendar .md-months {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.bl-calendar .md-month span {
+  color: var(--md-on-surface-variant);
+  cursor: pointer;
+}
+
+.bl-calendar .md-month .bl-over {
+  color: var(--md-outline);
+}
+
+.bl-calendar .md-month .bl-today {
+  color: var(--md-primary);
+  border: 1px solid;
+}
+
+.bl-calendar .md-month .bl-trip {
+  --bl-bar: var(--md-primary);
+
+  color: var(--md-on-primary);
+  background-color: var(--bl-bar);
+}
+
+/* Softer once it is over. */
+.bl-calendar .md-month .bl-trip.bl-over {
+  --bl-bar: color-mix(in srgb, var(--md-primary) 60%, var(--md-surface-container));
+
+  color: var(--md-surface);
+}
+
+/* A trip of several days is one bar, so two trips in a row can be told apart. */
+.bl-calendar .md-month .bl-goes-on {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+  box-shadow: 3px 0 var(--bl-bar);
+}
+
+.bl-calendar .md-month .bl-came-on {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+/* The words of the buttons line up with those above them. */
+.bl-next {
+  padding: 0 16px 8px;
 }

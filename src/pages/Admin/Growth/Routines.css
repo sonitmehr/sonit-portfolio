@@ -106,17 +106,17 @@ li.rt-routine:has(.md-icon-btn:is(:hover, :active)) {
 }
 
 /* Softer than what can be tapped. */
-:is(.rt-history, .rt-month, .rt-key) .is-done {
+:is(.rt-history, .rt-consistency) .is-done {
   background: color-mix(in srgb, var(--md-primary) 60%, transparent);
 }
 
 /* Hollow, so it differs in more than its colour. */
-:is(.rt-history, .rt-month, .rt-key) .is-missed {
+:is(.rt-history, .rt-consistency) .is-missed {
   background: none;
   border: 2px solid var(--md-error);
 }
 
-:is(.rt-history, .rt-month) .is-planned {
+:is(.rt-history, .rt-consistency) .is-planned {
   background: none;
   border: 1px solid var(--md-outline);
 }
@@ -182,58 +182,16 @@ li.rt-routine:has(.md-icon-btn:is(:hover, :active)) {
   margin-left: 10px;
 }
 
-/* Two next to each other, also on phones. */
-.rt-months {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 24px 20px;
-}
-
-.rt-months h3 {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  font: var(--md-title-small);
-}
-
-.rt-months h3 span {
-  font: var(--md-body-small);
-  color: var(--md-on-surface-variant);
-}
-
-.rt-month {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 2px;
-  margin-top: 8px;
-  font: var(--md-body-small);
-  color: var(--md-outline);
-  text-align: center;
-}
-
-/* Browsers make "small" smaller still. */
-.rt-month small {
-  font: inherit;
-}
-
-.rt-month span {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  line-height: 1; /* Less than the width, also with a border. Otherwise some rows get taller. */
-  border-radius: 4px;
-}
-
-.rt-month .is-done {
+.rt-consistency .is-done {
   color: var(--md-surface);
 }
 
-.rt-month :is(.is-missed, .is-planned) {
+.rt-consistency :is(.is-missed, .is-planned) {
   color: var(--md-on-surface);
 }
 
 /* Thinner, so that two digits fit in. */
-.rt-month .is-missed {
+.rt-consistency span.is-missed {
   border-width: 1.5px;
 }
 
