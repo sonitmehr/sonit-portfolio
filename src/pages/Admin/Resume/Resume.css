@@ -1,0 +1,21 @@
+/* Admin > Resume. Cards, buttons and fields come from ../material.css. */
+
+.md-field .re-code {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace;
+}
+
+/* Phones keep the larger text: iPhones zoom into fields with smaller one. */
+@media (min-width: 800px) {
+  .md-field .re-code {
+    font-size: 13px;
+  }
+}
+
+/* As tall as a page, with room for the browser's own bar above it. */
+.re-pdf {
+  width: 100%;
+  aspect-ratio: 8 / 11;
+  background: var(--md-surface-container-highest);
+  border: 0;
+  border-radius: 4px;
+}

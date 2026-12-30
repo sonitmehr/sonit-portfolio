@@ -32,6 +32,7 @@ const CreditCardTracker = page(() => import("./pages/Admin/CreditCards/CreditCar
 const GrowthTracker = page(() => import("./pages/Admin/Growth/GrowthTracker"));
 const Stocks = page(() => import("./pages/Admin/Stocks/Stocks"));
 const GamingTracker = page(() => import("./pages/Admin/Gaming/GamingTracker"));
+const Resume = page(() => import("./pages/Admin/Resume/Resume"));
 const ExpenseTracker = page(() => import("./pages/ExpenseTracker/ExpenseTracker"));
 const ProtectedRoute = page(() => import("./components/ProtectedRoute/ProtectedRoute"));
 
@@ -92,6 +93,7 @@ function App() {
             <Route path="stocks" element={<Stocks />} />
             <Route path="career" element={<Navigate to="/admin/growth" replace />} />
             <Route path="credit-cards" element={<CreditCardTracker />} />
+            <Route path="resume" element={<Resume />} />
             <Route path="public-pages" element={<PublicPageBuilder />} />
             <Route path="settings" element={<SiteSettings />} />
             <Route path="more" element={<MorePage />} />

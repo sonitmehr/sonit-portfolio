@@ -15,6 +15,7 @@ export const navItems: NavItem[] = [
   { path: '/admin/stocks', label: 'Stocks', icon: 'trend' },
   { path: '/admin/credit-cards', label: 'Cards', icon: 'card' },
   { path: '/expense-tracker', label: 'Expenses', icon: 'receipt' },
+  { path: '/admin/resume', label: 'Resume', icon: 'document' },
   { path: '/admin/public-pages', label: 'Page builder', icon: 'page' },
   { path: '/admin/settings', label: 'Settings', icon: 'settings' },
 ];

@@ -21,6 +21,17 @@
         "firebase-debug.log",
         "firebase-debug.*.log"
       ]
+    },
+    {
+      "source": "functions-resume",
+      "codebase": "resume",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "*.test.js",
+        "firebase-debug.log",
+        "firebase-debug.*.log"
+      ]
     }
   ],
   "firestore": {
@@ -36,6 +47,13 @@
       "firebase.json",
       "**/.*",
       "**/node_modules/**"
+    ],
+    "redirects": [
+      {
+        "source": "/Sonit_Mehrotra_Resume.pdf",
+        "destination": "https://firebasestorage.googleapis.com/v0/b/sonitmehrotra-portfolio.firebasestorage.app/o/Sonit_Mehrotra_Resume.pdf?alt=media",
+        "type": 302
+      }
     ],
     "rewrites": [
       {

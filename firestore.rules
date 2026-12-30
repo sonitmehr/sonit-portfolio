@@ -79,6 +79,11 @@ service cloud.firestore {
       allow write: if false; // Cloud Functions only
     }
 
+    // The LaTeX code of the resume — admin only (private). The PDF made of it is public, in Storage
+    match /resume/{doc} {
+      allow read, write: if isAdmin();
+    }
+
     // Credit cards — public read if isPublic == true, admin full access
     match /creditCards/{item} {
       allow read: if isAdmin() || resource.data.isPublic == true;

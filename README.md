@@ -34,6 +34,20 @@ Icons are simple-icons slugs listed in `src/components/icons.tsx`, or paths such
 
 These components are kept but not shown on the page: `RecruiterMode.tsx` (a printable résumé view), `StatsPanel.tsx` (with `PassiveAbilities.tsx`) and `FastTravel.tsx` (links to the topic pages).
 
+## Resume
+
+To change the resume, paste its LaTeX code at `/admin/resume` and press Publish. The new PDF is on the site right away. The code itself is kept in `resume/latex`, which only the admin can read. With `npm run dev` only Preview works, because uploads would go to the live site.
+
+- **Address.** Every download button links to `/Sonit_Mehrotra_Resume.pdf`. On the live site `firebase.json` redirects that to the file of the same name in Firebase Storage. The copy in `public/` is only used on your own computer.
+- **Compiler.** The cloud function `compileResume` in `functions-resume/` makes the PDF with [Tectonic](https://tectonic-typesetting.github.io). `install-tectonic.js` fetches Tectonic after every `npm install`, so Firebase does too when it builds the function, and the program doesn't have to be in the repository. Tectonic works like XeLaTeX. The two commands of pdfLaTeX that resume templates often use are taken care of in `compile.js`.
+- **Setup.** `functions-resume/.env` needs the same `ADMIN_UID` as `functions/.env`.
+
+```bash
+npm --prefix functions-resume install    # a few minutes the first time
+npm --prefix functions-resume test
+firebase deploy --only functions:resume
+```
+
 ## Blog
 
 `/blog` lists published `blogPosts`, newest first, under a horizontal timeline of the same posts in date order. Each post opens at `/blog/<id>` with its photos. Write posts at `/admin/blog`: photos are resized in the browser to 2000px and stored under `blog/` in Firebase Storage, and drafts stay private until published. The old `/bucket-list` address redirects to `/blog`.
