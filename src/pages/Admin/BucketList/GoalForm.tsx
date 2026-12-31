@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { DIFFICULTY_OPTIONS } from '../../../lib/difficulty';
+import { wholeMoney } from '../../ExpenseTracker/format';
 import type { Category } from '../categories';
 import EntryDialog from '../EntryDialog';
 import { ImageField, SelectField, TextArea, TextField } from '../fields';
+import { readAmount } from '../Growth/NetWorth/entries';
 import Switch from '../Switch';
 import { pageOf, PRIORITIES, type Goal, type GoalDetails } from './goals';
 
@@ -32,7 +34,9 @@ export default function GoalForm(props: Props) {
     featured: Boolean(goal?.featured),
     isPublic: Boolean(goal?.isPublic),
   });
+  const [costText, setCostText] = useState(goal?.cost?.toLocaleString('en-IN') ?? '');
   const [inProgress, setInProgress] = useState(goal?.status === 'doing');
+  const cost = readAmount(costText);
   const isDone = goal?.status === 'completed';
   const set = (part: Partial<GoalDetails>) => setForm({ ...form, ...part });
 
@@ -44,6 +48,7 @@ export default function GoalForm(props: Props) {
         onSave({
           ...form,
           title: form.title.trim(),
+          cost,
           status: isDone ? 'completed' : inProgress ? 'doing' : 'todo',
         })
       }
@@ -62,6 +67,16 @@ export default function GoalForm(props: Props) {
         label="Description"
         value={form.description}
         onChange={(description) => set({ description })}
+      />
+      <TextField
+        label="Cost (₹)"
+        value={costText}
+        onChange={setCostText}
+        inputMode="decimal"
+        placeholder="1,20,000"
+        mistake={Number.isNaN(cost) ? 'An amount only has digits, such as 1,20,000' : ''}
+        // The amount as well, to show whether a zero is missing.
+        hint={`${cost ? `${wholeMoney.format(cost)}. ` : ''}Only for you, also when the goal is public.`}
       />
       <div className="md-pair">
         <SelectField

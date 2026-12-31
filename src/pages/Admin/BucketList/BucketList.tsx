@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { dayOf } from '../../../../functions/shared.mjs';
+import { plural } from '../../../utils';
+import { wholeMoney } from '../../ExpenseTracker/format';
 import { useCategories } from '../categories';
+import { sum } from '../Growth/NetWorth/entries';
 import { useClock } from '../Growth/useGrowth';
 import Loading from '../Loading';
 import { useCollection } from '../useCollection';
@@ -8,15 +11,40 @@ import { useNotice } from '../useNotice';
 import Calendar from './Calendar';
 import GoalForm from './GoalForm';
 import GoalList from './GoalList';
-import { deleteGoal, saveGoal, type Goal } from './goals';
+import { deleteGoal, saveGoal, withCosts, type Cost, type Goal } from './goals';
 import TripForm from './TripForm';
 import { deleteTrip, saveTrip, sortTrips, type Trip } from './trips';
 import './BucketList.css';
 
+/** What the goals cost together. Those done are paid for, so they are not needed any more. */
+function Costs({ goals }: { goals: Goal[] }) {
+  const done = goals.filter(({ status }) => status === 'completed');
+  const open = goals.filter(({ status }) => status !== 'completed');
+  const add = (some: Goal[]) => wholeMoney.format(sum(some.map(({ cost }) => cost ?? 0)));
+  const withoutCost = open.filter(({ cost }) => cost === undefined).length;
+
+  return (
+    <dl className="md-card md-numbers">
+      {[
+        ['Still needed', add(open)],
+        ['Already done', add(done)],
+        ['Whole list', add(goals)],
+        ['Cost not added yet', plural(withoutCost, 'goal')],
+      ].map(([name, value]) => (
+        <div key={name}>
+          <dt>{name}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 /** Admin > Bucket list. */
 export default function BucketList() {
   const categories = useCategories('bucketList');
-  const { items: goals, failed } = useCollection<Goal>('bucketList');
+  const { items, failed } = useCollection<Goal>('bucketList');
+  const { items: costs, failed: costsFailed } = useCollection<Cost>('bucketCosts');
   const { items: trips, failed: tripsFailed } = useCollection<Trip>('trips');
   const today = dayOf(useClock());
   /** Undefined while the calendar is open. */
@@ -25,8 +53,9 @@ export default function BucketList() {
   const [planning, setPlanning] = useState<Partial<Trip>>();
   const { notice, show, save } = useNotice();
 
-  if (!goals) return <Loading failed={failed} />;
+  if (!items) return <Loading failed={failed} />;
 
+  const goals = withCosts(items, costs);
   const sorted = sortTrips(trips ?? [], today);
   const edited = editing === 'new' ? undefined : editing;
 
@@ -48,6 +77,7 @@ export default function BucketList() {
 
   return (
     <div className="md md-stack">
+      {costs ? <Costs goals={goals} /> : <Loading failed={costsFailed} />}
       <nav className="md-tabs bl-tabs" aria-label="Parts of this page">
         <button
           type="button"

@@ -36,6 +36,18 @@
   padding-block: 16px;
 }
 
+/* The title, and what the goal costs. That moves below the title where there is little room. */
+.bl-title {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+  font: var(--md-body-large);
+}
+
+.bl-title .md-row-title {
+  flex: 1 96px;
+}
+
 .bl-description {
   display: -webkit-box;
   overflow: hidden;
@@ -43,7 +55,7 @@
   -webkit-line-clamp: 2;
 }
 
-.bl-goal.is-done .md-row-title,
+.bl-goal.is-done .bl-title,
 .bl-goal.is-done .bl-description {
   color: var(--md-on-surface-variant);
 }

@@ -42,6 +42,11 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    // What bucket list goals cost — admin only (private), also when the goal is public
+    match /bucketCosts/{goal} {
+      allow read, write: if isAdmin();
+    }
+
     // Gaming progress — public read if isPublic == true, admin full access
     match /gamingProgress/{item} {
       allow read: if isAdmin() || resource.data.isPublic == true;

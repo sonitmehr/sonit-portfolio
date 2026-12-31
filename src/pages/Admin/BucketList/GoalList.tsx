@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { formatDates } from '../../../blog/useBlog';
 import { DIFFICULTY_OPTIONS, hardestFirst } from '../../../lib/difficulty';
 import { plural } from '../../../utils';
+import { wholeMoney } from '../../ExpenseTracker/format';
 import { SelectField } from '../fields';
 import { formatFullDate } from '../Growth/format';
 import Icon from '../Icon';
@@ -49,6 +50,7 @@ interface RowProps {
 
 function GoalRow({ goal, trip, onTick, onEdit, onPlan }: RowProps) {
   const isDone = goal.status === 'completed';
+  const { cost } = goal;
   return (
     <li className={`bl-goal ${isDone ? 'is-done' : ''}`}>
       <label className="bl-tick">
@@ -58,7 +60,10 @@ function GoalRow({ goal, trip, onTick, onEdit, onPlan }: RowProps) {
       <button type="button" className="md-row md-hover" onClick={onEdit} aria-haspopup="dialog">
         <span className="md-sr">Edit</span>
         <span className="md-row-text">
-          <span className="md-row-title">{goal.title}</span>
+          <span className="bl-title">
+            <span className="md-row-title">{goal.title}</span>
+            {typeof cost === 'number' && <span>{wholeMoney.format(cost)}</span>}
+          </span>
           <span className="md-note">{describe(goal)}</span>
           {trip && <span className="md-note">Planned for {formatDates(trip)}</span>}
           {goal.location && <span className="md-note">{goal.location}</span>}

@@ -56,6 +56,8 @@ firebase deploy --only functions:resume
 
 The bucket list is a private tracker at `/admin/bucket-list` and is not shown on the site.
 
+Each goal can have a cost in rupees. The top of the page adds them up: what is still needed for the goals that are not done, what the done ones cost, and both together. Costs are stored in `bucketCosts` under the goal's id. Only the admin can read them, also when the goal is public.
+
 Its Calendar tab shows planned trips and events. Add one with the button, by tapping a day, or with the calendar button next to a goal. Once it is over, "Create draft post" makes a private blog draft with its name, dates and location, and "Tick off goal" completes the goal it came from. They are stored in `trips`, which only the admin can read, also when the goal is public.
 
 The list was imported once from Trello. To repeat that:
